@@ -20,9 +20,9 @@ class HoldingPosition {
   /// 不作为对外的成本单价。
   final Decimal averageCost;
 
-  /// 摊薄成本单价 = (累计买入投入 − 累计卖出回金) / 剩余数量。
+  /// 摊薄成本单价 = (累计买入投入 − 累计卖出回金 − 累计分红净额) / 剩余数量。
   ///
-  /// 清仓后归零，再买入重新起算。卖出手续费计入回金扣减，分红不计入。
+  /// 清仓后归零，再买入重新起算。卖出手续费计入回金扣减，分红手续费从分红净额中扣除。
   final Decimal costPrice;
 
   final Decimal realizedProfit;
@@ -64,7 +64,7 @@ class HoldingPosition {
 class _ReplayState {
   Decimal quantity = Decimal.zero;
   Decimal averageCost = Decimal.zero;
-  // 净投入：累计买入（含费用）− 累计卖出净所得。卖出时摊薄到剩余数量。
+  // 净投入：累计买入（含费用）− 累计卖出净所得 − 累计分红净额。卖出与分红时摊薄到剩余数量。
   Decimal netCost = Decimal.zero;
   Decimal realizedProfit = Decimal.zero;
   Decimal totalBuy = Decimal.zero;
@@ -133,8 +133,13 @@ class _ReplayState {
         if (fee >= amount) {
           throw const TransactionValidationException('分红手续费必须小于分红金额');
         }
-        totalDividends += amount - fee;
+        final net = amount - fee;
+        totalDividends += net;
         totalFees += fee;
+        // 分红只摊薄当前持仓的成本；清仓后的分红属于已实现收益，不冲抵下次买入。
+        if (quantity > Decimal.zero) {
+          netCost -= net;
+        }
         break;
       case TransactionType.split:
         final ratio = transaction.ratio;

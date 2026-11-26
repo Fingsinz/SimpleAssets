@@ -98,12 +98,44 @@ void main() {
       expect(p.costPrice, Decimal.parse('11.33333333333333333333'));
     });
 
-    test('分红不改变成本单价', () {
+    test('分红按净额摊薄成本单价', () {
       final p = ReplayTransactions.replay([
         _tx(id: 1, quantity: '100', price: '10'),
         _tx(id: 2, type: TransactionType.dividend, amount: '50'),
       ]);
+      expect(p.quantity, Decimal.parse('100'));
+      expect(p.costPrice, Decimal.parse('9.5'));
+      expect(p.averageCost, Decimal.parse('10'));
+    });
+
+    test('分红手续费从分红净额中扣除后再摊薄成本', () {
+      final p = ReplayTransactions.replay([
+        _tx(id: 1, quantity: '100', price: '10'),
+        _tx(id: 2, type: TransactionType.dividend, amount: '50', fee: '5'),
+      ]);
+      expect(p.costPrice, Decimal.parse('9.55'));
+      expect(p.totalDividends, Decimal.parse('45'));
+    });
+
+    test('每份额 0.01 分红把 1.556 的成本降到 1.546', () {
+      final p = ReplayTransactions.replay([
+        _tx(id: 1, quantity: '500', price: '1.5560'),
+        _tx(id: 2, type: TransactionType.dividend, amount: '5'),
+      ]);
+      expect(p.quantity, Decimal.parse('500'));
+      expect(p.costPrice, Decimal.parse('1.546'));
+    });
+
+    test('清仓后的分红不冲抵下一次买入的成本', () {
+      final p = ReplayTransactions.replay([
+        _tx(id: 1, quantity: '100', price: '10'),
+        _tx(id: 2, type: TransactionType.sell, quantity: '100', price: '10'),
+        _tx(id: 3, type: TransactionType.dividend, amount: '50'),
+        _tx(id: 4, quantity: '100', price: '10'),
+      ]);
+      expect(p.quantity, Decimal.parse('100'));
       expect(p.costPrice, Decimal.parse('10'));
+      expect(p.totalDividends, Decimal.parse('50'));
     });
 
     test('1 拆 2 后数量翻倍、成本单价减半、总成本不变', () {

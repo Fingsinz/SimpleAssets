@@ -196,7 +196,7 @@ lib/
 | `isCashLike` / `isAmountBased` | 现金 + 负债；再加自定义产品 = 金额型资产 |
 | `isInvestment` | 除现金与负债外的全部品类，即分析范围（含自定义产品） |
 | `isClosed` | 理财持仓且数量为 0；自定义产品不适用 |
-| `costPrice` | 摊薄成本单价 = `(累计买入投入 − 累计卖出回金) / 剩余数量`；清仓后归零、再买入重新起算，分红不计入 |
+| `costPrice` | 摊薄成本单价 = `(累计买入投入 − 累计卖出回金 − 累计分红净额) / 剩余数量`；清仓后归零、再买入重新起算 |
 | `costValue` | 剩余持仓成本：现金 / 负债为 `amount`；自定义产品为 `totalBuy ?? amount`；其他为 `costPrice × quantity` |
 | `currentValue` | 金额型资产为 `amount`；其他为 `currentPrice × quantity` |
 | `effectiveValue` | `currentValue ?? costValue`——**没更新现价时按成本计入总资产** |

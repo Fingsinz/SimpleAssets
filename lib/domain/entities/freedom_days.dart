@@ -35,12 +35,16 @@ class FreedomDayEntry {
   /// 仅「当前生活」行使用的被动收入覆盖率，百分数。
   final double? coverage;
 
+  /// 年化被动收入已覆盖该档月成本时为 true；此时 [days] / [years] 为 null。
+  final bool isFree;
+
   const FreedomDayEntry({
     required this.kind,
     required this.monthlyCost,
     required this.days,
     required this.years,
     this.coverage,
+    this.isFree = false,
   });
 }
 

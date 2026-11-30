@@ -119,7 +119,7 @@ class _AppShellState extends ConsumerState<AppShell>
           NavigationDestination(
             key: Key('nav-add'),
             icon: Icon(Icons.add_rounded),
-            label: '添加',
+            label: '',
           ),
           NavigationDestination(
             icon: Icon(Icons.insights_outlined),

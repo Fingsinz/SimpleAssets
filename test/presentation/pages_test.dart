@@ -13,8 +13,6 @@ import 'package:simple_assets/domain/entities/asset_transaction_draft.dart';
 import 'package:simple_assets/domain/entities/balance_record.dart';
 import 'package:simple_assets/presentation/analysis/analysis_page.dart';
 import 'package:simple_assets/presentation/common/category_mark.dart';
-import 'package:simple_assets/presentation/common/empty_state.dart';
-import 'package:simple_assets/presentation/common/ledger_sheet.dart';
 import 'package:simple_assets/presentation/holding/add_holding_page.dart';
 import 'package:simple_assets/presentation/holding/holding_detail_page.dart';
 import 'package:simple_assets/presentation/holding/holding_list_page.dart';
@@ -97,59 +95,38 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [databaseProvider.overrideWithValue(database)],
-        child: MaterialApp(
-          theme: AppTheme.lightFor(
-            AppThemePreset.indigo,
-            AppLayoutStyle.ledger,
-          ),
-          home: const OverviewPage(),
-        ),
+        child: MaterialApp(theme: AppTheme.light, home: const OverviewPage()),
       ),
     );
     await _pumpUntil(tester, find.text('资产配置'));
 
     expect(find.text('概览'), findsOneWidget);
-    expect(find.text('我有多少资产'), findsOneWidget);
+    expect(find.text('我有多少资产'), findsNothing);
     expect(find.text('总资产'), findsOneWidget);
     expect(find.text('总市值'), findsNothing);
     expect(find.text('总投入'), findsOneWidget);
     expect(find.text('累计收益'), findsOneWidget);
     expect(find.byKey(const Key('overview-include-cash')), findsNothing);
     expect(find.text('资产配置'), findsOneWidget);
+    expect(find.text('持仓'), findsOneWidget);
     expect(find.text('持仓明细'), findsNothing);
     expect(find.byKey(const Key('app-actions')), findsOneWidget);
-    expect(find.text('测试基金'), findsNothing);
-    expect(find.text('测试股票'), findsNothing);
+    expect(find.text('测试基金'), findsWidgets);
+    expect(find.text('测试股票'), findsWidgets);
     expect(find.text('¥1,650.00'), findsWidgets);
-    expect(find.byKey(const Key('summary-hero-rule')), findsOneWidget);
-    expect(find.byKey(const Key('summary-watermark')), findsOneWidget);
-    expect(find.byKey(const Key('page-title-spine')), findsOneWidget);
-    expect(find.byType(LedgerSheet), findsOneWidget);
+    expect(find.byKey(const Key('summary-metric-toggle')), findsOneWidget);
     expect(
       Theme.of(tester.element(find.byType(Card).first)).cardTheme.color,
-      Colors.transparent,
+      AppTheme.light.cardTheme.color,
     );
     expect(find.byKey(const Key('allocation-legend-grid')), findsOneWidget);
     expect(find.textContaining('价格来源'), findsNothing);
-
-    await tester.tap(find.byKey(const Key('summary-profit-info')));
-    await tester.pumpAndSettle();
-    expect(find.text('累计收益口径'), findsOneWidget);
-    expect(find.textContaining('只统计理财产品'), findsOneWidget);
-    await tester.tap(find.text('知道了'));
-    await tester.pumpAndSettle();
-
-    await tester.tap(find.byKey(const Key('summary-return-info')));
-    await tester.pumpAndSettle();
-    expect(find.text('收益率口径'), findsOneWidget);
-    await tester.tap(find.text('知道了'));
-    await tester.pumpAndSettle();
 
     await _disposeTree(tester);
   });
 
   testWidgets('概览内容一屏放下时不再产生额外滚动', (tester) async {
-    tester.view.physicalSize = const Size(400, 600);
+    tester.view.physicalSize = const Size(400, 1100);
     tester.view.devicePixelRatio = 1;
     addTearDown(() {
       tester.view.resetPhysicalSize();
@@ -308,7 +285,7 @@ void main() {
     );
     await _pumpUntil(tester, find.text('资产配置'));
 
-    expect(find.text('负债'), findsOneWidget);
+    expect(find.text('负债'), findsWidgets);
     expect(find.text('-¥3,000.00'), findsWidgets);
     // 正资产合计 6200：基金 19.4%，现金 80.6%；负债显示 —。
     expect(find.text('19.4%'), findsOneWidget);
@@ -342,7 +319,6 @@ void main() {
     );
     await _pumpUntil(tester, find.text('资产配置'));
 
-    expect(find.byType(LedgerSheet), findsNothing);
     final cardTheme = Theme.of(tester.element(find.byType(Card).first))
         .cardTheme;
     expect(cardTheme.color, theme.cardTheme.color);
@@ -370,10 +346,7 @@ void main() {
       ProviderScope(
         overrides: [databaseProvider.overrideWithValue(database)],
         child: MaterialApp(
-          theme: AppTheme.lightFor(
-            AppThemePreset.indigo,
-            AppLayoutStyle.ledger,
-          ),
+          theme: AppTheme.light,
           home: const HoldingListPage(),
         ),
       ),
@@ -381,19 +354,16 @@ void main() {
     await _pumpUntil(tester, find.text('测试基金'));
 
     expect(find.text('资产'), findsOneWidget);
-    expect(find.text('我有哪些资产'), findsOneWidget);
+    expect(find.text('我有哪些资产'), findsNothing);
     expect(find.text('全部 2'), findsOneWidget);
     expect(find.text('基金 1'), findsOneWidget);
     expect(find.text('股票 1'), findsOneWidget);
     expect(find.text('测试基金'), findsOneWidget);
     expect(find.text('测试股票'), findsOneWidget);
-    // 资产列表已虚拟化，栏格由 DecoratedSliver 画在列表自身。
-    final ledger = tester.widget<DecoratedSliver>(find.byType(DecoratedSliver));
-    expect(ledger.decoration, isA<LedgerRulesDecoration>());
     expect(find.byType(SliverFillRemaining), findsOneWidget);
     expect(
       Theme.of(tester.element(find.byType(Card).first)).cardTheme.color,
-      Colors.transparent,
+      AppTheme.light.cardTheme.color,
     );
     expect(find.byType(CategoryMark), findsNWidgets(2));
 
@@ -646,7 +616,7 @@ void main() {
     await _disposeTree(tester);
   });
 
-  testWidgets('统计页在手机尺寸下展示收益概览与排行', (tester) async {
+  testWidgets('统计页在手机尺寸下展示累计收益与排行', (tester) async {
     tester.view.physicalSize = const Size(400, 820);
     tester.view.devicePixelRatio = 1;
     addTearDown(() {
@@ -663,10 +633,10 @@ void main() {
         child: MaterialApp(theme: AppTheme.light, home: const AnalysisPage()),
       ),
     );
-    await _pumpUntil(tester, find.text('收益概览'));
+    await _pumpUntil(tester, find.text('累计收益'));
 
     expect(find.text('统计'), findsOneWidget);
-    expect(find.text('我有多少收益'), findsOneWidget);
+    expect(find.text('我有多少收益'), findsNothing);
     expect(find.text('累计收益'), findsOneWidget);
     expect(find.byKey(const Key('analysis-include-cash')), findsNothing);
     // 统计页以记录以来 TWR 作为自己的锚点，并用刻度条表达估值覆盖。
@@ -844,9 +814,9 @@ void main() {
         child: MaterialApp(theme: AppTheme.light, home: const AnalysisPage()),
       ),
     );
-    await _pumpUntil(tester, find.text('收益概览'));
+    await _pumpUntil(tester, find.text('累计收益'));
 
-    expect(find.text('估值覆盖 1/1'), findsOneWidget);
+    expect(find.text('1/1'), findsOneWidget);
 
     await _disposeTree(tester);
   });
@@ -1278,9 +1248,9 @@ void main() {
     );
     await _pumpUntil(tester, find.text('招商银行'));
 
-    // 资产配置图例会显示「现金」，但不再有持仓卡片。
+    // 概览现在包含持仓预览；现金持仓名称会出现在预览里。
     expect(find.text('现金'), findsWidgets);
-    expect(find.text('招商银行'), findsNothing);
+    expect(find.text('招商银行'), findsOneWidget);
     expect(find.textContaining('尚未更新现价'), findsNothing);
     expect(find.textContaining('待更新现价'), findsNothing);
     expect(find.text('¥5,000.00'), findsWidgets);
@@ -1327,9 +1297,9 @@ void main() {
         child: MaterialApp(theme: AppTheme.light, home: const AnalysisPage()),
       ),
     );
-    await _pumpUntil(tester, find.text('收益概览'));
+    await _pumpUntil(tester, find.text('累计收益'));
 
-    expect(find.text('估值覆盖 1/1'), findsOneWidget);
+    expect(find.text('1/1'), findsOneWidget);
     expect(find.text('暂无可计算收益的资产'), findsNothing);
 
     await _disposeTree(tester);
@@ -2067,9 +2037,9 @@ void main() {
         child: MaterialApp(theme: AppTheme.light, home: const AnalysisPage()),
       ),
     );
-    await _pumpUntil(tester, find.text('收益概览'));
+    await _pumpUntil(tester, find.text('累计收益'));
 
-    expect(find.text('估值覆盖 1/1'), findsOneWidget);
+    expect(find.text('1/1'), findsOneWidget);
     expect(find.text('现金'), findsNothing);
     expect(find.text('负债'), findsNothing);
 
@@ -2116,9 +2086,9 @@ void main() {
         child: MaterialApp(theme: AppTheme.light, home: const AnalysisPage()),
       ),
     );
-    await _pumpUntil(tester, find.text('收益概览'));
+    await _pumpUntil(tester, find.text('累计收益'));
 
-    expect(find.text('估值覆盖 2/2'), findsOneWidget);
+    expect(find.text('2/2'), findsOneWidget);
 
     await tester.scrollUntilVisible(
       find.text('某银行理财'),
@@ -2160,104 +2130,9 @@ void main() {
     );
     await _pumpUntil(tester, find.text('暂无可分析的理财资产'));
 
-    expect(find.text('收益概览'), findsNothing);
+    expect(find.text('累计收益'), findsNothing);
     expect(find.textContaining('估值覆盖'), findsNothing);
     expect(find.text('去添加资产'), findsOneWidget);
-
-    await _disposeTree(tester);
-  });
-
-  testWidgets('概览空态在单行簿样式下仍铺栏格', (tester) async {
-    tester.view.physicalSize = const Size(400, 900);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(() {
-      tester.view.resetPhysicalSize();
-      tester.view.resetDevicePixelRatio();
-    });
-
-    final database = AppDatabase.forTesting(NativeDatabase.memory());
-    addTearDown(database.close);
-
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [databaseProvider.overrideWithValue(database)],
-        child: MaterialApp(
-          theme: AppTheme.lightFor(
-            AppThemePreset.indigo,
-            AppLayoutStyle.ledger,
-          ),
-          home: const OverviewPage(),
-        ),
-      ),
-    );
-    await _pumpUntil(tester, find.text('还没有资产'));
-
-    expect(find.byType(LedgerSheet), findsOneWidget);
-    expect(find.byKey(const Key('empty-ledger-art')), findsOneWidget);
-    // 栏格铺满整页时，空态仍垂直居中，不会被包装层顶到页面顶部。
-    expect(tester.getCenter(find.byType(EmptyState)).dy, closeTo(478, 40));
-
-    await _disposeTree(tester);
-  });
-
-  testWidgets('资产页空态在单行簿样式下仍铺栏格', (tester) async {
-    tester.view.physicalSize = const Size(400, 900);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(() {
-      tester.view.resetPhysicalSize();
-      tester.view.resetDevicePixelRatio();
-    });
-
-    final database = AppDatabase.forTesting(NativeDatabase.memory());
-    addTearDown(database.close);
-
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [databaseProvider.overrideWithValue(database)],
-        child: MaterialApp(
-          theme: AppTheme.lightFor(
-            AppThemePreset.indigo,
-            AppLayoutStyle.ledger,
-          ),
-          home: const HoldingListPage(),
-        ),
-      ),
-    );
-    await _pumpUntil(tester, find.text('还没有资产'));
-
-    expect(find.byType(LedgerSheet), findsOneWidget);
-    expect(find.byKey(const Key('empty-ledger-art')), findsOneWidget);
-
-    await _disposeTree(tester);
-  });
-
-  testWidgets('统计页空态在单行簿样式下仍铺栏格', (tester) async {
-    tester.view.physicalSize = const Size(400, 900);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(() {
-      tester.view.resetPhysicalSize();
-      tester.view.resetDevicePixelRatio();
-    });
-
-    final database = AppDatabase.forTesting(NativeDatabase.memory());
-    addTearDown(database.close);
-
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [databaseProvider.overrideWithValue(database)],
-        child: MaterialApp(
-          theme: AppTheme.lightFor(
-            AppThemePreset.indigo,
-            AppLayoutStyle.ledger,
-          ),
-          home: const AnalysisPage(),
-        ),
-      ),
-    );
-    await _pumpUntil(tester, find.text('暂无可分析的数据'));
-
-    expect(find.byType(LedgerSheet), findsOneWidget);
-    expect(find.byKey(const Key('empty-ledger-art')), findsOneWidget);
 
     await _disposeTree(tester);
   });
@@ -2319,7 +2194,6 @@ void main() {
 
     await pumpPage(const OverviewPage());
     expect(find.byIcon(Icons.more_vert_rounded), findsOneWidget);
-    expect(find.byKey(const Key('page-title-spine')), findsOneWidget);
     await _openActions(tester);
     expect(find.text('隐藏金额'), findsOneWidget);
     expect(find.text('刷新价格'), findsOneWidget);
@@ -2329,7 +2203,6 @@ void main() {
     await _disposeTree(tester);
 
     await pumpPage(const HoldingListPage());
-    expect(find.byKey(const Key('page-title-spine')), findsOneWidget);
     await _openActions(tester);
     expect(find.text('隐藏金额'), findsOneWidget);
     expect(find.text('排序：金额降序'), findsOneWidget);
@@ -2341,7 +2214,6 @@ void main() {
     await _disposeTree(tester);
 
     await pumpPage(const AnalysisPage());
-    expect(find.byKey(const Key('page-title-spine')), findsOneWidget);
     await _openActions(tester);
     expect(find.text('隐藏金额'), findsOneWidget);
     expect(find.text('刷新价格'), findsOneWidget);
@@ -2382,7 +2254,7 @@ void main() {
     );
     await _pumpUntil(tester, find.text('暂无可分析的理财资产'));
 
-    expect(find.text('收益概览'), findsNothing);
+    expect(find.text('累计收益'), findsNothing);
     expect(find.textContaining('估值覆盖'), findsNothing);
     expect(find.text('去添加资产'), findsOneWidget);
 

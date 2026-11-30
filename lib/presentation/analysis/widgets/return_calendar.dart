@@ -3,12 +3,11 @@ import 'package:flutter/material.dart';
 import '../../../core/currency_formatter.dart';
 import '../../../domain/entities/performance.dart';
 import '../../common/app_menu.dart';
-import '../../common/ledger_seal.dart';
 import '../../theme/app_colors.dart';
 
 /// 年 × 月收益年历，红涨绿跌；一次只展示所选年份。
 ///
-/// 12 个月排成 4×3 网格，不再横向滚动；全年汇总单独成胶囊。
+/// 12 个月排成 4×3 的圆角色块，不再使用格线表格。
 class ReturnCalendar extends StatefulWidget {
   final List<CalendarYearPerformance> calendar;
   final bool hasEstimatedMonths;
@@ -68,15 +67,18 @@ class _ReturnCalendarState extends State<ReturnCalendar> {
             (MediaQuery.textScalerOf(context).scale(1) - 1).clamp(0.0, 1.2) *
                 36)
         .toDouble();
+    final annualRate = yearData.annualReturnRate;
+    final annualColor = annualRate == null
+        ? scheme.onSurfaceVariant
+        : AppColors.change(context, annualRate);
 
     return Card(
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
+        padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
-              crossAxisAlignment: CrossAxisAlignment.center,
               children: [
                 Text(
                   '收益年历',
@@ -86,13 +88,6 @@ class _ReturnCalendarState extends State<ReturnCalendar> {
                       ?.copyWith(fontWeight: FontWeight.w700),
                 ),
                 const Spacer(),
-                _AnnualSeal(
-                  year: yearData.year,
-                  rate: yearData.annualReturnRate,
-                  selected: widget.selectedKey == '${yearData.year}',
-                  onTap: () => widget.onYearTap?.call(yearData.year),
-                ),
-                const SizedBox(width: 8),
                 _YearSelector(
                   years: [
                     for (final item in widget.calendar.reversed) item.year,
@@ -104,57 +99,60 @@ class _ReturnCalendarState extends State<ReturnCalendar> {
                     widget.onYearChanged?.call(value);
                   },
                 ),
-              ],
-            ),
-            const SizedBox(height: 10),
-            Table(
-              key: const Key('calendar-grid'),
-              border: TableBorder.all(
-                color: scheme.outlineVariant.withValues(alpha: 0.65),
-                width: 0.8,
-              ),
-              defaultVerticalAlignment: TableCellVerticalAlignment.middle,
-              children: [
-                for (var row = 0; row < 3; row++)
-                  TableRow(
-                    children: [
-                      for (var column = 0; column < 4; column++)
-                        _MonthTile(
-                          year: yearData.year,
-                          month: row * 4 + column + 1,
-                          rate: yearData.months[row * 4 + column].returnRate,
-                          selected: widget.selectedKey ==
-                              '${yearData.year}-'
-                                  '${(row * 4 + column + 1).toString().padLeft(2, '0')}',
-                          onTap: () => widget.onMonthTap?.call(
-                            DateTime(yearData.year, row * 4 + column + 1),
-                          ),
-                          height: tileHeight,
-                        ),
-                    ],
-                  ),
-              ],
-            ),
-            const SizedBox(height: 10),
-            Row(
-              children: [
-                const _HeatLegend(),
-                const Spacer(),
-                Text(
-                  '点击月份查看明细',
-                  style: TextStyle(
-                    fontSize: 10.5,
-                    color: scheme.onSurfaceVariant,
+                const SizedBox(width: 8),
+                InkWell(
+                  key: Key('calendar-${yearData.year}-all'),
+                  borderRadius: BorderRadius.circular(8),
+                  onTap: () => widget.onYearTap?.call(yearData.year),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 4,
+                      vertical: 5,
+                    ),
+                    child: Text(
+                      annualRate == null
+                          ? '--'
+                          : CurrencyFormatter.percent(annualRate, digits: 1),
+                      style: TextStyle(
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w700,
+                        color: annualColor,
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
+                    ),
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: 6),
-            Text(
-              widget.hasEstimatedMonths
-                  ? '部分月份按成本估算；红涨绿跌，颜色越深幅度越大。'
-                  : '红涨绿跌，颜色越深幅度越大；全年汇总可单独查看。',
-              style: TextStyle(fontSize: 10.5, color: scheme.onSurfaceVariant),
+            const SizedBox(height: 10),
+            Column(
+              key: const Key('calendar-grid'),
+              children: [
+                for (var row = 0; row < 3; row++) ...[
+                  if (row > 0) const SizedBox(height: 6),
+                  Row(
+                    children: [
+                      for (var column = 0; column < 4; column++) ...[
+                        if (column > 0) const SizedBox(width: 6),
+                        Expanded(
+                          child: _MonthTile(
+                            year: yearData.year,
+                            month: row * 4 + column + 1,
+                            rate: yearData.months[row * 4 + column].returnRate,
+                            selected: widget.selectedKey ==
+                                '${yearData.year}-'
+                                    '${(row * 4 + column + 1).toString().padLeft(2, '0')}',
+                            onTap: () => widget.onMonthTap?.call(
+                              DateTime(yearData.year, row * 4 + column + 1),
+                            ),
+                            height: tileHeight,
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ],
+              ],
             ),
           ],
         ),
@@ -185,166 +183,61 @@ class _MonthTile extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final hasRate = rate != null;
     final isZero = hasRate && rate!.abs() < 0.0000001;
-    final color = !hasRate || isZero
+    final tone = !hasRate || isZero
         ? null
         : (rate! > 0 ? AppColors.gain(context) : AppColors.loss(context));
     final intensity = hasRate ? (rate!.abs().clamp(0.0, 10.0) / 10.0) : 0.0;
 
-    final Color background;
-    if (selected) {
-      background = scheme.primary.withValues(alpha: 0.22);
-    } else if (color != null) {
-      background = color.withValues(alpha: 0.1 + intensity * 0.25);
-    } else if (isZero) {
-      background = scheme.onSurfaceVariant.withValues(alpha: 0.06);
-    } else {
-      background = Colors.transparent;
-    }
-
-    final labelColor = selected
-        ? (color ?? scheme.onSurface)
-        : (color?.withValues(alpha: 0.85) ??
-            scheme.onSurfaceVariant.withValues(alpha: hasRate ? 0.9 : 0.62));
+    final background = selected
+        ? scheme.primary.withValues(alpha: 0.18)
+        : tone != null
+        ? tone.withValues(alpha: 0.10 + intensity * 0.12)
+        : scheme.surfaceContainerHighest.withValues(alpha: 0.5);
 
     return InkWell(
       key: Key('calendar-$year-${month.toString().padLeft(2, '0')}'),
+      borderRadius: BorderRadius.circular(12),
       onTap: hasRate ? onTap : null,
-      child: Ink(
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 160),
+        curve: Curves.easeOutCubic,
         height: height,
-        color: background,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 5),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                '$month月',
-                style: TextStyle(
-                  fontSize: 10,
-                  fontWeight: FontWeight.w600,
-                  color: labelColor,
-                ),
-              ),
-              const SizedBox(height: 2),
-              FittedBox(
-                fit: BoxFit.scaleDown,
-                alignment: Alignment.centerLeft,
-                child: Text(
-                  hasRate ? CurrencyFormatter.percent(rate!, digits: 1) : '—',
-                  style: TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w700,
-                    color: color ??
-                        scheme.onSurfaceVariant.withValues(
-                          alpha: hasRate ? 0.7 : 0.5,
-                        ),
-                  ),
-                ),
-              ),
-            ],
-          ),
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 7),
+        decoration: BoxDecoration(
+          color: background,
+          borderRadius: BorderRadius.circular(12),
+          border: selected
+              ? Border.all(color: scheme.primary, width: 1)
+              : null,
         ),
-      ),
-    );
-  }
-}
-
-class _AnnualSeal extends StatelessWidget {
-  final int year;
-  final double? rate;
-  final bool selected;
-  final VoidCallback onTap;
-
-  const _AnnualSeal({
-    required this.year,
-    required this.rate,
-    required this.selected,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final isZero = rate != null && rate!.abs() < 0.0000001;
-    final color = rate == null || isZero
-        ? null
-        : (rate! > 0 ? AppColors.gain(context) : AppColors.loss(context));
-    final ink = AppColors.whiteLegibleInk(
-      color ?? scheme.onSurfaceVariant,
-    );
-    return InkWell(
-      key: Key('calendar-$year-all'),
-      onTap: onTap,
-      child: LedgerSeal(
-        size: 46,
-        ink: ink,
-        selected: selected,
         child: Column(
-          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Text(
-              '全年',
+              '$month月',
               style: TextStyle(
-                fontSize: 8.5,
+                fontSize: 11,
                 fontWeight: FontWeight.w500,
-                color: Colors.white.withValues(alpha: 0.9),
-                height: 1.1,
+                color: scheme.onSurfaceVariant,
               ),
             ),
-            const SizedBox(height: 2),
             FittedBox(
               fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
               child: Text(
-                rate == null
-                    ? '--'
-                    : CurrencyFormatter.percent(rate!, digits: 1),
-                style: const TextStyle(
-                  fontSize: 10.5,
+                hasRate ? CurrencyFormatter.percent(rate!, digits: 1) : '—',
+                style: TextStyle(
+                  fontSize: 13,
                   fontWeight: FontWeight.w700,
-                  color: Colors.white,
-                  height: 1.1,
+                  color: hasRate ? scheme.onSurface : scheme.onSurfaceVariant,
+                  fontFeatures: const [FontFeature.tabularFigures()],
                 ),
               ),
             ),
           ],
         ),
       ),
-    );
-  }
-}
-
-class _HeatLegend extends StatelessWidget {
-  const _HeatLegend();
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final style = TextStyle(fontSize: 9.5, color: scheme.onSurfaceVariant);
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Text('−10%', style: style),
-        const SizedBox(width: 4),
-        Container(
-          width: 64,
-          height: 6,
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(3),
-            gradient: LinearGradient(
-              colors: [
-                AppColors.loss(context).withValues(alpha: 0.4),
-                AppColors.loss(context).withValues(alpha: 0.1),
-                scheme.surfaceContainerHighest,
-                AppColors.gain(context).withValues(alpha: 0.1),
-                AppColors.gain(context).withValues(alpha: 0.4),
-              ],
-            ),
-          ),
-        ),
-        const SizedBox(width: 4),
-        Text('+10%', style: style),
-      ],
     );
   }
 }

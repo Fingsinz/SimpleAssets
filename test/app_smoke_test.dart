@@ -128,13 +128,13 @@ void main() {
       }
     }
 
-    await openTab('资产', find.text('我有哪些资产'));
+    await openTab('资产', find.widgetWithText(AppBar, '资产'));
     expect(actionsMenu(), findsOneWidget);
 
-    await openTab('统计', find.text('我有多少收益'));
+    await openTab('统计', find.widgetWithText(AppBar, '统计'));
     expect(actionsMenu(), findsOneWidget);
 
-    await openTab('自由', find.text('我有多少自由'));
+    await openTab('自由', find.widgetWithText(AppBar, '自由'));
     expect(actionsMenu(), findsOneWidget);
 
     await tester.tap(actionsMenu());

@@ -32,6 +32,24 @@ void main() {
       expect(snapshot.coverageState, FreedomCoverageState.noAnnualizedRate);
     });
 
+    test('有年化时天数按净消耗缩短，覆盖档位标记已自由', () {
+      final snapshot = _build(rate: 8.5);
+
+      expect(snapshot.entries[0].isFree, isTrue);
+      expect(snapshot.entries[0].days, isNull);
+      expect(snapshot.entries[1].isFree, isFalse);
+      expect(snapshot.entries[1].days, isNotNull);
+      expect(snapshot.entries[1].days!, greaterThan(2463));
+      expect(snapshot.entries[2].days!, greaterThan(1231));
+    });
+
+    test('高年化下三档都可已自由', () {
+      final snapshot = _build(rate: 50);
+
+      expect(snapshot.entries.every((entry) => entry.isFree), isTrue);
+      expect(snapshot.entries.every((entry) => entry.days == null), isTrue);
+    });
+
     test('正年化计算理论月被动收入与当前生活覆盖率', () {
       final snapshot = _build(rate: 8.5);
 

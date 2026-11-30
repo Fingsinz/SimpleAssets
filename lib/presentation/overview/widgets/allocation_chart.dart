@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:decimal/decimal.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
@@ -8,6 +6,9 @@ import '../../../domain/entities/portfolio_summary.dart';
 import '../../common/numeric_text.dart';
 import '../../theme/app_colors.dart';
 
+/// 资产配置卡：圆环 + 单列品类图例。
+///
+/// 不再在卡片内重复「资产配置」标题与「合计」说明，负债也不进圆环。
 class AllocationChart extends StatelessWidget {
   final List<CategoryAllocation> allocations;
 
@@ -23,69 +24,42 @@ class AllocationChart extends StatelessWidget {
         .toList();
     if (positive.isEmpty && liability.isEmpty) return const SizedBox.shrink();
 
-    final scheme = Theme.of(context).colorScheme;
+    final total = positive.fold(
+      Decimal.zero,
+      (sum, item) => sum + item.marketValue,
+    );
 
     return Card(
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(18, 18, 18, 14),
+        padding: const EdgeInsets.all(16),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                Text(
-                  '资产配置',
-                  style: Theme.of(context)
-                      .textTheme
-                      .titleMedium
-                      ?.copyWith(fontWeight: FontWeight.w700),
-                ),
-                const Spacer(),
-                Text(
-                  '${positive.length + (liability.isEmpty ? 0 : 1)} 个品类',
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: scheme.onSurfaceVariant,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            SizedBox(
-              height: 170,
-              child: Stack(
-                alignment: Alignment.center,
-                children: [
-                  PieChart(
-                    PieChartData(
-                      sectionsSpace: 2,
-                      centerSpaceRadius: 46,
-                      startDegreeOffset: -90,
-                      borderData: FlBorderData(show: false),
-                      sections: [
-                        for (var i = 0; i < positive.length; i++)
-                          _section(context, positive[i], i),
-                      ],
-                    ),
-                  ),
-                  Column(
-                    mainAxisSize: MainAxisSize.min,
+                SizedBox(
+                  width: 136,
+                  height: 136,
+                  child: Stack(
+                    alignment: Alignment.center,
                     children: [
-                      Text(
-                        '合计',
-                        style: TextStyle(
-                          fontSize: 10.5,
-                          color: scheme.onSurfaceVariant,
+                      PieChart(
+                        PieChartData(
+                          sectionsSpace: 2,
+                          centerSpaceRadius: 48,
+                          startDegreeOffset: -90,
+                          borderData: FlBorderData(show: false),
+                          sections: [
+                            for (var i = 0; i < positive.length; i++)
+                              _section(context, positive[i], i),
+                          ],
                         ),
                       ),
-                      const SizedBox(height: 1),
                       MoneyText(
-                        value: positive.fold(
-                          Decimal.zero,
-                          (sum, item) => sum + item.marketValue,
-                        ),
+                        value: total,
                         style: const TextStyle(
-                          fontSize: 15,
+                          fontSize: 14,
                           fontWeight: FontWeight.w700,
                         ),
                         compact: true,
@@ -93,50 +67,33 @@ class AllocationChart extends StatelessWidget {
                       ),
                     ],
                   ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 16),
-            Column(
-              key: const Key('allocation-legend-grid'),
-              children: [
-                for (var row = 0; row < (positive.length + 1) ~/ 2; row++) ...[
-                  if (row > 0) const SizedBox(height: 9),
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    key: const Key('allocation-legend-grid'),
+                    mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Expanded(
-                        child: _LegendTile(
-                          allocation: positive[row * 2],
+                      for (var i = 0; i < positive.length; i++) ...[
+                        if (i > 0) const SizedBox(height: 5),
+                        _LegendRow(
+                          allocation: positive[i],
                           color: AppColors.categoryColor(
                             context,
-                            positive[row * 2].categoryId,
-                            row * 2,
+                            positive[i].categoryId,
+                            i,
                           ),
                         ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: row * 2 + 1 < positive.length
-                            ? _LegendTile(
-                                allocation: positive[row * 2 + 1],
-                                color: AppColors.categoryColor(
-                                  context,
-                                  positive[row * 2 + 1].categoryId,
-                                  row * 2 + 1,
-                                ),
-                              )
-                            : const SizedBox.shrink(),
-                      ),
+                      ],
                     ],
                   ),
-                ],
+                ),
               ],
             ),
             if (liability.isNotEmpty) ...[
-              const SizedBox(height: 14),
+              const SizedBox(height: 10),
               for (var i = 0; i < liability.length; i++)
-                _LiabilityTile(
+                _LiabilityRow(
                   allocation: liability[i],
                   color: AppColors.categoryColor(
                     context,
@@ -156,120 +113,87 @@ class AllocationChart extends StatelessWidget {
     CategoryAllocation allocation,
     int index,
   ) {
-    final color = AppColors.categoryColor(context, allocation.categoryId, index);
     return PieChartSectionData(
       value: allocation.marketValue.toDouble(),
-      color: color,
-      radius: 26,
-      showTitle: allocation.percentage >= 8,
-      title: '${allocation.percentage.toStringAsFixed(0)}%',
-      titleStyle: TextStyle(
-        color: _labelColor(color),
-        fontSize: 10.5,
-        fontWeight: FontWeight.w700,
-      ),
+      color: AppColors.categoryColor(context, allocation.categoryId, index),
+      radius: 24,
+      showTitle: false,
     );
-  }
-
-  /// 浅色扇区用同色深墨，深色扇区用纸色；小字号也保持至少 4.5:1。
-  Color _labelColor(Color background) {
-    const paper = Colors.white;
-    final ink = Color.lerp(background, Colors.black, 0.8)!;
-    return _contrast(background, ink) > _contrast(background, paper)
-        ? ink
-        : paper;
-  }
-
-  double _contrast(Color a, Color b) {
-    final first = a.computeLuminance();
-    final second = b.computeLuminance();
-    return (math.max(first, second) + 0.05) /
-        (math.min(first, second) + 0.05);
   }
 }
 
-class _LegendTile extends StatelessWidget {
+class _LegendRow extends StatelessWidget {
   final CategoryAllocation allocation;
   final Color color;
 
-  const _LegendTile({required this.allocation, required this.color});
+  const _LegendRow({required this.allocation, required this.color});
 
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    return Row(
       children: [
-        Row(
-          children: [
-            Container(
-              width: 8,
-              height: 8,
-              decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-            ),
-            const SizedBox(width: 6),
-            Expanded(
-              child: Text(
-                allocation.categoryName,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontSize: 12.5),
-              ),
-            ),
-            const SizedBox(width: 4),
-            Text(
-              '${allocation.percentage.toStringAsFixed(1)}%',
-              maxLines: 1,
-              style: TextStyle(
-                fontSize: 10.5,
-                color: scheme.onSurfaceVariant,
-              ),
-            ),
-          ],
+        Container(
+          width: 7,
+          height: 7,
+          decoration: BoxDecoration(color: color, shape: BoxShape.circle),
         ),
-        const SizedBox(height: 2),
-        MoneyText(
-          value: allocation.marketValue,
-          style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600),
-          symbolScale: 0.78,
+        const SizedBox(width: 7),
+        Expanded(
+          child: Text(
+            allocation.categoryName,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(fontSize: 11.5, color: scheme.onSurfaceVariant),
+          ),
+        ),
+        const SizedBox(width: 6),
+        Text(
+          '${allocation.percentage.toStringAsFixed(1)}%',
+          maxLines: 1,
+          style: const TextStyle(
+            fontSize: 11.5,
+            fontWeight: FontWeight.w600,
+            fontFeatures: [FontFeature.tabularFigures()],
+          ),
         ),
       ],
     );
   }
 }
 
-/// 负债不进饼图，单独一行显示负值；百分比显示「—」。
-class _LiabilityTile extends StatelessWidget {
+/// 负债不进圆环，单独一行显示负值；占比显示「—」。
+class _LiabilityRow extends StatelessWidget {
   final CategoryAllocation allocation;
   final Color color;
 
-  const _LiabilityTile({required this.allocation, required this.color});
+  const _LiabilityRow({required this.allocation, required this.color});
 
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     return Padding(
-      padding: const EdgeInsets.only(top: 10),
+      padding: const EdgeInsets.only(top: 6),
       child: Row(
         children: [
           Container(
-            width: 8,
-            height: 8,
+            width: 7,
+            height: 7,
             decoration: BoxDecoration(color: color, shape: BoxShape.circle),
           ),
-          const SizedBox(width: 6),
+          const SizedBox(width: 7),
           Expanded(
             child: Text(
               allocation.categoryName,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(fontSize: 12.5),
+              style: TextStyle(fontSize: 11.5, color: scheme.onSurfaceVariant),
             ),
           ),
           MoneyText(
             value: allocation.marketValue,
             style: const TextStyle(
-              fontSize: 12.5,
+              fontSize: 11.5,
               fontWeight: FontWeight.w600,
             ),
             symbolScale: 0.78,
@@ -277,10 +201,7 @@ class _LiabilityTile extends StatelessWidget {
           const SizedBox(width: 10),
           Text(
             '—',
-            style: TextStyle(
-              fontSize: 10.5,
-              color: scheme.onSurfaceVariant,
-            ),
+            style: TextStyle(fontSize: 11.5, color: scheme.onSurfaceVariant),
           ),
         ],
       ),

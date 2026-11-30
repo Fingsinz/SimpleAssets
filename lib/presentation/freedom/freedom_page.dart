@@ -25,7 +25,8 @@ class FreedomPage extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const PageTitle(title: '自由', subtitle: '我有多少自由'),
+        toolbarHeight: 64,
+        title: const PageTitle(title: '自由'),
         actions: [
           AppActionsMenu(
             entries: [
@@ -54,10 +55,15 @@ class FreedomPage extends ConsumerWidget {
           physics: const AlwaysScrollableScrollPhysics(),
           child: AppPage(
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
+                  FreedomDaysCard(
+                    snapshot: ref.watch(freedomDaysProvider),
+                    onEdit: () => _openCostSheet(context),
+                  ),
+                  const SizedBox(height: 18),
                   SquareJarCard(
                     jar: jar,
                     basis: config.assetBasis,
@@ -65,11 +71,6 @@ class FreedomPage extends ConsumerWidget {
                         .read(freedomConfigProvider.notifier)
                         .setAssetBasis(basis),
                     onEditUnit: () => _editUnit(context, ref, config.unitValue),
-                  ),
-                  const SizedBox(height: 18),
-                  FreedomDaysCard(
-                    snapshot: ref.watch(freedomDaysProvider),
-                    onEdit: () => _openCostSheet(context),
                   ),
                 ],
               ),

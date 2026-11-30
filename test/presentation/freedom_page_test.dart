@@ -99,7 +99,6 @@ void main() {
     expect(find.text('方寸罐'), findsOneWidget);
     expect(find.textContaining('4,860 方寸'), findsOneWidget);
     expect(find.byKey(const Key('freedom-jar-canvas')), findsOneWidget);
-    expect(find.textContaining('还差 ¥52.00'), findsOneWidget);
 
     await _disposeTree(tester);
   });
@@ -269,16 +268,14 @@ void main() {
     addTearDown(database!.close);
 
     await tester.pumpWidget(_wrap(database));
-    await _pumpUntil(tester, find.text('自由天数'));
+    await _pumpUntil(tester, find.textContaining('自由天数'));
 
     expect(find.text('最低生存'), findsOneWidget);
     expect(find.text('当前生活'), findsOneWidget);
     expect(find.text('理想生活'), findsOneWidget);
-    expect(find.text('资产 ÷ 日成本 · 日成本 = 月成本 × 12 ÷ 365'), findsOneWidget);
     expect(find.text('6,159 天'), findsOneWidget);
     expect(find.text('2,463 天'), findsOneWidget);
     expect(find.text('1,231 天'), findsOneWidget);
-    expect(find.text('年化待积累'), findsOneWidget);
 
     await _disposeTree(tester);
   });
@@ -290,7 +287,7 @@ void main() {
     addTearDown(database!.close);
 
     await tester.pumpWidget(_wrap(database));
-    await _pumpUntil(tester, find.text('自由天数'));
+    await _pumpUntil(tester, find.textContaining('自由天数'));
     expect(find.text('未设置'), findsNWidgets(3));
 
     await tester.tap(find.byKey(const Key('freedom-edit-costs')));
@@ -346,7 +343,7 @@ void main() {
     addTearDown(database!.close);
 
     await tester.pumpWidget(_wrap(database));
-    await _pumpUntil(tester, find.text('自由天数'));
+    await _pumpUntil(tester, find.textContaining('自由天数'));
 
     await tester.tap(find.byKey(const Key('freedom-edit-costs')));
     await tester.pumpAndSettle();
@@ -415,8 +412,8 @@ void main() {
     );
     await tester.pump(const Duration(milliseconds: 200));
 
-    expect(find.text('被动覆盖 57%'), findsOneWidget);
-    expect(find.textContaining('理论被动收入 ¥3,442.84/月'), findsOneWidget);
+    expect(find.textContaining('年化 8.5%'), findsOneWidget);
+    expect(find.textContaining('约 6.8 年'), findsOneWidget);
 
     await _disposeTree(tester);
   });

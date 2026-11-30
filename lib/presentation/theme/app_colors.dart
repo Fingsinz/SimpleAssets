@@ -68,6 +68,50 @@ class AppColors {
     }
   }
 
+  /// 圆形品类图标的字色：浅色纸面把品类墨压深，深色纸面直接用亮墨。
+  ///
+  /// 图标底是 14% 品类墨，字色要在它上面保持至少 4.5:1。
+  static Color categoryGlyphInk(
+    BuildContext context,
+    String id, [
+    int fallbackIndex = 0,
+  ]) {
+    final scheme = Theme.of(context).colorScheme;
+    return categoryGlyphInkFor(
+      categoryColor(context, id, fallbackIndex),
+      scheme.surface,
+      Theme.of(context).brightness,
+    );
+  }
+
+  /// 与 [categoryGlyphInk] 相同的规则，便于纯函数测试。
+  static Color categoryGlyphInkFor(
+    Color ink,
+    Color surface,
+    Brightness brightness,
+  ) {
+    final background = Color.alphaBlend(
+      ink.withValues(alpha: 0.14),
+      surface,
+    );
+    if (brightness == Brightness.dark) {
+      if (_contrast(ink, background) >= 4.5) return ink;
+      var blended = ink;
+      for (var step = 1; step <= 10; step++) {
+        blended = Color.lerp(ink, const Color(0xFFFFFFFF), step * 0.04)!;
+        if (_contrast(blended, background) >= 4.5) break;
+      }
+      return blended;
+    }
+
+    var blended = ink;
+    for (var step = 1; step <= 10; step++) {
+      blended = Color.lerp(ink, const Color(0xFF000000), step * 0.05)!;
+      if (_contrast(blended, background) >= 4.5) break;
+    }
+    return blended;
+  }
+
   /// 把任意色压深到承载白字仍有 4.5:1 对比度。
   ///
   /// 印泥、方印这类小面积实色块共用这一条：色相不动，只把墨蘸浓。
@@ -86,6 +130,14 @@ class AppColors {
 
   static double _whiteContrast(Color color) =>
       1.05 / (color.computeLuminance() + 0.05);
+
+  static double _contrast(Color a, Color b) {
+    final first = a.computeLuminance();
+    final second = b.computeLuminance();
+    final hi = first > second ? first : second;
+    final lo = first > second ? second : first;
+    return (hi + 0.05) / (lo + 0.05);
+  }
 
   /// 仅在没有主题扩展的极端场景（独立 widget 测试）下使用。
   static const Map<String, Color> _fallbackCategoryColors = {

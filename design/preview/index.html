@@ -1,0 +1,1619 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SimpleAssets · 视觉重做预览</title>
+<style>
+  :root {
+    color-scheme: light;
+    --canvas: #e9e7e1;
+    --canvas-ink: #1b1b18;
+    --canvas-muted: #57544c;
+    --panel: #fbfaf7;
+    --panel-line: #dedbd3;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    min-height: 100vh;
+    background:
+      radial-gradient(circle at 18% 8%, #f7f6f2 0%, transparent 42%),
+      radial-gradient(circle at 92% 92%, #dfdcd4 0%, transparent 46%),
+      var(--canvas);
+    color: var(--canvas-ink);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI",
+      "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  ::selection { background: #4a5cf5; color: #fff; }
+
+  .page { max-width: 1180px; margin: 0 auto; padding: 40px 32px 64px; }
+  .page-head {
+    display: flex; align-items: flex-end; justify-content: space-between;
+    gap: 24px; margin-bottom: 28px;
+  }
+  .brand { display: flex; align-items: center; gap: 14px; }
+  .brand-mark {
+    width: 42px; height: 42px; border-radius: 14px;
+    background: #14161f; color: #fff;
+    display: grid; place-items: center;
+    font-size: 18px; font-weight: 700; letter-spacing: .02em;
+  }
+  .brand h1 { margin: 0; font-size: 22px; font-weight: 700; letter-spacing: -.02em; }
+  .brand h1 span { color: var(--canvas-muted); font-weight: 500; margin-left: 8px; }
+  .brand p { margin: 5px 0 0; font-size: 13px; color: var(--canvas-muted); }
+  .head-note {
+    font-size: 12px; color: var(--canvas-muted);
+    border: 1px solid var(--panel-line); border-radius: 999px;
+    padding: 7px 12px; background: rgba(255,255,255,.45);
+    white-space: nowrap;
+  }
+
+  .layout {
+    display: grid; grid-template-columns: 340px minmax(0, 1fr);
+    gap: 32px; align-items: start;
+  }
+
+  .panel {
+    background: var(--panel); border: 1px solid var(--panel-line);
+    border-radius: 24px; padding: 22px;
+    box-shadow: 0 1px 2px rgba(20,20,16,.03), 0 18px 40px rgba(20,20,16,.05);
+    position: sticky; top: 28px;
+  }
+  .panel h2 {
+    margin: 0 0 4px; font-size: 15px; font-weight: 700; letter-spacing: -.01em;
+  }
+  .panel .sub { margin: 0 0 18px; font-size: 12px; color: var(--canvas-muted); line-height: 1.5; }
+  .control { margin-bottom: 20px; }
+  .control:last-child { margin-bottom: 0; }
+  .control-label {
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 11px; font-weight: 600; letter-spacing: .08em;
+    color: var(--canvas-muted); text-transform: uppercase; margin-bottom: 9px;
+  }
+  .control-label em { font-style: normal; text-transform: none; letter-spacing: 0; font-weight: 500; }
+
+  .swatches { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .swatch {
+    appearance: none; border: 1px solid var(--panel-line); background: #fff;
+    border-radius: 14px; padding: 8px 6px 7px; cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; gap: 6px;
+    font: inherit; color: inherit; transition: border-color .15s, box-shadow .15s, transform .15s;
+  }
+  .swatch:hover { transform: translateY(-1px); }
+  .swatch.active { border-color: #14161f; box-shadow: 0 0 0 2px #14161f inset; }
+  .swatch i {
+    width: 100%; height: 22px; border-radius: 8px; display: block;
+    background: linear-gradient(90deg, var(--s1) 0 38%, var(--s2) 38% 72%, var(--s3) 72%);
+  }
+  .swatch span { font-size: 11px; font-weight: 600; }
+
+  .seg {
+    display: grid; grid-auto-flow: column; grid-auto-columns: 1fr;
+    gap: 3px; background: #eceae4; border-radius: 12px; padding: 3px;
+  }
+  .seg button {
+    appearance: none; border: 0; background: transparent; border-radius: 9px;
+    padding: 8px 6px; font: inherit; font-size: 12px; font-weight: 600;
+    color: #57544c; cursor: pointer;
+  }
+  .seg button.active { background: #fff; color: #14161f; box-shadow: 0 1px 3px rgba(20,20,16,.12); }
+
+  .screen-btns { display: flex; flex-wrap: wrap; gap: 7px; }
+  .screen-btns button {
+    appearance: none; border: 1px solid var(--panel-line); background: #fff;
+    border-radius: 999px; padding: 7px 12px; font: inherit; font-size: 12px;
+    font-weight: 600; color: #4f4c45; cursor: pointer;
+  }
+  .screen-btns button.active { background: #14161f; border-color: #14161f; color: #fff; }
+
+  .toggle-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .toggle-row span { font-size: 12px; color: var(--canvas-muted); }
+  .switch {
+    appearance: none; border: 1px solid var(--panel-line); background: #fff;
+    border-radius: 999px; padding: 6px 12px; font: inherit; font-size: 12px;
+    font-weight: 600; color: #4f4c45; cursor: pointer; min-width: 76px;
+  }
+  .switch.on { background: #14161f; border-color: #14161f; color: #fff; }
+
+  .notes { border-top: 1px solid var(--panel-line); padding-top: 16px; }
+  .notes h3 {
+    margin: 0 0 8px; font-size: 11px; font-weight: 700; letter-spacing: .08em;
+    text-transform: uppercase; color: var(--canvas-muted);
+  }
+  .notes ul { margin: 0 0 14px; padding: 0; list-style: none; }
+  .notes li {
+    position: relative; padding-left: 16px; font-size: 12px; line-height: 1.65;
+    color: #45423c;
+  }
+  .notes li::before {
+    content: ""; position: absolute; left: 2px; top: .62em;
+    width: 5px; height: 5px; border-radius: 50%; background: #b9b5ab;
+  }
+  .notes li.keep::before { background: #2f7d55; }
+  .notes li.drop::before { background: #c24b3f; }
+  .notes .tip {
+    font-size: 11.5px; line-height: 1.6; color: var(--canvas-muted);
+    background: #f2f0ea; border-radius: 12px; padding: 10px 12px;
+  }
+
+  .stage { display: flex; justify-content: center; padding-top: 4px; }
+  .device {
+    position: relative; width: 390px; height: 844px; flex: none;
+    border-radius: 46px; overflow: hidden;
+    background: var(--bg); color: var(--ink);
+    border: 1px solid rgba(0,0,0,.14);
+    box-shadow: 0 2px 3px rgba(20,20,16,.08), 0 40px 90px rgba(20,20,16,.22);
+    transition: background .18s ease, color .18s ease;
+  }
+
+  /* ── presets ─────────────────────────────────────────────── */
+  .device[data-preset="indigo"] {
+    --bg:#eef1fc; --surface:#ffffff; --surface-2:#f5f7fe; --surface-3:#e8ecfa;
+    --ink:#121522; --ink-2:#555d72; --ink-3:#646d81;
+    --line:#dde2f2; --line-strong:#ccd3e8;
+    --accent:#3d4ef0; --accent-ink:#fff; --accent-soft:#e4e8ff; --accent-softer:#f0f2ff;
+    --gain:#d63842; --loss:#0e8145;
+    --gain-ink:#b8242f; --loss-ink:#0a6b39;
+    --warn-bg:#fff4de; --warn-ink:#7d5200;
+    --cat-cash:#3e96ea; --cat-bond:#54b1a6; --cat-fund:#eb881f; --cat-stock:#e26272;
+    --cat-etf:#b298f9; --cat-gold:#c3b351; --cat-custom:#a55d96; --cat-liability:#7b8395;
+    --shadow:0 1px 2px rgba(17,20,35,.05), 0 12px 32px rgba(17,20,35,.07);
+  }
+  .device[data-preset="celadon"] {
+    --bg:#e3f1ec; --surface:#fafefc; --surface-2:#f0f9f5; --surface-3:#ddf0e9;
+    --ink:#0f1f1b; --ink-2:#3f5a54; --ink-3:#50685f;
+    --line:#cee4de; --line-strong:#bbd8d1;
+    --accent:#0e6b74; --accent-ink:#fff; --accent-soft:#d8eeec; --accent-softer:#eaf7f5;
+    --gain:#c23644; --loss:#0a7a56;
+    --gain-ink:#a82a36; --loss-ink:#086646;
+    --warn-bg:#fff4de; --warn-ink:#7d5200;
+    --cat-cash:#0b8bd1; --cat-bond:#4ea18e; --cat-fund:#dc762c; --cat-stock:#cb5573;
+    --cat-etf:#978ee9; --cat-gold:#bb9f45; --cat-custom:#8e528e; --cat-liability:#6b7585;
+    --shadow:0 1px 2px rgba(10,35,30,.05), 0 12px 32px rgba(10,35,30,.07);
+  }
+  .device[data-preset="gilt"] {
+    --bg:#f2e7d2; --surface:#fffbf3; --surface-2:#fbf3e4; --surface-3:#f0e3cb;
+    --ink:#221a0e; --ink-2:#5a4c33; --ink-3:#6b5d43;
+    --line:#e2d2b6; --line-strong:#d4c09e;
+    --accent:#7d5a12; --accent-ink:#fff; --accent-soft:#f1e2c2; --accent-softer:#f8efdd;
+    --gain:#b83a24; --loss:#55702c;
+    --gain-ink:#9c2f1c; --loss-ink:#475f24;
+    --warn-bg:#fff0d0; --warn-ink:#744500;
+    --cat-cash:#4684ec; --cat-bond:#2fa7a7; --cat-fund:#d2870b; --cat-stock:#df4f4c;
+    --cat-etf:#b784ee; --cat-gold:#acad39; --cat-custom:#a54b82; --cat-liability:#73778c;
+    --shadow:0 1px 2px rgba(50,35,12,.06), 0 12px 32px rgba(50,35,12,.08);
+  }
+  .device[data-preset="sky"] {
+    --bg:#ddf0fb; --surface:#fafeff; --surface-2:#edf8fe; --surface-3:#d8edf8;
+    --ink:#10232c; --ink-2:#4b6470; --ink-3:#566e7a;
+    --line:#cbe4f1; --line-strong:#b6d8e9;
+    --accent:#0a6a99; --accent-ink:#fff; --accent-soft:#d6edf9; --accent-softer:#e9f6fd;
+    --gain:#c02e3d; --loss:#087247;
+    --gain-ink:#a82432; --loss-ink:#065e3a;
+    --warn-bg:#fff4de; --warn-ink:#7d5200;
+    --cat-cash:#599afd; --cat-bond:#3fbdb7; --cat-fund:#ef9716; --cat-stock:#fb5f60;
+    --cat-etf:#c79efd; --cat-gold:#c4c144; --cat-custom:#bc5c99; --cat-liability:#858ba2;
+    --shadow:0 1px 2px rgba(10,40,60,.05), 0 12px 32px rgba(10,40,60,.07);
+  }
+  .device[data-preset="mint"] {
+    --bg:#e1f2e7; --surface:#fbfefc; --surface-2:#eff9f3; --surface-3:#d9eedf;
+    --ink:#15241d; --ink-2:#4a6055; --ink-3:#536a5f;
+    --line:#cde6d6; --line-strong:#b8d9c4;
+    --accent:#146b4c; --accent-ink:#fff; --accent-soft:#d8efe3; --accent-softer:#eaf7ef;
+    --gain:#b83242; --loss:#0a7048;
+    --gain-ink:#a02634; --loss-ink:#085c3a;
+    --warn-bg:#fff4de; --warn-ink:#7d5200;
+    --cat-cash:#0a98cd; --cat-bond:#51ad8b; --cat-fund:#f77035; --cat-stock:#dc538d;
+    --cat-etf:#8f9bfd; --cat-gold:#d5a233; --cat-custom:#9458a8; --cat-liability:#6e7f90;
+    --shadow:0 1px 2px rgba(10,40,25,.05), 0 12px 32px rgba(10,40,25,.07);
+  }
+  .device[data-preset="sunset"] {
+    --bg:#fbe3ce; --surface:#fff9f3; --surface-2:#fdf0e4; --surface-3:#f8ddc8;
+    --ink:#271a11; --ink-2:#644e3d; --ink-3:#755f4d;
+    --line:#ebd3bc; --line-strong:#dfc2a6;
+    --accent:#0b5e85; --accent-ink:#fff; --accent-soft:#d9edf7; --accent-softer:#eaf5fb;
+    --gain:#b83222; --loss:#4b6824;
+    --gain-ink:#9c291b; --loss-ink:#3f571e;
+    --warn-bg:#fff0d0; --warn-ink:#744500;
+    --cat-cash:#3075e2; --cat-bond:#0d9a99; --cat-fund:#c07a0e; --cat-stock:#d33a3e;
+    --cat-etf:#a975e3; --cat-gold:#a09f15; --cat-custom:#983b77; --cat-liability:#666a80;
+    --shadow:0 1px 2px rgba(55,30,12,.06), 0 12px 32px rgba(55,30,12,.08);
+  }
+  .device[data-mode="dark"] {
+    --bg:#090b15; --surface:#121624; --surface-2:#191e2f; --surface-3:#222941;
+    --ink:#eceef8; --ink-2:#a3a9be; --ink-3:#8b93a9;
+    --line:#232a3d; --line-strong:#303950;
+    --accent:#a9b3ff; --accent-ink:#10152f; --accent-soft:#1e2440; --accent-softer:#171c31;
+    --gain:#ff6b7a; --loss:#3dd68c;
+    --gain-ink:#ff8a96; --loss-ink:#5ee6a3;
+    --warn-bg:#2a2214; --warn-ink:#e8c46a;
+    --cat-cash:#52a9ff; --cat-bond:#68c4b9; --cat-fund:#fe9c41; --cat-stock:#f77584;
+    --cat-etf:#c3afff; --cat-gold:#d6c665; --cat-custom:#b86fa9; --cat-liability:#8d95a8;
+    --shadow:0 1px 2px rgba(0,0,0,.4), 0 12px 30px rgba(0,0,0,.3);
+  }
+  .device[data-preset="celadon"][data-mode="dark"] {
+    --bg:#06110e; --surface:#0e1a17; --surface-2:#14231f; --surface-3:#1c2f29;
+    --ink:#e3f0ec; --ink-2:#9cb2ac; --ink-3:#8aa39d;
+    --line:#1e302c; --line-strong:#2b423d;
+    --accent:#8fd3d8; --accent-ink:#06272b; --accent-soft:#123638; --accent-softer:#0f2a2c;
+    --gain:#ff6f79; --loss:#45d6a6;
+    --gain-ink:#ff98a0; --loss-ink:#6ce9bd;
+    --warn-bg:#2a2214; --warn-ink:#e8c46a;
+    --cat-cash:#2e9ee5; --cat-bond:#62b3a1; --cat-fund:#f08842; --cat-stock:#e06885;
+    --cat-etf:#a9a0fd; --cat-gold:#ceb259; --cat-custom:#a164a0; --cat-liability:#7c8797;
+    --shadow:0 1px 2px rgba(0,0,0,.4), 0 12px 30px rgba(0,0,0,.3);
+  }
+  .device[data-preset="gilt"][data-mode="dark"] {
+    --bg:#0f0c06; --surface:#1a150d; --surface-2:#241c11; --surface-3:#312517;
+    --ink:#f2e7d5; --ink-2:#b9a88b; --ink-3:#a49175;
+    --line:#332a1c; --line-strong:#473a27;
+    --accent:#e4c071; --accent-ink:#2e2107; --accent-soft:#33291a; --accent-softer:#2a2114;
+    --gain:#ff8a66; --loss:#a8c46b;
+    --gain-ink:#ffab8f; --loss-ink:#c2d98d;
+    --warn-bg:#33260f; --warn-ink:#ebc87a;
+    --cat-cash:#5b97fe; --cat-bond:#48baba; --cat-fund:#eb9707; --cat-stock:#f5635e;
+    --cat-etf:#c999fe; --cat-gold:#bfc14f; --cat-custom:#b95d94; --cat-liability:#85899f;
+    --shadow:0 1px 2px rgba(0,0,0,.45), 0 12px 30px rgba(0,0,0,.32);
+  }
+  .device[data-preset="sky"][data-mode="dark"] {
+    --bg:#06121a; --surface:#0e1d27; --surface-2:#142733; --surface-3:#1b3442;
+    --ink:#e7f1f6; --ink-2:#9db1bc; --ink-3:#8aa0ac;
+    --line:#1f3542; --line-strong:#2c4757;
+    --accent:#7fc8f0; --accent-ink:#062430; --accent-soft:#123a4a; --accent-softer:#0f2c39;
+    --gain:#ff6b7a; --loss:#3dd68c;
+    --gain-ink:#ff8a96; --loss-ink:#5ee6a3;
+    --warn-bg:#2a2214; --warn-ink:#e8c46a;
+    --cat-cash:#7aafff; --cat-bond:#57d1ce; --cat-fund:#fead4b; --cat-stock:#ff8480;
+    --cat-etf:#d5b8ff; --cat-gold:#d7d55a; --cat-custom:#d06eac; --cat-liability:#979db4;
+    --shadow:0 1px 2px rgba(0,0,0,.4), 0 12px 30px rgba(0,0,0,.3);
+  }
+  .device[data-preset="mint"][data-mode="dark"] {
+    --bg:#06130c; --surface:#0e1e14; --surface-2:#14291c; --surface-3:#1c3625;
+    --ink:#e4f1e9; --ink-2:#9db2a6; --ink-3:#8aa295;
+    --line:#1f3329; --line-strong:#2c4639;
+    --accent:#8adcb7; --accent-ink:#06281b; --accent-soft:#123a2b; --accent-softer:#0f2e22;
+    --gain:#ff6f79; --loss:#45d6a6;
+    --gain-ink:#ff98a0; --loss-ink:#6ce9bd;
+    --warn-bg:#2a2214; --warn-ink:#e8c46a;
+    --cat-cash:#0bace7; --cat-bond:#64c09e; --cat-fund:#ff8d60; --cat-stock:#f266a0;
+    --cat-etf:#a6b1fd; --cat-gold:#e9b54a; --cat-custom:#a76abb; --cat-liability:#8091a3;
+    --shadow:0 1px 2px rgba(0,0,0,.4), 0 12px 30px rgba(0,0,0,.3);
+  }
+  .device[data-preset="sunset"][data-mode="dark"] {
+    --bg:#170806; --surface:#241310; --surface-2:#2e1913; --surface-3:#3c2118;
+    --ink:#f5e8de; --ink-2:#bba795; --ink-3:#a8927f;
+    --line:#3d241c; --line-strong:#553329;
+    --accent:#f2a36b; --accent-ink:#2a1405; --accent-soft:#3a2415; --accent-softer:#2e1c10;
+    --gain:#ff7a66; --loss:#a8c46b;
+    --gain-ink:#ff9f90; --loss-ink:#c2d98d;
+    --warn-bg:#33210f; --warn-ink:#ebc87a;
+    --cat-cash:#4388f7; --cat-bond:#2aadac; --cat-fund:#d98a10; --cat-stock:#e94f50;
+    --cat-etf:#bc87f8; --cat-gold:#b2b233; --cat-custom:#ac4d88; --cat-liability:#777c92;
+    --shadow:0 1px 2px rgba(0,0,0,.45), 0 12px 30px rgba(0,0,0,.32);
+  }
+  .device[data-mode="dark"] {
+    --tile-base: color-mix(in srgb, var(--accent) 55%, #000);
+  }
+
+  /* ── device chrome ───────────────────────────────────────── */
+  .statusbar {
+    height: 46px; padding: 14px 24px 0; display: flex; align-items: center;
+    justify-content: space-between; font-size: 12px; font-weight: 600;
+    color: var(--ink); position: relative; z-index: 5;
+  }
+  .status-right { display: flex; align-items: center; gap: 5px; color: var(--ink-2); }
+  .status-right i {
+    display: block; width: 3px; border-radius: 2px; background: currentColor;
+  }
+  .status-right i:nth-child(1) { height: 4px; opacity: .45; }
+  .status-right i:nth-child(2) { height: 6px; opacity: .62; }
+  .status-right i:nth-child(3) { height: 8px; opacity: .8; }
+  .status-right i:nth-child(4) { height: 10px; }
+  .status-right .battery {
+    width: 20px; height: 10px; border: 1.2px solid currentColor; border-radius: 3px;
+    margin-left: 3px; position: relative;
+  }
+  .status-right .battery::after {
+    content: ""; position: absolute; inset: 1.5px; right: 4px;
+    background: currentColor; border-radius: 1px;
+  }
+
+  .screens { position: absolute; top: 46px; bottom: 82px; left: 0; right: 0; }
+  .screen {
+    position: absolute; inset: 0; overflow-y: auto; overflow-x: hidden;
+    padding: 2px 20px 28px; display: none; scrollbar-width: none;
+  }
+  .screen::-webkit-scrollbar { display: none; }
+  .screen.active { display: block; }
+
+  .app-head {
+    display: flex; align-items: flex-start; justify-content: space-between;
+    gap: 12px; padding: 8px 0 2px;
+  }
+  .app-head h2 {
+    margin: 0; font-size: 27px; line-height: 1.15; font-weight: 700;
+    letter-spacing: -.035em;
+  }
+  .app-head p { margin: 4px 0 0; font-size: 12.5px; color: var(--ink-2); }
+  .head-actions { display: flex; align-items: center; gap: 8px; padding-top: 2px; }
+  .icon-btn {
+    appearance: none; border: 1px solid var(--line); background: var(--surface);
+    color: var(--ink-2); width: 36px; height: 36px; border-radius: 50%;
+    display: grid; place-items: center; cursor: pointer;
+    box-shadow: 0 1px 2px rgba(0,0,0,.03);
+  }
+  .icon-btn:hover { color: var(--ink); border-color: var(--line-strong); }
+  .icon-btn svg { width: 18px; height: 18px; }
+
+  /* ── hero ────────────────────────────────────────────────── */
+  .hero { padding: 18px 0 0; }
+  .hero-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .hero-top .seg {
+    background: var(--surface-2); border: 1px solid var(--line);
+    padding: 3px; border-radius: 999px; gap: 2px;
+  }
+  .hero-top .seg button {
+    border-radius: 999px; padding: 6px 12px; font-size: 11.5px; color: var(--ink-2);
+  }
+  .hero-top .seg button.active {
+    background: var(--surface); color: var(--ink);
+    box-shadow: 0 1px 3px rgba(0,0,0,.10);
+  }
+  .ghost-chip {
+    appearance: none; border: 0; background: transparent; cursor: pointer;
+    display: flex; align-items: center; gap: 6px; padding: 4px 0;
+    font: inherit; font-size: 11.5px; font-weight: 600; color: var(--warn-ink);
+  }
+  .ghost-chip .dot {
+    width: 7px; height: 7px; border-radius: 50%; background: currentColor;
+  }
+  .hero-number {
+    display: flex; align-items: baseline; gap: 5px; margin-top: 14px;
+    white-space: nowrap;
+  }
+  .hero-number .currency { font-size: 22px; font-weight: 600; color: var(--ink-2); }
+  .hero-number .money {
+    font-size: 46px; font-weight: 700; letter-spacing: -.045em;
+    font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1;
+    line-height: 1.02;
+  }
+  .hero-change {
+    display: flex; align-items: center; gap: 7px; margin-top: 8px;
+    font-size: 13.5px; font-weight: 600; font-variant-numeric: tabular-nums;
+  }
+  .hero-change .sep { color: var(--ink-3); font-weight: 400; }
+  .gain-text { color: var(--gain-ink); }
+  .loss-text { color: var(--loss-ink); }
+  .metric-row {
+    display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px;
+    margin-top: 20px; padding-top: 15px; border-top: 1px solid var(--line);
+  }
+  .metric-row .label { display: block; font-size: 11px; color: var(--ink-3); margin-bottom: 5px; }
+  .metric-row strong {
+    display: block; font-size: 14.5px; font-weight: 600;
+    font-variant-numeric: tabular-nums; letter-spacing: -.01em;
+    white-space: nowrap;
+  }
+
+  .stale-banner {
+    display: flex; align-items: center; gap: 10px; margin-top: 18px;
+    background: var(--warn-bg); color: var(--warn-ink);
+    border-radius: 14px; padding: 11px 13px;
+  }
+  .stale-banner .mark {
+    width: 20px; height: 20px; border-radius: 50%; flex: none;
+    display: grid; place-items: center; font-size: 11px; font-weight: 800;
+    background: color-mix(in srgb, currentColor 16%, transparent);
+  }
+  .stale-banner p { margin: 0; font-size: 11.5px; line-height: 1.45; flex: 1; }
+  .stale-banner a { color: inherit; font-size: 11.5px; font-weight: 700; white-space: nowrap; }
+
+  /* ── sections, cards ─────────────────────────────────────── */
+  .section { margin-top: 24px; }
+  .section-head {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 10px; margin-bottom: 10px;
+  }
+  .section-head h3 {
+    margin: 0; font-size: 15px; font-weight: 700; letter-spacing: -.015em;
+  }
+  .section-head a {
+    color: var(--ink-2); font-size: 11.5px; font-weight: 600;
+    text-decoration: none; cursor: pointer;
+  }
+  .section-head a:hover { color: var(--accent); }
+  .card {
+    background: var(--surface); border: 1px solid var(--line);
+    border-radius: 20px; box-shadow: var(--shadow);
+  }
+  .card-pad { padding: 16px; }
+
+  /* allocation */
+  .alloc-card { display: flex; align-items: center; gap: 14px; padding: 16px; }
+  .donut-wrap { position: relative; width: 136px; height: 136px; flex: none; }
+  .donut-wrap svg { width: 100%; height: 100%; display: block; }
+  .donut-center {
+    position: absolute; inset: 0; display: grid; place-content: center;
+    text-align: center; gap: 2px;
+  }
+  .donut-center small { font-size: 11px; color: var(--ink-3); }
+  .donut-center strong {
+    font-size: 14px; font-weight: 700; letter-spacing: -.02em;
+    font-variant-numeric: tabular-nums;
+  }
+  .legend { flex: 1; display: flex; flex-direction: column; gap: 7px; min-width: 0; }
+  .legend-row { display: flex; align-items: center; gap: 7px; font-size: 11.5px; }
+  .legend-row .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--c); flex: none; }
+  .legend-row .name { color: var(--ink-2); flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .legend-row .pct { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+
+  /* holdings list */
+  .list { overflow: hidden; }
+  .holding {
+    display: flex; align-items: center; gap: 11px; padding: 12px 14px;
+  }
+  .holding + .holding { border-top: 1px solid var(--line); }
+  .cat-icon {
+    width: 38px; height: 38px; border-radius: 50%; flex: none;
+    display: grid; place-items: center; font-size: 12px; font-weight: 700;
+    color: color-mix(in srgb, var(--c) 55%, #000);
+    background: color-mix(in srgb, var(--c) 14%, transparent);
+  }
+  .device[data-mode="dark"] .cat-icon { color: var(--c); }
+  .holding-main { flex: 1; min-width: 0; }
+  .holding-main .name {
+    font-size: 13.5px; font-weight: 600; white-space: nowrap;
+    overflow: hidden; text-overflow: ellipsis;
+  }
+  .holding-main .meta {
+    margin-top: 2px; font-size: 11px; color: var(--ink-3);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .holding-num { text-align: right; flex: none; }
+  .holding-num .value {
+    font-size: 13.5px; font-weight: 600; font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .holding-num .sub {
+    margin-top: 2px; font-size: 11px; font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+  .pill {
+    display: inline-flex; align-items: center; height: 18px; padding: 0 7px;
+    border-radius: 999px; background: var(--surface-3); color: var(--ink-2);
+    font-size: 11px; font-weight: 600; vertical-align: 1px; margin-left: 5px;
+  }
+
+  /* chips */
+  .chips {
+    display: flex; gap: 7px; overflow-x: auto; padding: 2px 0 10px;
+    scrollbar-width: none; margin: 0 -20px; padding-left: 20px; padding-right: 20px;
+  }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip {
+    appearance: none; flex: none; border: 1px solid var(--line); background: transparent;
+    color: var(--ink-2); border-radius: 999px; padding: 7px 11px;
+    font: inherit; font-size: 11.5px; font-weight: 600; cursor: pointer;
+  }
+  .chip.active { background: var(--accent-soft); border-color: transparent; color: color-mix(in srgb, var(--accent) 85%, #000); }
+  .summary-line {
+    display: flex; align-items: baseline; gap: 8px; margin: 2px 0 14px;
+    font-size: 11.5px; color: var(--ink-3);
+  }
+  .summary-line strong {
+    color: var(--ink); font-size: 13px; font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* analysis */
+  .profit-hero { padding: 18px 16px 14px; }
+  .profit-hero .label { font-size: 11px; color: var(--ink-3); }
+  .profit-hero .amount {
+    display: flex; align-items: baseline; gap: 8px; margin-top: 5px;
+    font-variant-numeric: tabular-nums;
+  }
+  .profit-hero .amount strong {
+    font-size: 31px; font-weight: 700; letter-spacing: -.035em;
+  }
+  .profit-hero .amount span { font-size: 13.5px; font-weight: 600; }
+  .profit-metrics {
+    display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px;
+    margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line);
+  }
+  .profit-metrics .label { display: block; font-size: 11px; color: var(--ink-3); margin-bottom: 4px; }
+  .profit-metrics strong {
+    font-size: 12.5px; font-weight: 600; font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .coverage { display: flex; align-items: center; gap: 9px; margin-top: 13px; }
+  .coverage .ticks { display: flex; gap: 3px; flex: 1; }
+  .coverage .ticks i {
+    display: block; height: 5px; flex: 1; border-radius: 3px; background: var(--surface-3);
+  }
+  .coverage .ticks i.on { background: var(--accent); }
+  .coverage small { font-size: 11px; color: var(--ink-3); white-space: nowrap; }
+
+  .range-row { display: flex; gap: 5px; margin-bottom: 10px; }
+  .range-pill {
+    appearance: none; border: 0; background: transparent; color: var(--ink-3);
+    font: inherit; font-size: 11px; font-weight: 600; padding: 5px 9px;
+    border-radius: 999px; cursor: pointer;
+  }
+  .range-pill.active { background: var(--accent-soft); color: color-mix(in srgb, var(--accent) 85%, #000); }
+
+  .chart-card { padding: 14px 16px 10px; margin-top: 10px; }
+  .chart-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .chart-title { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+  .chart-title h3 { margin: 0; font-size: 14px; font-weight: 700; white-space: nowrap; }
+  .chart-head .big {
+    font-size: 17px; font-weight: 700; letter-spacing: -.02em;
+    font-variant-numeric: tabular-nums;
+  }
+  .holding-select {
+    appearance: none; border: 1px solid var(--line); background: var(--surface-2);
+    color: var(--ink-2); font: inherit; font-size: 11px; font-weight: 600;
+    padding: 5px 9px; border-radius: 999px; cursor: pointer; white-space: nowrap;
+  }
+  .chart-tools { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; }
+  .seg.compact {
+    display: inline-grid; grid-auto-flow: column; gap: 2px;
+    background: var(--surface-2); border: 1px solid var(--line);
+    border-radius: 999px; padding: 2px;
+  }
+  .seg.compact button {
+    appearance: none; border: 0; background: transparent; color: var(--ink-2);
+    font: inherit; font-size: 11px; font-weight: 600; padding: 5px 9px;
+    border-radius: 999px; cursor: pointer; white-space: nowrap;
+  }
+  .seg.compact button.active {
+    background: var(--surface); color: var(--ink);
+    box-shadow: 0 1px 2px rgba(0,0,0,.08);
+  }
+  .metric-toggle {
+    appearance: none; border: 1px solid var(--line); background: var(--surface-2);
+    color: var(--ink); font: inherit; font-size: 11px; font-weight: 600;
+    padding: 6px 10px; border-radius: 999px; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 4px;
+  }
+  .metric-toggle span { color: var(--ink-3); font-size: 12px; }
+  .chart-svg { width: 100%; height: auto; display: block; margin-top: 6px; }
+  .chart-svg .grid { stroke: var(--line); stroke-width: 1; }
+  .chart-svg .axis { fill: var(--ink-3); font-size: 11px; }
+  .chart-svg .line { fill: none; stroke: var(--gain); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+  .chart-svg .area { fill: url(#areaGain); }
+  .chart-svg .dot { fill: var(--gain); stroke: var(--surface); stroke-width: 2.5; }
+  .chart-card.metric-drawdown .chart-svg .line { stroke: var(--loss); }
+  .chart-card.metric-drawdown .chart-svg .area { fill: url(#areaLoss); }
+  .chart-card.metric-drawdown .chart-svg .dot { fill: var(--loss); }
+  .chart-card.metric-drawdown .chart-title .big { color: var(--loss-ink); }
+
+  .table-card { padding: 14px 16px 12px; margin-top: 10px; }
+  .table-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .table-head h3 { margin: 0; font-size: 14px; font-weight: 700; }
+  .table-head .year { font-size: 11px; font-weight: 600; color: var(--ink-2); }
+  .detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; margin-top: 6px; }
+  .detail-grid > div { padding: 8px 0; border-top: 1px solid var(--line); }
+  .detail-grid > div:first-child { grid-column: 1 / -1; }
+  .detail-grid span { display: block; font-size: 11px; color: var(--ink-2); }
+  .detail-grid strong {
+    display: block; margin-top: 3px; font-size: 14px; font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .detail-strip { margin-top: 10px; border-top: 1px solid var(--line); }
+  .detail-row {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 10px; padding: 8px 0; font-size: 11.5px;
+  }
+  .detail-row + .detail-row { border-top: 1px solid var(--line); }
+  .detail-row span { color: var(--ink-2); }
+  .detail-row strong { font-weight: 600; font-variant-numeric: tabular-nums; }
+  .masked .perf-table .money::after { justify-content: flex-end; }
+
+  /* calendar */
+  .calendar-card { padding: 14px 14px 16px; }
+  .calendar-head { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+  .calendar-head h3 { margin: 0 auto 0 0; font-size: 14px; font-weight: 700; }
+  .calendar-head .year {
+    display: inline-flex; align-items: center; gap: 4px; border: 1px solid var(--line);
+    border-radius: 999px; padding: 5px 9px; font-size: 11px; font-weight: 600; color: var(--ink-2);
+  }
+  .calendar-head .total { font-size: 11.5px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .calendar {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
+  }
+  .cal-cell {
+    min-height: 50px; border-radius: 12px; padding: 7px 8px;
+    background: var(--surface-2); display: flex; flex-direction: column;
+    justify-content: space-between; gap: 3px;
+  }
+  .cal-cell .m { font-size: 11px; color: var(--ink-2); }
+  .cal-cell .v {
+    font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums;
+    letter-spacing: -.02em; color: var(--ink);
+  }
+  .cal-cell.g1 { background: color-mix(in srgb, var(--gain) 9%, var(--surface)); }
+  .cal-cell.g2 { background: color-mix(in srgb, var(--gain) 15%, var(--surface)); }
+  .cal-cell.g3 { background: color-mix(in srgb, var(--gain) 21%, var(--surface)); }
+  .cal-cell.l1 { background: color-mix(in srgb, var(--loss) 8%, var(--surface)); }
+  .cal-cell.l2 { background: color-mix(in srgb, var(--loss) 14%, var(--surface)); }
+  .cal-cell.empty .v { color: var(--ink-3); font-weight: 500; }
+
+  /* performance rows */
+  .perf-card { padding: 6px 16px; }
+  .perf-row { padding: 11px 0; }
+  .perf-row + .perf-row { border-top: 1px solid var(--line); }
+  .perf-top { display: flex; align-items: center; gap: 7px; font-size: 12px; }
+  .perf-top .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--c); flex: none; }
+  .perf-top .name { flex: 1; font-weight: 600; }
+  .perf-top .value { color: var(--ink-2); font-variant-numeric: tabular-nums; }
+  .perf-top .pct { width: 52px; text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .divbar {
+    position: relative; height: 6px; border-radius: 3px; margin-top: 8px;
+    background: var(--surface-3);
+  }
+  .divbar::before {
+    content: ""; position: absolute; left: 50%; top: -2px; bottom: -2px;
+    width: 1px; background: var(--line-strong);
+  }
+  .divbar i {
+    position: absolute; top: 0; bottom: 0; left: 50%;
+    width: calc(var(--w) / 2); background: var(--c); border-radius: 3px;
+  }
+  .divbar.neg i { left: calc(50% - var(--w) / 2); }
+
+  /* ranking */
+  .rank-card { padding: 4px 14px; }
+  .rank-row { display: flex; align-items: center; gap: 10px; padding: 11px 0; }
+  .rank-row + .rank-row { border-top: 1px solid var(--line); }
+  .rank-no {
+    width: 22px; height: 22px; border-radius: 50%; flex: none;
+    display: grid; place-items: center; background: var(--surface-2);
+    color: var(--ink-2); font-size: 11px; font-weight: 700;
+  }
+  .rank-main { flex: 1; min-width: 0; }
+  .rank-main .name { font-size: 12.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rank-main .meta { margin-top: 1px; font-size: 11px; color: var(--ink-3); }
+  .rank-num { text-align: right; font-variant-numeric: tabular-nums; }
+  .rank-num .pct { font-size: 12px; font-weight: 700; }
+  .rank-num .amt { margin-top: 1px; font-size: 11px; color: var(--ink-3); }
+
+  /* freedom */
+  .freedom-hero { padding: 20px 0 0; }
+  .freedom-hero .label { font-size: 11px; color: var(--ink-3); }
+  .freedom-hero .big {
+    display: flex; align-items: baseline; gap: 7px; margin-top: 6px;
+    font-variant-numeric: tabular-nums;
+  }
+  .freedom-hero .big strong { font-size: 46px; font-weight: 700; letter-spacing: -.045em; line-height: 1; }
+  .freedom-hero .big span { font-size: 16px; font-weight: 600; color: var(--ink-2); }
+  .freedom-hero .note { margin-top: 7px; font-size: 11.5px; color: var(--ink-2); }
+  .freedom-hero .note b { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+
+  .jar-card { padding: 14px 14px 15px; }
+  .jar-head { display: flex; align-items: baseline; justify-content: space-between; }
+  .jar-head h3 { margin: 0; font-size: 14px; font-weight: 700; }
+  .jar-head .unit { font-size: 11px; color: var(--accent); font-weight: 600; }
+  .jar-board {
+    position: relative; height: 176px; margin-top: 10px;
+    border-radius: 14px; background: var(--surface-2); overflow: hidden;
+  }
+  .jar-tile {
+    position: absolute; width: var(--side); height: var(--side);
+    left: var(--left); bottom: var(--bottom);
+    border-radius: max(2px, calc(var(--side) * 0.12));
+    background: color-mix(in srgb, var(--tile-base, var(--accent)) var(--mix), #000);
+    color: #fff; display: grid; place-items: center;
+    font-size: 11px; font-weight: 700; line-height: 1;
+    font-variant-numeric: tabular-nums; overflow: hidden;
+  }
+  .jar-progress { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
+  .jar-track {
+    flex: 1; height: 4px; border-radius: 2px;
+    background: var(--accent-soft); overflow: hidden;
+  }
+  .jar-track i { display: block; height: 100%; background: var(--accent); border-radius: 2px; }
+  .jar-progress span { font-size: 11px; font-weight: 600; color: var(--ink-2); white-space: nowrap; }
+
+  .days-card { padding: 14px 16px; }
+  .days-head { display: flex; align-items: center; justify-content: space-between; }
+  .days-head h3 { margin: 0; font-size: 14px; font-weight: 700; }
+  .days-head button {
+    appearance: none; border: 0; background: transparent; color: var(--accent);
+    font: inherit; font-size: 11px; font-weight: 600; cursor: pointer;
+  }
+  .day-row { display: flex; align-items: center; gap: 10px; padding: 10px 0; }
+  .day-row + .day-row { border-top: 1px solid var(--line); }
+  .day-row .name { font-size: 11.5px; font-weight: 600; }
+  .day-row .cost { margin-top: 1px; font-size: 11px; color: var(--ink-3); }
+  .day-row .bar { flex: 1; height: 5px; border-radius: 3px; background: var(--surface-3); overflow: hidden; }
+  .day-row .bar i { display: block; height: 100%; border-radius: 3px; background: var(--accent); }
+  .day-row .num { font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .day-row.current .name, .day-row.current .num { color: var(--accent); }
+
+  /* settings */
+  .settings-card { overflow: hidden; }
+  .set-row { display: flex; align-items: center; gap: 11px; padding: 12px 14px; }
+  .set-row + .set-row { border-top: 1px solid var(--line); }
+  .set-icon {
+    width: 32px; height: 32px; border-radius: 10px; flex: none;
+    display: grid; place-items: center; background: var(--accent-soft); color: var(--accent);
+  }
+  .set-icon svg { width: 17px; height: 17px; }
+  .set-main { flex: 1; min-width: 0; }
+  .set-main .title { font-size: 12.5px; font-weight: 600; }
+  .set-main .sub { margin-top: 1px; font-size: 11px; color: var(--ink-3); }
+  .set-row .chev { color: var(--ink-3); flex: none; }
+  .set-row.danger .title { color: var(--gain-ink); }
+  .theme-preview {
+    width: 36px; height: 36px; border-radius: 11px; flex: none; overflow: hidden;
+    display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--line);
+  }
+  .theme-preview i { display: block; }
+  .theme-preview i:nth-child(1) { background: var(--bg); }
+  .theme-preview i:nth-child(2) { background: var(--accent); }
+  .theme-preview i:nth-child(3) { background: var(--surface); }
+  .theme-preview i:nth-child(4) { background: var(--gain); }
+  .set-switch {
+    width: 38px; height: 22px; border-radius: 999px; background: var(--accent);
+    position: relative; flex: none;
+  }
+  .set-switch::after {
+    content: ""; position: absolute; top: 3px; right: 3px;
+    width: 16px; height: 16px; border-radius: 50%; background: #fff;
+  }
+  .set-switch.off { background: var(--surface-3); }
+  .set-switch.off::after { right: auto; left: 3px; }
+
+  /* tab bar */
+  .tabbar {
+    position: absolute; bottom: 0; left: 0; right: 0; height: 82px;
+    display: flex; align-items: flex-start; justify-content: space-around;
+    padding: 9px 8px 0; z-index: 10;
+    background: color-mix(in srgb, var(--surface) 88%, transparent);
+    border-top: 1px solid var(--line);
+    backdrop-filter: blur(18px);
+  }
+  .tab {
+    appearance: none; border: 0; background: transparent; cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; gap: 4px;
+    width: 62px; padding: 2px 0 0; color: var(--ink-3); font: inherit;
+  }
+  .tab svg { width: 21px; height: 21px; }
+  .tab span { font-size: 11px; font-weight: 500; }
+  .tab.active { color: var(--accent); }
+  .tab.active span { font-weight: 600; }
+  .tab.add { margin-top: -12px; }
+  .tab.add .add-btn {
+    width: 46px; height: 46px; border-radius: 50%; background: var(--accent);
+    color: var(--accent-ink); display: grid; place-items: center;
+    box-shadow: 0 4px 12px rgba(0,0,0,.18);
+  }
+  .tab.add .add-btn svg { width: 22px; height: 22px; }
+  .home-indicator {
+    position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%);
+    width: 118px; height: 4px; border-radius: 2px; background: var(--ink);
+    opacity: .22; z-index: 12; pointer-events: none;
+  }
+
+  /* add sheet */
+  .sheet-backdrop {
+    position: absolute; inset: 0; background: rgba(8,10,16,.34);
+    opacity: 0; pointer-events: none; transition: opacity .18s ease; z-index: 20;
+  }
+  .sheet-backdrop.open { opacity: 1; pointer-events: auto; }
+  .sheet {
+    position: absolute; left: 0; right: 0; bottom: 0; z-index: 21;
+    background: var(--surface); border-radius: 24px 24px 0 0;
+    padding: 8px 14px 28px; transform: translateY(110%);
+    transition: transform .24s cubic-bezier(.22,.9,.3,1);
+    box-shadow: 0 -12px 40px rgba(0,0,0,.14);
+  }
+  .sheet.open { transform: translateY(0); }
+  .sheet-handle {
+    width: 36px; height: 4px; border-radius: 2px; background: var(--line-strong);
+    margin: 4px auto 12px;
+  }
+  .sheet-item {
+    appearance: none; border: 0; background: transparent; width: 100%;
+    display: flex; align-items: center; gap: 12px; padding: 13px 8px;
+    font: inherit; color: var(--ink); cursor: pointer; border-radius: 14px;
+    text-align: left;
+  }
+  .sheet-item:hover { background: var(--surface-2); }
+  .sheet-item .si {
+    width: 38px; height: 38px; border-radius: 12px; flex: none;
+    display: grid; place-items: center; background: var(--accent-soft); color: var(--accent);
+  }
+  .sheet-item .si svg { width: 19px; height: 19px; }
+  .sheet-item strong { display: block; font-size: 13.5px; font-weight: 600; }
+  .sheet-item small { display: block; margin-top: 1px; font-size: 11px; color: var(--ink-3); }
+
+  /* masked amounts */
+  .device.no-tabbar .screens { bottom: 0; }
+  .device.no-tabbar .screen.active { padding-bottom: 52px; }
+  .device.no-tabbar .tabbar { display: none; }
+
+  .masked .money { color: transparent !important; position: relative; }
+  .masked .money::after {
+    content: "¥ ••••"; position: absolute; inset: 0; color: var(--ink);
+    display: flex; align-items: center; justify-content: inherit;
+  }
+  .masked .hero-number .money::after { justify-content: flex-start; }
+  .masked #heroAmount::after { content: "••••"; font-size: 30px; letter-spacing: .12em; }
+  .masked #heroCurrency { display: none; }
+  .masked .donut-center .money::after { justify-content: center; }
+  .masked .holding-num .money::after,
+  .masked .rank-num .money::after { justify-content: flex-end; }
+
+  @media (max-width: 980px) {
+    .page { padding: 28px 18px 48px; }
+    .layout { grid-template-columns: 1fr; gap: 22px; }
+    .panel { position: static; order: 2; }
+    .stage { order: 1; }
+    .page-head { align-items: flex-start; flex-direction: column; gap: 12px; }
+  }
+  @media (max-width: 440px) {
+    .device { transform: scale(.9); transform-origin: top center; }
+    .stage { height: 770px; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="page-head">
+    <div class="brand">
+      <div class="brand-mark">SA</div>
+      <div>
+        <h1>SimpleAssets <span>视觉重做预览</span></h1>
+        <p>纸面大数字 · 圆角纸卡</p>
+      </div>
+    </div>
+    <div class="head-note">静态概念稿 · 未改 Flutter 代码</div>
+  </header>
+
+  <main class="layout">
+    <aside class="panel">
+      <h2>预览控制</h2>
+
+      <div class="control">
+        <div class="control-label">主题配色 <em id="presetName">靛青</em></div>
+        <div class="swatches">
+          <button class="swatch active" data-set-preset="indigo" style="--s1:#eef1fc;--s2:#3d4ef0;--s3:#d63842"><i></i><span>靛青</span></button>
+          <button class="swatch" data-set-preset="celadon" style="--s1:#e3f1ec;--s2:#0e6b74;--s3:#c23644"><i></i><span>青瓷</span></button>
+          <button class="swatch" data-set-preset="gilt" style="--s1:#f2e7d2;--s2:#7d5a12;--s3:#b83a24"><i></i><span>鎏金</span></button>
+          <button class="swatch" data-set-preset="sky" style="--s1:#ddf0fb;--s2:#0a6a99;--s3:#c02e3d"><i></i><span>晴空</span></button>
+          <button class="swatch" data-set-preset="mint" style="--s1:#e1f2e7;--s2:#146b4c;--s3:#b83242"><i></i><span>薄荷</span></button>
+          <button class="swatch" data-set-preset="sunset" style="--s1:#fbe3ce;--s2:#0b5e85;--s3:#b83222"><i></i><span>落日</span></button>
+        </div>
+      </div>
+
+      <div class="control">
+        <div class="control-label">明暗</div>
+        <div class="seg">
+          <button class="active" data-set-mode="light">浅色</button>
+          <button data-set-mode="dark">深色</button>
+        </div>
+      </div>
+
+      <div class="control">
+        <div class="control-label">页面</div>
+        <div class="screen-btns">
+          <button class="active" data-screen-btn="overview">概览</button>
+          <button data-screen-btn="holdings">资产</button>
+          <button data-screen-btn="analysis">统计</button>
+          <button data-screen-btn="freedom">自由</button>
+          <button data-screen-btn="settings">设置</button>
+        </div>
+      </div>
+
+      <div class="control">
+        <div class="control-label">金额</div>
+        <div class="toggle-row">
+          <span></span>
+          <button class="switch" id="maskBtn">隐藏金额</button>
+        </div>
+      </div>
+    </aside>
+
+    <section class="stage">
+      <div class="device" id="device" data-preset="indigo" data-mode="light">
+        <div class="statusbar">
+          <span>9:41</span>
+          <span class="status-right">
+            <i></i><i></i><i></i><i></i>
+            <span style="font-size:11px;margin:0 2px 0 4px;">5G</span>
+            <span class="battery"></span>
+          </span>
+        </div>
+
+        <div class="screens">
+          <!-- ═══ 概览 ═══ -->
+          <section class="screen active" data-screen="overview">
+            <header class="app-head">
+              <div>
+                <h2>概览</h2>
+              </div>
+              <div class="head-actions">
+                <button class="icon-btn" aria-label="更多">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg>
+                </button>
+              </div>
+            </header>
+
+            <section class="hero">
+              <div class="hero-top">
+                <div class="seg" id="assetToggle">
+                  <button class="active" data-asset="total">总资产</button>
+                  <button data-asset="net">净资产</button>
+                </div>
+                <button class="ghost-chip"><span class="dot"></span>8 项待更新</button>
+              </div>
+              <div class="hero-number">
+                <span class="currency" id="heroCurrency">¥</span>
+                <span class="money" id="heroAmount" data-total="868,200.00" data-net="548,200.00">868,200.00</span>
+              </div>
+              <div class="hero-change gain-text">
+                <span class="money">+148,200.00</span>
+                <span class="sep">·</span>
+                <span>+20.58%</span>
+              </div>
+              <div class="metric-row">
+                <div><span class="label">总投入</span><strong class="money">720,000.00</strong></div>
+                <div><span class="label">累计收益</span><strong class="money gain-text">+148,200.00</strong></div>
+                <div><span class="label">收益率</span><strong class="gain-text">+20.58%</strong></div>
+              </div>
+            </section>
+
+            <section class="section">
+              <div class="section-head">
+                <h3>资产配置</h3>
+              </div>
+              <div class="card alloc-card">
+                <div class="donut-wrap">
+                  <svg viewBox="0 0 160 160" aria-hidden="true">
+                    <circle cx="80" cy="80" r="58" fill="none" stroke="var(--surface-2)" stroke-width="16"/>
+                    <circle cx="80" cy="80" r="58" fill="none" stroke="var(--cat-etf)" stroke-width="16" stroke-linecap="round" stroke-dasharray="114.26 250.16" stroke-dashoffset="0" transform="rotate(-90 80 80)"/>
+                    <circle cx="80" cy="80" r="58" fill="none" stroke="var(--cat-fund)" stroke-width="16" stroke-linecap="round" stroke-dasharray="74.90 289.52" stroke-dashoffset="-120.26" transform="rotate(-90 80 80)"/>
+                    <circle cx="80" cy="80" r="58" fill="none" stroke="var(--cat-stock)" stroke-width="16" stroke-linecap="round" stroke-dasharray="59.60 304.82" stroke-dashoffset="-201.16" transform="rotate(-90 80 80)"/>
+                    <circle cx="80" cy="80" r="58" fill="none" stroke="var(--cat-cash)" stroke-width="16" stroke-linecap="round" stroke-dasharray="29.71 334.71" stroke-dashoffset="-266.76" transform="rotate(-90 80 80)"/>
+                    <circle cx="80" cy="80" r="58" fill="none" stroke="var(--cat-bond)" stroke-width="16" stroke-linecap="round" stroke-dasharray="19.15 345.27" stroke-dashoffset="-302.47" transform="rotate(-90 80 80)"/>
+                    <circle cx="80" cy="80" r="58" fill="none" stroke="var(--cat-gold)" stroke-width="16" stroke-linecap="round" stroke-dasharray="14.04 350.38" stroke-dashoffset="-327.62" transform="rotate(-90 80 80)"/>
+                    <circle cx="80" cy="80" r="58" fill="none" stroke="var(--cat-custom)" stroke-width="16" stroke-linecap="round" stroke-dasharray="10.76 353.66" stroke-dashoffset="-347.66" transform="rotate(-90 80 80)"/>
+                  </svg>
+                  <div class="donut-center">
+                    <strong class="money">868,200</strong>
+                  </div>
+                </div>
+                <div class="legend">
+                  <div class="legend-row" style="--c:var(--cat-etf)"><span class="dot"></span><span class="name">ETF</span><span class="pct">33.0%</span></div>
+                  <div class="legend-row" style="--c:var(--cat-fund)"><span class="dot"></span><span class="name">基金</span><span class="pct">22.2%</span></div>
+                  <div class="legend-row" style="--c:var(--cat-stock)"><span class="dot"></span><span class="name">股票</span><span class="pct">18.0%</span></div>
+                  <div class="legend-row" style="--c:var(--cat-cash)"><span class="dot"></span><span class="name">现金</span><span class="pct">9.8%</span></div>
+                  <div class="legend-row" style="--c:var(--cat-bond)"><span class="dot"></span><span class="name">债券</span><span class="pct">6.9%</span></div>
+                  <div class="legend-row" style="--c:var(--cat-gold)"><span class="dot"></span><span class="name">贵金属</span><span class="pct">5.5%</span></div>
+                  <div class="legend-row" style="--c:var(--cat-custom)"><span class="dot"></span><span class="name">自定义</span><span class="pct">4.6%</span></div>
+                </div>
+              </div>
+            </section>
+
+            <section class="section">
+              <div class="section-head">
+                <h3>持仓</h3>
+              </div>
+              <div class="card list">
+                <div class="holding">
+                  <div class="cat-icon" style="--c:var(--cat-etf)">E</div>
+                  <div class="holding-main"><div class="name">沪深300ETF</div><div class="meta">ETF · 510300</div></div>
+                  <div class="holding-num"><div class="value money">286,400.00</div><div class="sub gain-text">+18.2%</div></div>
+                </div>
+                <div class="holding">
+                  <div class="cat-icon" style="--c:var(--cat-fund)">基</div>
+                  <div class="holding-main"><div class="name">易方达蓝筹精选</div><div class="meta">基金 · 005827</div></div>
+                  <div class="holding-num"><div class="value money">192,800.00</div><div class="sub gain-text">+12.4%</div></div>
+                </div>
+                <div class="holding">
+                  <div class="cat-icon" style="--c:var(--cat-stock)">股</div>
+                  <div class="holding-main"><div class="name">贵州茅台</div><div class="meta">股票 · 600519</div></div>
+                  <div class="holding-num"><div class="value money">156,000.00</div><div class="sub gain-text">+24.1%</div></div>
+                </div>
+              </div>
+            </section>
+          </section>
+
+          <!-- ═══ 资产 ═══ -->
+          <section class="screen" data-screen="holdings">
+            <header class="app-head">
+              <div>
+                <h2>资产</h2>
+              </div>
+              <div class="head-actions">
+                <button class="icon-btn" aria-label="更多">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg>
+                </button>
+              </div>
+            </header>
+
+            <div class="chips">
+              <button class="chip active">全部 9</button>
+              <button class="chip">基金 2</button>
+              <button class="chip">股票 1</button>
+              <button class="chip">ETF 1</button>
+              <button class="chip">债券 1</button>
+              <button class="chip">贵金属 1</button>
+              <button class="chip">现金 1</button>
+              <button class="chip">自定义 1</button>
+            </div>
+
+            <div class="card list">
+              <div class="holding">
+                <div class="cat-icon" style="--c:var(--cat-etf)">E</div>
+                <div class="holding-main"><div class="name">沪深300ETF</div><div class="meta">ETF · 510300</div></div>
+                <div class="holding-num"><div class="value money">286,400.00</div><div class="sub gain-text">+18.2%</div></div>
+              </div>
+              <div class="holding">
+                <div class="cat-icon" style="--c:var(--cat-fund)">基</div>
+                <div class="holding-main"><div class="name">易方达蓝筹精选</div><div class="meta">基金 · 005827</div></div>
+                <div class="holding-num"><div class="value money">192,800.00</div><div class="sub gain-text">+12.4%</div></div>
+              </div>
+              <div class="holding">
+                <div class="cat-icon" style="--c:var(--cat-stock)">股</div>
+                <div class="holding-main"><div class="name">贵州茅台</div><div class="meta">股票 · 600519</div></div>
+                <div class="holding-num"><div class="value money">156,000.00</div><div class="sub gain-text">+24.1%</div></div>
+              </div>
+              <div class="holding">
+                <div class="cat-icon" style="--c:var(--cat-fund)">基</div>
+                <div class="holding-main"><div class="name">招商中证白酒</div><div class="meta">基金 · 161725</div></div>
+                <div class="holding-num"><div class="value money">88,600.00</div><div class="sub loss-text">−6.8%</div></div>
+              </div>
+              <div class="holding">
+                <div class="cat-icon" style="--c:var(--cat-cash)">现</div>
+                <div class="holding-main"><div class="name">活期宝</div><div class="meta">现金 · 最近记录 11-28</div></div>
+                <div class="holding-num"><div class="value money">85,000.00</div></div>
+              </div>
+              <div class="holding">
+                <div class="cat-icon" style="--c:var(--cat-bond)">债</div>
+                <div class="holding-main"><div class="name">国债逆回购</div><div class="meta">债券 · 最近记录 11-20</div></div>
+                <div class="holding-num"><div class="value money">60,000.00</div><div class="sub gain-text">+2.1%</div></div>
+              </div>
+              <div class="holding">
+                <div class="cat-icon" style="--c:var(--cat-gold)">金</div>
+                <div class="holding-main"><div class="name">黄金ETF</div><div class="meta">贵金属 · 518880</div></div>
+                <div class="holding-num"><div class="value money">48,000.00</div><div class="sub gain-text">+9.6%</div></div>
+              </div>
+              <div class="holding">
+                <div class="cat-icon" style="--c:var(--cat-custom)">自</div>
+                <div class="holding-main"><div class="name">自建组合<span class="pill">已清仓</span></div><div class="meta">自定义产品 · 最近更新 10-31</div></div>
+                <div class="holding-num"><div class="value money">0.00</div><div class="sub gain-text">+5.2%</div></div>
+              </div>
+              <div class="holding">
+                <div class="cat-icon" style="--c:var(--cat-liability)">负</div>
+                <div class="holding-main"><div class="name">房贷</div><div class="meta">负债 · 最近记录 11-25</div></div>
+                <div class="holding-num"><div class="value money">−320,000.00</div></div>
+              </div>
+            </div>
+          </section>
+
+          <!-- ═══ 统计 ═══ -->
+          <section class="screen" data-screen="analysis">
+            <header class="app-head">
+              <div>
+                <h2>统计</h2>
+              </div>
+              <div class="head-actions">
+                <button class="icon-btn" aria-label="更多">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg>
+                </button>
+              </div>
+            </header>
+
+            <div class="card profit-hero">
+              <div class="label">累计收益</div>
+              <div class="amount gain-text">
+                <strong class="money">+133,200.00</strong>
+                <span>+20.49%</span>
+              </div>
+              <div class="profit-metrics">
+                <div><span class="label">总市值</span><strong class="money">783,200.00</strong></div>
+                <div><span class="label">总投入</span><strong class="money">650,000.00</strong></div>
+                <div><span class="label">记录以来 TWR</span><strong>+18.6%</strong></div>
+              </div>
+              <div class="coverage">
+                <div class="ticks"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></div>
+                <small>8/8</small>
+              </div>
+            </div>
+
+            <section class="section">
+              <div class="section-head">
+                <h3>收益细节</h3>
+              </div>
+
+              <div class="card calendar-card">
+                <div class="calendar-head">
+                  <h3>收益年历</h3>
+                  <span class="year">2026 ▾</span>
+                  <span class="total gain-text">+15.1%</span>
+                </div>
+                <div class="calendar">
+                  <div class="cal-cell g1"><span class="m">1月</span><span class="v">+2.4%</span></div>
+                  <div class="cal-cell l1"><span class="m">2月</span><span class="v">−1.2%</span></div>
+                  <div class="cal-cell g2"><span class="m">3月</span><span class="v">+3.8%</span></div>
+                  <div class="cal-cell g1"><span class="m">4月</span><span class="v">+1.1%</span></div>
+                  <div class="cal-cell l1"><span class="m">5月</span><span class="v">−0.6%</span></div>
+                  <div class="cal-cell g2"><span class="m">6月</span><span class="v">+2.9%</span></div>
+                  <div class="cal-cell g1"><span class="m">7月</span><span class="v">+1.8%</span></div>
+                  <div class="cal-cell l2"><span class="m">8月</span><span class="v">−2.3%</span></div>
+                  <div class="cal-cell g3"><span class="m">9月</span><span class="v">+4.1%</span></div>
+                  <div class="cal-cell g1"><span class="m">10月</span><span class="v">+0.9%</span></div>
+                  <div class="cal-cell g2"><span class="m">11月</span><span class="v">+2.2%</span></div>
+                  <div class="cal-cell empty"><span class="m">12月</span><span class="v">—</span></div>
+                </div>
+              </div>
+
+              <div class="card table-card">
+                <div class="table-head"><h3>收益明细</h3><span class="year">2026</span></div>
+                <div class="detail-grid">
+                  <div><span>收益额</span><strong class="money gain-text">+133,200</strong></div>
+                  <div><span>直接收益率</span><strong class="gain-text">+20.49%</strong></div>
+                  <div><span>年化</span><strong class="gain-text">+6.00%</strong></div>
+                  <div><span>TWR</span><strong class="gain-text">+18.60%</strong></div>
+                  <div><span>最大回撤</span><strong class="loss-text">−8.40%</strong></div>
+                </div>
+              </div>
+
+              <div class="card chart-card" id="chartCard">
+                <div class="chart-head">
+                  <div class="chart-title">
+                    <h3>统计曲线</h3>
+                    <span class="big gain-text" id="chartRangeLabel">+15.1%</span>
+                  </div>
+                  <button class="holding-select">全部持仓 ▾</button>
+                </div>
+                <div class="chart-tools">
+                  <div class="seg compact" id="scopeToggle">
+                    <button data-scope="月度">月度</button>
+                    <button class="active" data-scope="年度">年度</button>
+                    <button data-scope="记录以来">记录以来</button>
+                  </div>
+                  <button class="metric-toggle" id="metricToggle">收益 <span>⇄</span></button>
+                </div>
+                <svg class="chart-svg" viewBox="0 0 340 170" aria-hidden="true">
+                  <defs>
+                    <linearGradient id="areaGain" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="var(--gain)" stop-opacity=".2"/>
+                      <stop offset="100%" stop-color="var(--gain)" stop-opacity="0"/>
+                    </linearGradient>
+                    <linearGradient id="areaLoss" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="var(--loss)" stop-opacity=".2"/>
+                      <stop offset="100%" stop-color="var(--loss)" stop-opacity="0"/>
+                    </linearGradient>
+                  </defs>
+                  <line class="grid" x1="10" y1="30" x2="330" y2="30"/>
+                  <line class="grid" x1="10" y1="70" x2="330" y2="70"/>
+                  <line class="grid" x1="10" y1="110" x2="330" y2="110"/>
+                  <path class="area" id="chartArea" d="M10,118 C38,112 52,106 80,104 C108,102 122,114 150,111 C178,108 192,92 220,88 C248,84 262,78 290,68 C310,61 320,34 330,27 L330,150 L10,150 Z"/>
+                  <path class="line" id="chartLine" d="M10,118 C38,112 52,106 80,104 C108,102 122,114 150,111 C178,108 192,92 220,88 C248,84 262,78 290,68 C310,61 320,34 330,27"/>
+                  <circle class="dot" id="chartDot" cx="330" cy="27" r="4"/>
+                  <text class="axis" x="10" y="164">1月</text>
+                  <text class="axis" x="76" y="164">3月</text>
+                  <text class="axis" x="142" y="164">5月</text>
+                  <text class="axis" x="208" y="164">7月</text>
+                  <text class="axis" x="274" y="164">9月</text>
+                  <text class="axis" x="316" y="164">11月</text>
+                </svg>
+                <div class="detail-strip">
+                  <div class="detail-row"><span>收益额</span><strong class="money gain-text">+133,200</strong></div>
+                  <div class="detail-row"><span>直接收益率</span><strong class="gain-text">+20.49%</strong></div>
+                  <div class="detail-row"><span>年化收益率</span><strong class="gain-text">+6.00%</strong></div>
+                  <div class="detail-row"><span>时间加权收益率</span><strong class="gain-text">+18.60%</strong></div>
+                  <div class="detail-row"><span>最大回撤</span><strong class="loss-text">−8.40%</strong></div>
+                </div>
+              </div>
+            </section>
+
+            <section class="section">
+              <div class="section-head">
+                <h3>品类表现</h3>
+              </div>
+              <div class="card perf-card">
+                <div class="perf-row">
+                  <div class="perf-top"><span class="dot" style="--c:var(--cat-stock)"></span><span class="name">股票</span><span class="value money">156,000</span><span class="pct gain-text">+24.1%</span></div>
+                  <div class="divbar"><i style="--w:96%;--c:var(--gain)"></i></div>
+                </div>
+                <div class="perf-row">
+                  <div class="perf-top"><span class="dot" style="--c:var(--cat-etf)"></span><span class="name">ETF</span><span class="value money">286,400</span><span class="pct gain-text">+18.2%</span></div>
+                  <div class="divbar"><i style="--w:72%;--c:var(--gain)"></i></div>
+                </div>
+                <div class="perf-row">
+                  <div class="perf-top"><span class="dot" style="--c:var(--cat-fund)"></span><span class="name">基金</span><span class="value money">281,400</span><span class="pct gain-text">+12.4%</span></div>
+                  <div class="divbar"><i style="--w:49%;--c:var(--gain)"></i></div>
+                </div>
+                <div class="perf-row">
+                  <div class="perf-top"><span class="dot" style="--c:var(--cat-gold)"></span><span class="name">贵金属</span><span class="value money">48,000</span><span class="pct gain-text">+9.6%</span></div>
+                  <div class="divbar"><i style="--w:38%;--c:var(--gain)"></i></div>
+                </div>
+                <div class="perf-row">
+                  <div class="perf-top"><span class="dot" style="--c:var(--cat-custom)"></span><span class="name">自定义产品</span><span class="value money">40,000</span><span class="pct gain-text">+5.2%</span></div>
+                  <div class="divbar"><i style="--w:21%;--c:var(--gain)"></i></div>
+                </div>
+                <div class="perf-row">
+                  <div class="perf-top"><span class="dot" style="--c:var(--cat-bond)"></span><span class="name">债券</span><span class="value money">60,000</span><span class="pct gain-text">+2.1%</span></div>
+                  <div class="divbar"><i style="--w:8%;--c:var(--gain)"></i></div>
+                </div>
+              </div>
+            </section>
+
+            <section class="section">
+              <div class="section-head">
+                <h3>持仓收益排行</h3>
+              </div>
+              <div class="card rank-card">
+                <div class="rank-row">
+                  <div class="rank-no">1</div>
+                  <div class="rank-main"><div class="name">贵州茅台</div><div class="meta">股票</div></div>
+                  <div class="rank-num"><div class="pct gain-text">+24.1%</div><div class="amt money">+30,240</div></div>
+                </div>
+                <div class="rank-row">
+                  <div class="rank-no">2</div>
+                  <div class="rank-main"><div class="name">沪深300ETF</div><div class="meta">ETF</div></div>
+                  <div class="rank-num"><div class="pct gain-text">+18.2%</div><div class="amt money">+44,120</div></div>
+                </div>
+                <div class="rank-row">
+                  <div class="rank-no">3</div>
+                  <div class="rank-main"><div class="name">易方达蓝筹精选</div><div class="meta">基金</div></div>
+                  <div class="rank-num"><div class="pct gain-text">+12.4%</div><div class="amt money">+21,280</div></div>
+                </div>
+                <div class="rank-row">
+                  <div class="rank-no">4</div>
+                  <div class="rank-main"><div class="name">黄金ETF</div><div class="meta">贵金属</div></div>
+                  <div class="rank-num"><div class="pct gain-text">+9.6%</div><div class="amt money">+4,200</div></div>
+                </div>
+                <div class="rank-row">
+                  <div class="rank-no">5</div>
+                  <div class="rank-main"><div class="name">自建组合</div><div class="meta">自定义产品</div></div>
+                  <div class="rank-num"><div class="pct gain-text">+5.2%</div><div class="amt money">+1,980</div></div>
+                </div>
+              </div>
+            </section>
+          </section>
+
+          <!-- ═══ 自由 ═══ -->
+          <section class="screen" data-screen="freedom">
+            <header class="app-head">
+              <div>
+                <h2>自由</h2>
+              </div>
+              <div class="head-actions">
+                <button class="icon-btn" aria-label="更多">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg>
+                </button>
+              </div>
+            </header>
+
+            <section class="freedom-hero">
+              <div class="label">自由天数 · 当前生活</div>
+              <div class="big"><strong>6,350</strong><span>天</span></div>
+              <div class="note">约 <b>17.4 年</b> · 年化 <b>6.0%</b></div>
+            </section>
+
+            <section class="section">
+              <div class="card days-card">
+                <div class="days-head">
+                  <h3>三档成本</h3>
+                  <button>编辑</button>
+                </div>
+                <div class="day-row">
+                  <div style="flex:1"><div class="name">最低生存</div><div class="cost">¥6,000 / 月</div></div>
+                  <div class="bar"><i style="width:100%"></i></div>
+                  <div class="num">15,918 天</div>
+                </div>
+                <div class="day-row current">
+                  <div style="flex:1"><div class="name">当前生活</div><div class="cost">¥8,500 / 月</div></div>
+                  <div class="bar"><i style="width:40%"></i></div>
+                  <div class="num">6,350 天</div>
+                </div>
+                <div class="day-row">
+                  <div style="flex:1"><div class="name">理想生活</div><div class="cost">¥18,000 / 月</div></div>
+                  <div class="bar"><i style="width:12%"></i></div>
+                  <div class="num">1,934 天</div>
+                </div>
+              </div>
+            </section>
+
+            <section class="section">
+              <div class="section-head">
+                <h3>方寸罐</h3>
+                <div class="seg compact basis-toggle">
+                  <button class="active">净资产</button>
+                  <button>总资产</button>
+                </div>
+              </div>
+              <div class="card jar-card">
+                <div class="jar-head">
+                  <h3>共 8,682 方寸</h3>
+                  <span class="unit">每方寸 ¥100</span>
+                </div>
+                <div class="jar-board" id="jarBoard">
+                  <i class="jar-tile" style="--mix:66%;--side:152px;--left:12px;--bottom:12px;font-size:18px">8192</i>
+                  <i class="jar-tile" style="--mix:78%;--side:27px;--left:167px;--bottom:12px">256</i>
+                  <i class="jar-tile" style="--mix:82%;--side:19px;--left:197px;--bottom:12px"></i>
+                  <i class="jar-tile" style="--mix:86%;--side:13.5px;--left:219px;--bottom:12px"></i>
+                  <i class="jar-tile" style="--mix:90%;--side:9.5px;--left:235.5px;--bottom:12px"></i>
+                  <i class="jar-tile" style="--mix:94%;--side:4.75px;--left:248px;--bottom:12px"></i>
+                  <i class="jar-tile" style="--mix:97%;--side:2.4px;--left:255.75px;--bottom:12px"></i>
+                </div>
+                <div class="jar-progress">
+                  <div class="jar-track"><i style="width:100%"></i></div>
+                  <span>已垒满</span>
+                </div>
+              </div>
+            </section>
+          </section>
+
+          <!-- ═══ 设置 ═══ -->
+          <section class="screen" data-screen="settings">
+            <header class="app-head">
+              <div>
+                <h2>设置</h2>
+              </div>
+            </header>
+
+            <section class="section" style="margin-top:14px">
+              <div class="section-head"><h3>外观</h3></div>
+              <div class="card settings-card">
+                <div class="set-row">
+                  <div class="theme-preview"><i></i><i></i><i></i><i></i></div>
+                  <div class="set-main">
+                    <div class="title">外观与主题</div>
+                    <div class="sub" id="appearanceSub">靛青 · 浅色 · 圆角纸卡</div>
+                  </div>
+                  <svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg>
+                </div>
+              </div>
+            </section>
+
+            <section class="section">
+              <div class="section-head"><h3>数据管理</h3></div>
+              <div class="card settings-card">
+                <div class="set-row">
+                  <div class="set-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 19h16"/></svg></div>
+                  <div class="set-main"><div class="title">导出 JSON</div></div>
+                  <svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg>
+                </div>
+                <div class="set-row">
+                  <div class="set-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8M8 13h8M8 17h5"/></svg></div>
+                  <div class="set-main"><div class="title">导出 Excel</div></div>
+                  <svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg>
+                </div>
+                <div class="set-row">
+                  <div class="set-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 3v12"/><path d="M7 8l5-5 5 5"/><path d="M4 19h16"/></svg></div>
+                  <div class="set-main"><div class="title">导入数据</div></div>
+                  <svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg>
+                </div>
+                <div class="set-row danger">
+                  <div class="set-icon" style="background:color-mix(in srgb,var(--gain) 12%,transparent);color:var(--gain)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M9 7V5h6v2M7 7l1 13h8l1-13"/></svg></div>
+                  <div class="set-main"><div class="title">清空所有数据</div><div class="sub">当前共 9 项持仓</div></div>
+                  <svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg>
+                </div>
+              </div>
+            </section>
+
+            <section class="section">
+              <div class="section-head"><h3>价格更新</h3></div>
+              <div class="card settings-card">
+                <div class="set-row">
+                  <div class="set-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M20 4v5h-5"/></svg></div>
+                  <div class="set-main"><div class="title">启动时自动刷新</div></div>
+                  <div class="set-switch"></div>
+                </div>
+                <div class="set-row">
+                  <div class="set-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 12h16M12 4v16"/></svg></div>
+                  <div class="set-main"><div class="title">立即刷新价格</div><div class="sub">上次刷新：11-30 09:12</div></div>
+                  <svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg>
+                </div>
+              </div>
+            </section>
+
+            <section class="section">
+              <div class="section-head"><h3>关于</h3></div>
+              <div class="card settings-card">
+                <div class="set-row">
+                  <div class="set-main"><div class="title">技术说明</div></div>
+                  <svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg>
+                </div>
+                <div class="set-row">
+                  <div class="set-main"><div class="title">隐私说明</div></div>
+                  <svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg>
+                </div>
+                <div class="set-row">
+                  <div class="set-main"><div class="title">版本</div></div>
+                  <div style="font-size:11.5px;color:var(--ink-3)">1.7.1</div>
+                </div>
+              </div>
+            </section>
+          </section>
+        </div>
+
+        <nav class="tabbar">
+          <button class="tab active" data-nav="overview">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-5v-6H10v6H5a1 1 0 0 1-1-1z"/></svg>
+            <span>概览</span>
+          </button>
+          <button class="tab" data-nav="holdings">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="6" width="17" height="13" rx="3"/><path d="M3.5 10h17"/><path d="M8 6V4.5A1.5 1.5 0 0 1 9.5 3h5A1.5 1.5 0 0 1 16 4.5V6"/></svg>
+            <span>资产</span>
+          </button>
+          <button class="tab add" data-nav="add" aria-label="添加">
+            <span class="add-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span>
+          </button>
+          <button class="tab" data-nav="analysis">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5"/><path d="M4 19h16"/><path d="M7 15l4-5 3 3 5-7"/></svg>
+            <span>统计</span>
+          </button>
+          <button class="tab" data-nav="freedom">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M15.5 8.5 13.2 13.2 8.5 15.5l2.3-4.7z"/></svg>
+            <span>自由</span>
+          </button>
+        </nav>
+
+        <div class="home-indicator"></div>
+
+        <div class="sheet-backdrop" id="sheetBackdrop"></div>
+        <div class="sheet" id="addSheet">
+          <div class="sheet-handle"></div>
+          <button class="sheet-item">
+            <span class="si"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 8v8M8 12h8"/></svg></span>
+            <span><strong>添加资产</strong><small>记录一笔新的持仓</small></span>
+          </button>
+          <button class="sheet-item">
+            <span class="si"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 7h11l-2.5-2.5"/><path d="M19 17H8l2.5 2.5"/></svg></span>
+            <span><strong>记录交易</strong><small>买入、卖出或分红</small></span>
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+  const device = document.getElementById('device');
+  const presetNames = { indigo: '靛青', celadon: '青瓷', gilt: '鎏金', sky: '晴空', mint: '薄荷', sunset: '落日' };
+
+  function setPreset(name) {
+    device.dataset.preset = name;
+    document.getElementById('presetName').textContent = presetNames[name];
+    document.querySelectorAll('[data-set-preset]').forEach(b =>
+      b.classList.toggle('active', b.dataset.setPreset === name));
+    updateAppearanceSub();
+  }
+
+  function setMode(mode) {
+    device.dataset.mode = mode;
+    document.querySelectorAll('[data-set-mode]').forEach(b =>
+      b.classList.toggle('active', b.dataset.setMode === mode));
+    updateAppearanceSub();
+  }
+
+  function updateAppearanceSub() {
+    const el = document.getElementById('appearanceSub');
+    if (!el) return;
+    el.textContent = presetNames[device.dataset.preset] + ' · ' +
+      (device.dataset.mode === 'dark' ? '深色' : '浅色') + ' · 圆角纸卡';
+  }
+
+  function setScreen(name) {
+    device.classList.toggle('no-tabbar', name === 'settings');
+    document.querySelectorAll('.screen').forEach(s =>
+      s.classList.toggle('active', s.dataset.screen === name));
+    document.querySelectorAll('.tab').forEach(t =>
+      t.classList.toggle('active', t.dataset.nav === name));
+    document.querySelectorAll('[data-screen-btn]').forEach(b =>
+      b.classList.toggle('active', b.dataset.screenBtn === name));
+    document.querySelectorAll('.screen').forEach(s => s.scrollTop = 0);
+  }
+
+  document.querySelectorAll('[data-set-preset]').forEach(b =>
+    b.addEventListener('click', () => setPreset(b.dataset.setPreset)));
+  document.querySelectorAll('[data-set-mode]').forEach(b =>
+    b.addEventListener('click', () => setMode(b.dataset.setMode)));
+  document.querySelectorAll('[data-screen-btn]').forEach(b =>
+    b.addEventListener('click', () => setScreen(b.dataset.screenBtn)));
+  document.querySelectorAll('.tab').forEach(t =>
+    t.addEventListener('click', () => {
+      if (t.dataset.nav === 'add') { openSheet(); return; }
+      setScreen(t.dataset.nav);
+    }));
+
+  // asset toggle
+  const heroAmount = document.getElementById('heroAmount');
+  document.querySelectorAll('#assetToggle button').forEach(b =>
+    b.addEventListener('click', () => {
+      document.querySelectorAll('#assetToggle button').forEach(x =>
+        x.classList.toggle('active', x === b));
+      const value = b.dataset.asset === 'net'
+        ? heroAmount.dataset.net
+        : heroAmount.dataset.total;
+      heroAmount.dataset.original = value;
+      heroAmount.textContent = device.classList.contains('masked') ? '••••' : value;
+    }));
+
+  // mask
+  const maskBtn = document.getElementById('maskBtn');
+  maskBtn.addEventListener('click', () => {
+    const masked = device.classList.toggle('masked');
+    maskBtn.classList.toggle('on', masked);
+    maskBtn.textContent = masked ? '显示金额' : '隐藏金额';
+    document.querySelectorAll('.money').forEach(el => {
+      if (masked) {
+        if (!el.dataset.original) el.dataset.original = el.textContent;
+        el.textContent = el.id === 'heroAmount' ? '••••' : '¥ ••••';
+      } else if (el.dataset.original) {
+        el.textContent = el.dataset.original;
+      }
+    });
+    document.getElementById('heroCurrency').style.display = masked ? 'none' : '';
+  });
+
+  // chart scope + metric
+  const scopeLabels = { '月度': '+2.2%', '年度': '+15.1%', '记录以来': '+20.5%' };
+  let currentScope = '年度';
+  let currentMetric = '收益';
+  function updateChartLabel() {
+    document.getElementById('chartRangeLabel').textContent =
+      currentMetric === '回撤' ? '−8.4%' : scopeLabels[currentScope];
+  }
+  document.querySelectorAll('#scopeToggle button').forEach(b =>
+    b.addEventListener('click', () => {
+      currentScope = b.dataset.scope;
+      document.querySelectorAll('#scopeToggle button').forEach(x =>
+        x.classList.toggle('active', x === b));
+      updateChartLabel();
+    }));
+  const metricToggle = document.getElementById('metricToggle');
+  const chartLine = document.getElementById('chartLine');
+  const chartArea = document.getElementById('chartArea');
+  const chartDot = document.getElementById('chartDot');
+  const returnLine = chartLine.getAttribute('d');
+  const returnArea = chartArea.getAttribute('d');
+  const drawdownLine = 'M10,30 C38,38 52,50 80,48 C108,46 122,60 150,62 C178,64 192,88 220,90 C248,92 262,104 290,110 C310,114 320,56 330,50';
+  const drawdownArea = drawdownLine + ' L330,150 L10,150 Z';
+  metricToggle.addEventListener('click', () => {
+    currentMetric = currentMetric === '收益' ? '回撤' : '收益';
+    const isDrawdown = currentMetric === '回撤';
+    document.getElementById('chartCard').classList.toggle(
+      'metric-drawdown', isDrawdown);
+    metricToggle.innerHTML = currentMetric + ' <span>⇄</span>';
+    chartLine.setAttribute('d', isDrawdown ? drawdownLine : returnLine);
+    chartArea.setAttribute('d', isDrawdown ? drawdownArea : returnArea);
+    chartDot.setAttribute('cx', 330);
+    chartDot.setAttribute('cy', isDrawdown ? 50 : 27);
+    updateChartLabel();
+  });
+
+  // basis toggle
+  document.querySelectorAll('.basis-toggle button').forEach(b =>
+    b.addEventListener('click', () => {
+      document.querySelectorAll('.basis-toggle button').forEach(x =>
+        x.classList.toggle('active', x === b));
+    }));
+
+  // add sheet
+  const backdrop = document.getElementById('sheetBackdrop');
+  const sheet = document.getElementById('addSheet');
+  function openSheet() {
+    backdrop.classList.add('open');
+    sheet.classList.add('open');
+  }
+  function closeSheet() {
+    backdrop.classList.remove('open');
+    sheet.classList.remove('open');
+  }
+  backdrop.addEventListener('click', closeSheet);
+
+  updateAppearanceSub();
+</script>
+</body>
+</html>

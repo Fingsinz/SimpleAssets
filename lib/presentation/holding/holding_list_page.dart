@@ -45,7 +45,8 @@ class _HoldingListPageState extends ConsumerState<HoldingListPage> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const PageTitle(title: '资产', subtitle: '我有哪些资产'),
+        toolbarHeight: 64,
+        title: const PageTitle(title: '资产'),
         actions: [
           AppActionsMenu(
             entries: [
@@ -276,7 +277,7 @@ class _CategoryFilterBar extends StatelessWidget {
       height: 54,
       child: ListView(
         scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
         children: [
           _chip(
             context,

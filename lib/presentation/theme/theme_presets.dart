@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-/// 页面样式：原生是纯色纸面 + 不透明圆角卡片；单行簿是栏格 + 透明方角卡片。
+/// 页面样式：保留枚举以兼容旧持久化值；新版界面只使用原生圆角纸卡。
 enum AppLayoutStyle {
   native(
     id: 'native',
@@ -31,63 +31,62 @@ enum AppLayoutStyle {
   }
 }
 
-/// 六套主题配色。每套不只换主色，而是换一整套「纸张与油墨」：
-/// 页面底色、卡片底、正文与次要文字的冷暖、涨跌色、品类色都随预设变化，
-/// 共同遵守同一条底线：主色上的白色文字始终可读。
+/// 六套主题配色。每套是一整张纸加一支强调色：
+/// 页面底色、卡片底、正文与次要文字、涨跌色、品类油墨都随预设变化。
 enum AppThemePreset {
   indigo(
     id: 'indigo',
     label: '靛青',
     description: '冷静克制的靛蓝，默认之选',
-    seed: Color(0xFF4A5CF5),
+    seed: Color(0xFF3D4EF0),
     cardRadius: 20,
-    controlRadius: 14,
+    controlRadius: 12,
     headerRadius: 24,
   ),
   celadon(
     id: 'celadon',
     label: '青瓷',
-    description: '温润的青瓷色，像雨后书房',
-    seed: Color(0xFF1F6F7A),
-    cardRadius: 22,
-    controlRadius: 16,
-    headerRadius: 26,
+    description: '青绿纸面与深青强调，像雨后的书房',
+    seed: Color(0xFF0E6B74),
+    cardRadius: 20,
+    controlRadius: 12,
+    headerRadius: 24,
   ),
   gilt(
     id: 'gilt',
     label: '鎏金',
-    description: '纸墨与暖铜，像一本旧账簿',
-    seed: Color(0xFF8A6420),
-    cardRadius: 14,
+    description: '暖棕纸面与古铜强调，像一本旧账簿',
+    seed: Color(0xFF7D5A12),
+    cardRadius: 20,
     controlRadius: 12,
-    headerRadius: 18,
+    headerRadius: 24,
   ),
   sky(
     id: 'sky',
     label: '晴空',
-    description: '清透的天空蓝与柠檬黄，像晴天窗边的一张便笺',
-    seed: Color(0xFF69C8F2),
-    cardRadius: 22,
-    controlRadius: 16,
-    headerRadius: 28,
+    description: '清透天蓝纸面与深海蓝强调',
+    seed: Color(0xFF0A6A99),
+    cardRadius: 20,
+    controlRadius: 12,
+    headerRadius: 24,
   ),
   mint(
     id: 'mint',
     label: '薄荷',
-    description: '薄荷绿与青柠，像刚洗过的玻璃杯',
-    seed: Color(0xFF91D9B2),
-    cardRadius: 18,
-    controlRadius: 14,
-    headerRadius: 22,
+    description: '薄荷绿纸面与深绿强调，像刚洗过的玻璃杯',
+    seed: Color(0xFF146B4C),
+    cardRadius: 20,
+    controlRadius: 12,
+    headerRadius: 24,
   ),
   sunset(
     id: 'sunset',
     label: '落日',
-    description: '海水蓝与落日橙，像傍晚的航行日志',
-    seed: Color(0xFF2EA7E0),
-    cardRadius: 16,
+    description: '蜜桃纸面与海水蓝强调，像傍晚的航行日志',
+    seed: Color(0xFF0B5E85),
+    cardRadius: 20,
     controlRadius: 12,
-    headerRadius: 20,
+    headerRadius: 24,
   );
 
   const AppThemePreset({
@@ -133,10 +132,10 @@ enum AppThemePreset {
 
 /// 一套主题在某个明暗模式下的全部颜色决策。
 ///
-/// [hero] 是品牌大色块（总览头部）的底色，始终足够深以承载白字；
-/// [primary] 是交互强调色，在深色模式下会提亮，保证文字与图标可读；
-/// [gain] / [loss] 是这套纸张上的涨跌红绿，冷暖随预设微调；
-/// [categoryColors] 是这套预设的品类油墨，色相族固定、明度与饱和度随纸张走。
+/// [hero] 仅保留给旧测试与兼容代码；新版头部不再使用大色块。
+/// [primary] 是交互强调色，在深色模式下会提亮，保证文字与图标可读。
+/// [gain] / [loss] 是这套纸张上的涨跌红绿。
+/// [categoryColors] 是这套预设的品类油墨。
 class ThemeLook {
   const ThemeLook({
     required this.hero,
@@ -193,7 +192,10 @@ class ThemeLook {
       onPrimaryContainer: mix(a.onPrimaryContainer, b.onPrimaryContainer),
       tertiary: mix(a.tertiary, b.tertiary),
       tertiaryContainer: mix(a.tertiaryContainer, b.tertiaryContainer),
-      onTertiaryContainer: mix(a.onTertiaryContainer, b.onTertiaryContainer),
+      onTertiaryContainer: mix(
+        a.onTertiaryContainer,
+        b.onTertiaryContainer,
+      ),
       surface: mix(a.surface, b.surface),
       background: mix(a.background, b.background),
       onSurface: mix(a.onSurface, b.onSurface),
@@ -209,21 +211,25 @@ class ThemeLook {
       loss: mix(a.loss, b.loss),
       categoryColors: {
         for (final key in a.categoryColors.keys)
-          key: mix(a.categoryColors[key]!, b.categoryColors[key] ?? a.categoryColors[key]!),
+          key: mix(
+            a.categoryColors[key]!,
+            b.categoryColors[key] ?? a.categoryColors[key]!,
+          ),
       },
       categoryPalette: [
         for (var i = 0; i < a.categoryPalette.length; i++)
           mix(
             a.categoryPalette[i],
-            i < b.categoryPalette.length ? b.categoryPalette[i] : a.categoryPalette[i],
+            i < b.categoryPalette.length
+                ? b.categoryPalette[i]
+                : a.categoryPalette[i],
           ),
       ],
     );
   }
 }
 
-/// 把主题色交给需要它的组件（总览头部、品类图标、涨跌文字），
-/// 避免和深色模式下提亮后的交互主色混淆。
+/// 把主题色交给需要它的组件（品类图标、涨跌文字）。
 @immutable
 class AppPalette extends ThemeExtension<AppPalette> {
   const AppPalette({
@@ -262,24 +268,24 @@ class AppPalette extends ThemeExtension<AppPalette> {
   }
 }
 
-/// 靛青：冷调的蓝灰纸、偏冷的墨，配一组偏冷的品类油墨。
+/// 靛青：冷蓝纸面、靛蓝强调。
 const _indigoLight = ThemeLook(
-  hero: Color(0xFF4A5CF5),
-  primary: Color(0xFF4A5CF5),
+  hero: Color(0xFF3D4EF0),
+  primary: Color(0xFF3D4EF0),
   onPrimary: Color(0xFFFFFFFF),
-  primaryContainer: Color(0xFFE0E5FF),
-  onPrimaryContainer: Color(0xFF1C2560),
+  primaryContainer: Color(0xFFE4E8FF),
+  onPrimaryContainer: Color(0xFF121522),
   tertiary: Color(0xFF6C63F2),
   tertiaryContainer: Color(0xFFE8E4FF),
   onTertiaryContainer: Color(0xFF2E2470),
-  surface: Color(0xFFFCFDFF),
-  background: Color(0xFFF1F4FD),
-  onSurface: Color(0xFF14172A),
-  onSurfaceVariant: Color(0xFF555C73),
-  border: Color(0xFFDCE2F2),
-  outline: Color(0xFFAEB6CB),
-  surfaceContainerHighest: Color(0xFFE4E9F7),
-  navBar: Color(0xFFFCFDFF),
+  surface: Color(0xFFFFFFFF),
+  background: Color(0xFFEEF1FC),
+  onSurface: Color(0xFF121522),
+  onSurfaceVariant: Color(0xFF555D72),
+  border: Color(0xFFDDE2F2),
+  outline: Color(0xFFB8C0D8),
+  surfaceContainerHighest: Color(0xFFE8ECFA),
+  navBar: Color(0xFFFFFFFF),
   gain: Color(0xFFD63842),
   loss: Color(0xFF0E8145),
   categoryColors: {
@@ -305,22 +311,22 @@ const _indigoLight = ThemeLook(
 );
 
 const _indigoDark = ThemeLook(
-  hero: Color(0xFF4A5CF5),
+  hero: Color(0xFF3D4EF0),
   primary: Color(0xFFA9B3FF),
   onPrimary: Color(0xFF10152F),
-  primaryContainer: Color(0xFF222A4E),
-  onPrimaryContainer: Color(0xFFC8CFFF),
+  primaryContainer: Color(0xFF1E2440),
+  onPrimaryContainer: Color(0xFFECEEF8),
   tertiary: Color(0xFF6D66E8),
   tertiaryContainer: Color(0xFF2B2552),
   onTertiaryContainer: Color(0xFFDCD6FF),
-  surface: Color(0xFF141825),
-  background: Color(0xFF0A0D15),
-  onSurface: Color(0xFFE9ECF9),
-  onSurfaceVariant: Color(0xFFA3AAC0),
-  border: Color(0xFF262C40),
-  outline: Color(0xFF4C5470),
-  surfaceContainerHighest: Color(0xFF1F2536),
-  navBar: Color(0xFF11151F),
+  surface: Color(0xFF121624),
+  background: Color(0xFF090B15),
+  onSurface: Color(0xFFECEEF8),
+  onSurfaceVariant: Color(0xFFA3A9BE),
+  border: Color(0xFF232A3D),
+  outline: Color(0xFF4A5268),
+  surfaceContainerHighest: Color(0xFF222941),
+  navBar: Color(0xFF121624),
   gain: Color(0xFFFF6B7A),
   loss: Color(0xFF3DD68C),
   categoryColors: {
@@ -345,26 +351,26 @@ const _indigoDark = ThemeLook(
   ],
 );
 
-/// 青瓷：青灰色的纸、偏青的墨，品类油墨整体降温。
+/// 青瓷：青绿纸面、深青强调。
 const _celadonLight = ThemeLook(
-  hero: Color(0xFF1F6F7A),
-  primary: Color(0xFF1F6F7A),
+  hero: Color(0xFF0E6B74),
+  primary: Color(0xFF0E6B74),
   onPrimary: Color(0xFFFFFFFF),
-  primaryContainer: Color(0xFFD2EAE8),
-  onPrimaryContainer: Color(0xFF0B3B40),
+  primaryContainer: Color(0xFFD8EEEC),
+  onPrimaryContainer: Color(0xFF0F1F1B),
   tertiary: Color(0xFFA5732B),
   tertiaryContainer: Color(0xFFEFE1C6),
   onTertiaryContainer: Color(0xFF49340E),
-  surface: Color(0xFFF8FDFB),
-  background: Color(0xFFE9F3F0),
-  onSurface: Color(0xFF11201D),
-  onSurfaceVariant: Color(0xFF4A605B),
-  border: Color(0xFFD0E2DD),
-  outline: Color(0xFF9DB7B1),
-  surfaceContainerHighest: Color(0xFFDFEDE8),
-  navBar: Color(0xFFF8FDFB),
-  gain: Color(0xFFCB3B48),
-  loss: Color(0xFF0C805B),
+  surface: Color(0xFFFAFEFC),
+  background: Color(0xFFE3F1EC),
+  onSurface: Color(0xFF0F1F1B),
+  onSurfaceVariant: Color(0xFF3F5A54),
+  border: Color(0xFFCEE4DE),
+  outline: Color(0xFFA8C4BD),
+  surfaceContainerHighest: Color(0xFFDDF0E9),
+  navBar: Color(0xFFFAFEFC),
+  gain: Color(0xFFC23644),
+  loss: Color(0xFF0A7A56),
   categoryColors: {
     'cash': Color(0xFF0B8BD1),
     'bond': Color(0xFF4EA18E),
@@ -388,22 +394,22 @@ const _celadonLight = ThemeLook(
 );
 
 const _celadonDark = ThemeLook(
-  hero: Color(0xFF226F7A),
+  hero: Color(0xFF0E6B74),
   primary: Color(0xFF8FD3D8),
   onPrimary: Color(0xFF06272B),
   primaryContainer: Color(0xFF123638),
-  onPrimaryContainer: Color(0xFFA8DDE2),
+  onPrimaryContainer: Color(0xFFE3F0EC),
   tertiary: Color(0xFFA5793A),
   tertiaryContainer: Color(0xFF392D17),
   onTertiaryContainer: Color(0xFFECD5AB),
-  surface: Color(0xFF111B1C),
-  background: Color(0xFF081010),
-  onSurface: Color(0xFFE3EFED),
-  onSurfaceVariant: Color(0xFF9CB1AD),
-  border: Color(0xFF213230),
-  outline: Color(0xFF47605D),
-  surfaceContainerHighest: Color(0xFF1A2728),
-  navBar: Color(0xFF0D1718),
+  surface: Color(0xFF0E1A17),
+  background: Color(0xFF06110E),
+  onSurface: Color(0xFFE3F0EC),
+  onSurfaceVariant: Color(0xFF9CB2AC),
+  border: Color(0xFF1E302C),
+  outline: Color(0xFF3F5B55),
+  surfaceContainerHighest: Color(0xFF1C2F29),
+  navBar: Color(0xFF0E1A17),
   gain: Color(0xFFFF6F79),
   loss: Color(0xFF45D6A6),
   categoryColors: {
@@ -428,26 +434,26 @@ const _celadonDark = ThemeLook(
   ],
 );
 
-/// 鎏金：暖米纸、暖褐墨，品类油墨整体升温偏铜。
+/// 鎏金：暖棕纸面、古铜强调。
 const _giltLight = ThemeLook(
-  hero: Color(0xFF8A6420),
-  primary: Color(0xFF8A6420),
+  hero: Color(0xFF7D5A12),
+  primary: Color(0xFF7D5A12),
   onPrimary: Color(0xFFFFFFFF),
-  primaryContainer: Color(0xFFF1E2BE),
-  onPrimaryContainer: Color(0xFF422D08),
+  primaryContainer: Color(0xFFF1E2C2),
+  onPrimaryContainer: Color(0xFF221A0E),
   tertiary: Color(0xFF9C4A2C),
   tertiaryContainer: Color(0xFFF1D9CC),
   onTertiaryContainer: Color(0xFF49200F),
-  surface: Color(0xFFFFFBF2),
-  background: Color(0xFFF5EDE0),
-  onSurface: Color(0xFF241C10),
-  onSurfaceVariant: Color(0xFF5F5239),
-  border: Color(0xFFE0D2B6),
-  outline: Color(0xFFAC9A78),
-  surfaceContainerHighest: Color(0xFFEAE0CC),
-  navBar: Color(0xFFFFFBF2),
-  gain: Color(0xFFC0442C),
-  loss: Color(0xFF5F7A34),
+  surface: Color(0xFFFFFBF3),
+  background: Color(0xFFF2E7D2),
+  onSurface: Color(0xFF221A0E),
+  onSurfaceVariant: Color(0xFF5A4C33),
+  border: Color(0xFFE2D2B6),
+  outline: Color(0xFFC4B08C),
+  surfaceContainerHighest: Color(0xFFF0E3CB),
+  navBar: Color(0xFFFFFBF3),
+  gain: Color(0xFFB83A24),
+  loss: Color(0xFF55702C),
   categoryColors: {
     'cash': Color(0xFF4684EC),
     'bond': Color(0xFF2FA7A7),
@@ -471,22 +477,22 @@ const _giltLight = ThemeLook(
 );
 
 const _giltDark = ThemeLook(
-  hero: Color(0xFF8A6420),
+  hero: Color(0xFF7D5A12),
   primary: Color(0xFFE4C071),
   onPrimary: Color(0xFF2E2107),
   primaryContainer: Color(0xFF33291A),
-  onPrimaryContainer: Color(0xFFEBD6AE),
+  onPrimaryContainer: Color(0xFFF2E7D5),
   tertiary: Color(0xFFB5693F),
   tertiaryContainer: Color(0xFF3A2415),
   onTertiaryContainer: Color(0xFFF0D3BE),
-  surface: Color(0xFF1A140E),
-  background: Color(0xFF100C08),
+  surface: Color(0xFF1A150D),
+  background: Color(0xFF0F0C06),
   onSurface: Color(0xFFF2E7D5),
   onSurfaceVariant: Color(0xFFB9A88B),
-  border: Color(0xFF362C1F),
-  outline: Color(0xFF62513B),
-  surfaceContainerHighest: Color(0xFF261E14),
-  navBar: Color(0xFF14100B),
+  border: Color(0xFF332A1C),
+  outline: Color(0xFF5A4830),
+  surfaceContainerHighest: Color(0xFF312517),
+  navBar: Color(0xFF1A150D),
   gain: Color(0xFFFF8A66),
   loss: Color(0xFFA8C46B),
   categoryColors: {
@@ -511,26 +517,26 @@ const _giltDark = ThemeLook(
   ],
 );
 
-/// 晴空：奶油纸、深天蓝与柠檬黄，品类油墨偏清透。
+/// 晴空：天蓝纸面、深海蓝强调。
 const _skyLight = ThemeLook(
-  hero: Color(0xFF177296),
-  primary: Color(0xFF177296),
+  hero: Color(0xFF0A6A99),
+  primary: Color(0xFF0A6A99),
   onPrimary: Color(0xFFFFFFFF),
-  primaryContainer: Color(0xFFA8DFF0),
-  onPrimaryContainer: Color(0xFF0B3446),
+  primaryContainer: Color(0xFFD6EDF9),
+  onPrimaryContainer: Color(0xFF10232C),
   tertiary: Color(0xFF8A6A10),
   tertiaryContainer: Color(0xFFF6E65B),
   onTertiaryContainer: Color(0xFF3D3400),
-  surface: Color(0xFFFFFCF4),
-  background: Color(0xFFFFF5DF),
-  onSurface: Color(0xFF1E2A31),
-  onSurfaceVariant: Color(0xFF586972),
-  border: Color(0xFFE9DFC4),
-  outline: Color(0xFFB5AC92),
-  surfaceContainerHighest: Color(0xFFDFF1F6),
-  navBar: Color(0xFFFFFCF4),
-  gain: Color(0xFFC83442),
-  loss: Color(0xFF0A7A4A),
+  surface: Color(0xFFFAFEFF),
+  background: Color(0xFFDDF0FB),
+  onSurface: Color(0xFF10232C),
+  onSurfaceVariant: Color(0xFF4B6470),
+  border: Color(0xFFCBE4F1),
+  outline: Color(0xFFA8C9DD),
+  surfaceContainerHighest: Color(0xFFD8EDF8),
+  navBar: Color(0xFFFAFEFF),
+  gain: Color(0xFFC02E3D),
+  loss: Color(0xFF087247),
   categoryColors: {
     'cash': Color(0xFF599AFD),
     'bond': Color(0xFF3FBDBB),
@@ -554,22 +560,22 @@ const _skyLight = ThemeLook(
 );
 
 const _skyDark = ThemeLook(
-  hero: Color(0xFF0B5674),
-  primary: Color(0xFF8FD4F2),
+  hero: Color(0xFF0A6A99),
+  primary: Color(0xFF7FC8F0),
   onPrimary: Color(0xFF062430),
   primaryContainer: Color(0xFF123A4A),
-  onPrimaryContainer: Color(0xFFB9E8FA),
+  onPrimaryContainer: Color(0xFFE7F1F6),
   tertiary: Color(0xFFA38B23),
   tertiaryContainer: Color(0xFF3A3412),
   onTertiaryContainer: Color(0xFFF0E9A8),
-  surface: Color(0xFF101E27),
-  background: Color(0xFF07131A),
+  surface: Color(0xFF0E1D27),
+  background: Color(0xFF06121A),
   onSurface: Color(0xFFE7F1F6),
   onSurfaceVariant: Color(0xFF9DB1BC),
-  border: Color(0xFF22333E),
-  outline: Color(0xFF4A5F6B),
-  surfaceContainerHighest: Color(0xFF1A2B35),
-  navBar: Color(0xFF0C1820),
+  border: Color(0xFF1F3542),
+  outline: Color(0xFF3D5B6E),
+  surfaceContainerHighest: Color(0xFF1B3442),
+  navBar: Color(0xFF0E1D27),
   gain: Color(0xFFFF6B7A),
   loss: Color(0xFF3DD68C),
   categoryColors: {
@@ -594,26 +600,26 @@ const _skyDark = ThemeLook(
   ],
 );
 
-/// 薄荷：象牙纸、薄荷绿与青柠，品类油墨整体降温。
+/// 薄荷：薄荷绿纸面、深绿强调。
 const _mintLight = ThemeLook(
-  hero: Color(0xFF1E6E55),
-  primary: Color(0xFF1E6E55),
+  hero: Color(0xFF146B4C),
+  primary: Color(0xFF146B4C),
   onPrimary: Color(0xFFFFFFFF),
-  primaryContainer: Color(0xFF91D9B2),
-  onPrimaryContainer: Color(0xFF0B3A2A),
+  primaryContainer: Color(0xFFD8EFE3),
+  onPrimaryContainer: Color(0xFF15241D),
   tertiary: Color(0xFF6F7A1E),
   tertiaryContainer: Color(0xFFD8ED68),
   onTertiaryContainer: Color(0xFF2F3400),
-  surface: Color(0xFFFDFCF5),
-  background: Color(0xFFF8F5E7),
-  onSurface: Color(0xFF1C2A23),
-  onSurfaceVariant: Color(0xFF56675D),
-  border: Color(0xFFE2E4D2),
-  outline: Color(0xFFADB4A0),
-  surfaceContainerHighest: Color(0xFFC9ECEC),
-  navBar: Color(0xFFFDFCF5),
-  gain: Color(0xFFC03848),
-  loss: Color(0xFF0C7A50),
+  surface: Color(0xFFFBFEFC),
+  background: Color(0xFFE1F2E7),
+  onSurface: Color(0xFF15241D),
+  onSurfaceVariant: Color(0xFF4A6055),
+  border: Color(0xFFCDE6D6),
+  outline: Color(0xFFA9C9B6),
+  surfaceContainerHighest: Color(0xFFD9EEDF),
+  navBar: Color(0xFFFBFEFC),
+  gain: Color(0xFFB83242),
+  loss: Color(0xFF0A7048),
   categoryColors: {
     'cash': Color(0xFF0A98CD),
     'bond': Color(0xFF51AD8B),
@@ -637,22 +643,22 @@ const _mintLight = ThemeLook(
 );
 
 const _mintDark = ThemeLook(
-  hero: Color(0xFF14543F),
+  hero: Color(0xFF146B4C),
   primary: Color(0xFF8ADCB7),
   onPrimary: Color(0xFF06281B),
   primaryContainer: Color(0xFF123A2B),
-  onPrimaryContainer: Color(0xFFB3E9D1),
+  onPrimaryContainer: Color(0xFFE4F1E9),
   tertiary: Color(0xFFA3A02A),
   tertiaryContainer: Color(0xFF333B12),
   onTertiaryContainer: Color(0xFFE8F2A8),
-  surface: Color(0xFF111C17),
-  background: Color(0xFF08130F),
+  surface: Color(0xFF0E1E14),
+  background: Color(0xFF06130C),
   onSurface: Color(0xFFE4F1E9),
   onSurfaceVariant: Color(0xFF9DB2A6),
-  border: Color(0xFF22322A),
-  outline: Color(0xFF4B5F55),
-  surfaceContainerHighest: Color(0xFF1A2B24),
-  navBar: Color(0xFF0C1813),
+  border: Color(0xFF1F3329),
+  outline: Color(0xFF3A5648),
+  surfaceContainerHighest: Color(0xFF1C3625),
+  navBar: Color(0xFF0E1E14),
   gain: Color(0xFFFF6F79),
   loss: Color(0xFF45D6A6),
   categoryColors: {
@@ -677,26 +683,26 @@ const _mintDark = ThemeLook(
   ],
 );
 
-/// 落日：蜜桃纸、海水蓝与落日橙，品类油墨整体升温。
+/// 落日：蜜桃纸面、海水蓝强调。
 const _sunsetLight = ThemeLook(
-  hero: Color(0xFF11668F),
-  primary: Color(0xFF11668F),
+  hero: Color(0xFF0B5E85),
+  primary: Color(0xFF0B5E85),
   onPrimary: Color(0xFFFFFFFF),
-  primaryContainer: Color(0xFFB7DFF6),
-  onPrimaryContainer: Color(0xFF0A3446),
+  primaryContainer: Color(0xFFD9EDF7),
+  onPrimaryContainer: Color(0xFF271A11),
   tertiary: Color(0xFFA84A16),
   tertiaryContainer: Color(0xFFFF8A3C),
   onTertiaryContainer: Color(0xFF3D1400),
-  surface: Color(0xFFFFF8EF),
-  background: Color(0xFFF6E1C9),
-  onSurface: Color(0xFF2A1D14),
-  onSurfaceVariant: Color(0xFF6B5747),
-  border: Color(0xFFE7D3BC),
-  outline: Color(0xFFB39D88),
-  surfaceContainerHighest: Color(0xFFEAD5C0),
-  navBar: Color(0xFFFFF8EF),
-  gain: Color(0xFFBE3A2A),
-  loss: Color(0xFF54732C),
+  surface: Color(0xFFFFF9F3),
+  background: Color(0xFFFBE3CE),
+  onSurface: Color(0xFF271A11),
+  onSurfaceVariant: Color(0xFF644E3D),
+  border: Color(0xFFEBD3BC),
+  outline: Color(0xFFD0B49A),
+  surfaceContainerHighest: Color(0xFFF8DDC8),
+  navBar: Color(0xFFFFF9F3),
+  gain: Color(0xFFB83222),
+  loss: Color(0xFF4B6824),
   categoryColors: {
     'cash': Color(0xFF3075E2),
     'bond': Color(0xFF0D9A99),
@@ -720,22 +726,22 @@ const _sunsetLight = ThemeLook(
 );
 
 const _sunsetDark = ThemeLook(
-  hero: Color(0xFF146F9C),
-  primary: Color(0xFF8FD3F2),
-  onPrimary: Color(0xFF062430),
-  primaryContainer: Color(0xFF123A4A),
-  onPrimaryContainer: Color(0xFFB9E8FA),
+  hero: Color(0xFF0B5E85),
+  primary: Color(0xFFF2A36B),
+  onPrimary: Color(0xFF2A1405),
+  primaryContainer: Color(0xFF3A2415),
+  onPrimaryContainer: Color(0xFFF5E8DE),
   tertiary: Color(0xFFD27830),
   tertiaryContainer: Color(0xFF3D2415),
   onTertiaryContainer: Color(0xFFF5D2B5),
-  surface: Color(0xFF1F1510),
-  background: Color(0xFF130B07),
+  surface: Color(0xFF241310),
+  background: Color(0xFF170806),
   onSurface: Color(0xFFF5E8DE),
   onSurfaceVariant: Color(0xFFBBA795),
-  border: Color(0xFF3A2A20),
-  outline: Color(0xFF66513F),
-  surfaceContainerHighest: Color(0xFF2A1D16),
-  navBar: Color(0xFF180F0A),
+  border: Color(0xFF3D241C),
+  outline: Color(0xFF6B4A3A),
+  surfaceContainerHighest: Color(0xFF3C2118),
+  navBar: Color(0xFF241310),
   gain: Color(0xFFFF7A66),
   loss: Color(0xFFA8C46B),
   categoryColors: {

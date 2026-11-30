@@ -91,23 +91,27 @@ class AppTheme {
         elevation: 0,
         centerTitle: false,
         titleTextStyle: TextStyle(
-          fontSize: 22,
+          fontSize: 24,
           fontWeight: FontWeight.w700,
+          letterSpacing: -0.5,
           color: look.onSurface,
         ),
       ),
       cardTheme: CardThemeData(
         color: look.surface,
-        elevation: 0,
+        // 原生纸卡：1px 发丝外框 + 一层很轻的中性投影；
+        // 单行簿分支保留给旧持久化值，但新版界面不再使用。
+        elevation: isLedger ? 0 : 1,
+        shadowColor: Colors.black.withValues(alpha: 0.06),
+        surfaceTintColor: Colors.transparent,
         margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
-          // 单行簿是贴在栏格上的方砖；原生回到不透明圆角纸卡。
           borderRadius: BorderRadius.circular(
             isLedger ? 0 : preset.cardRadius,
           ),
           side: BorderSide(
             color: isLedger ? look.outline : look.border,
-            width: isLedger ? 1.2 : 0.8,
+            width: isLedger ? 1.2 : 1,
           ),
         ),
       ),

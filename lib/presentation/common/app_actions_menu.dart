@@ -38,31 +38,36 @@ class AppActionsMenu extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AppPopupMenuTheme(
-      child: PopupMenuButton<int>(
-        key: const Key('app-actions'),
-        tooltip: '更多操作',
-        position: PopupMenuPosition.under,
-        constraints: const BoxConstraints(minWidth: 168, maxWidth: 200),
-        onSelected: (index) => entries[index].onTap(),
-        itemBuilder: (context) => [
-          for (var i = 0; i < entries.length; i++)
-            PopupMenuItem<int>(
-              key: entries[i].itemKey,
-              value: i,
-              enabled: entries[i].enabled,
-              height: 40,
-              padding: const EdgeInsets.symmetric(horizontal: 12),
-              child: Opacity(
-                opacity: entries[i].enabled ? 1 : 0.45,
-                child: AppMenuRow(
-                  label: entries[i].label,
-                  selected: entries[i].selected,
+    return Padding(
+      padding: const EdgeInsets.only(right: 4),
+      child: AppPopupMenuTheme(
+        child: PopupMenuButton<int>(
+          key: const Key('app-actions'),
+          tooltip: '更多操作',
+          position: PopupMenuPosition.under,
+          iconSize: 22,
+          padding: const EdgeInsets.symmetric(horizontal: 10),
+          constraints: const BoxConstraints(minWidth: 168, maxWidth: 200),
+          onSelected: (index) => entries[index].onTap(),
+          itemBuilder: (context) => [
+            for (var i = 0; i < entries.length; i++)
+              PopupMenuItem<int>(
+                key: entries[i].itemKey,
+                value: i,
+                enabled: entries[i].enabled,
+                height: 40,
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                child: Opacity(
+                  opacity: entries[i].enabled ? 1 : 0.45,
+                  child: AppMenuRow(
+                    label: entries[i].label,
+                    selected: entries[i].selected,
+                  ),
                 ),
               ),
-            ),
-        ],
-        icon: const Icon(Icons.more_vert_rounded),
+          ],
+          icon: const Icon(Icons.more_vert_rounded),
+        ),
       ),
     );
   }

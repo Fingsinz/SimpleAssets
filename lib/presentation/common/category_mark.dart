@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 
 import '../theme/app_colors.dart';
 
-/// 品类印记：一枚蘸满品类墨的小方印。
+/// 品类图标：浅色圆形底 + 品类单字。
 ///
-/// 圆角方砖 + 2px 纸色压边 + 反白单字，像盖在账页上的印泥；
-/// 底色由品类墨压深到足以承载白字，不另造一套颜色。
+/// 底色取品类墨的 14%，字色在浅色纸面上压深到可读；
+/// 不再使用方印、压边或反白单字。
 class CategoryMark extends StatelessWidget {
   final String categoryId;
   final String? displayName;
@@ -20,7 +20,6 @@ class CategoryMark extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
     final ink = AppColors.categoryColor(context, categoryId);
     final glyph = AppColors.categoryGlyph(categoryId) ??
         _firstGlyph(displayName) ??
@@ -30,17 +29,16 @@ class CategoryMark extends StatelessWidget {
       width: size,
       height: size,
       decoration: BoxDecoration(
-        color: AppColors.categoryStampInk(ink),
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: scheme.surface, width: 2),
+        color: ink.withValues(alpha: 0.14),
+        shape: BoxShape.circle,
       ),
       alignment: Alignment.center,
       child: ExcludeSemantics(
         child: Text(
           glyph,
           style: TextStyle(
-            color: Colors.white,
-            fontSize: size * 0.42,
+            color: AppColors.categoryGlyphInk(context, categoryId),
+            fontSize: size * 0.36,
             fontWeight: FontWeight.w700,
             height: 1,
           ),

@@ -8,11 +8,9 @@ import 'package:simple_assets/data/repositories/asset_repository_impl.dart';
 import 'package:simple_assets/domain/entities/asset_holding_draft.dart';
 import 'package:simple_assets/domain/entities/asset_transaction.dart';
 import 'package:simple_assets/domain/entities/asset_transaction_draft.dart';
-import 'package:simple_assets/presentation/common/ledger_sheet.dart';
 import 'package:simple_assets/presentation/holding/holding_detail_page.dart';
 import 'package:simple_assets/presentation/providers/database_provider.dart';
 import 'package:simple_assets/presentation/theme/app_theme.dart';
-import 'package:simple_assets/presentation/theme/theme_presets.dart';
 import 'package:simple_assets/presentation/transaction/transaction_form_page.dart';
 import 'package:simple_assets/presentation/transaction/transaction_list_page.dart';
 
@@ -257,7 +255,6 @@ void main() {
 
     await _pumpPage(tester, database, const HoldingDetailPage(holdingId: 1));
     await _pumpUntil(tester, find.text('持仓信息'));
-    expect(find.byType(LedgerSheet), findsNothing);
 
     await tester.scrollUntilVisible(
       find.text('交易记录'),
@@ -272,21 +269,6 @@ void main() {
     );
     expect(find.textContaining('买入'), findsWidgets);
     expect(find.textContaining('分红'), findsWidgets);
-
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [databaseProvider.overrideWithValue(database)],
-        child: MaterialApp(
-          theme: AppTheme.lightFor(
-            AppThemePreset.indigo,
-            AppLayoutStyle.ledger,
-          ),
-          home: const HoldingDetailPage(holdingId: 1),
-        ),
-      ),
-    );
-    await _pumpUntil(tester, find.text('持仓信息'));
-    expect(find.byType(LedgerSheet), findsOneWidget);
 
     await _disposeTree(tester);
   });
@@ -319,24 +301,6 @@ void main() {
     expect(find.text('全部流水'), findsOneWidget);
     expect(find.textContaining('测试基金'), findsWidgets);
     expect(find.byType(DecoratedSliver), findsNothing);
-
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [databaseProvider.overrideWithValue(database)],
-        child: MaterialApp(
-          theme: AppTheme.lightFor(
-            AppThemePreset.indigo,
-            AppLayoutStyle.ledger,
-          ),
-          home: const TransactionListPage(),
-        ),
-      ),
-    );
-    await _pumpUntil(tester, find.textContaining('买入'));
-    final ledger = tester.widget<DecoratedSliver>(
-      find.byType(DecoratedSliver),
-    );
-    expect(ledger.decoration, isA<LedgerRulesDecoration>());
 
     await _disposeTree(tester);
   });
@@ -381,7 +345,7 @@ void main() {
     await _disposeTree(tester);
   });
 
-  testWidgets('流水页空态在单行簿样式下仍铺栏格', (tester) async {
+  testWidgets('流水页空态显示空状态图标', (tester) async {
     tester.view.physicalSize = const Size(400, 900);
     tester.view.devicePixelRatio = 1;
     addTearDown(() {
@@ -396,18 +360,14 @@ void main() {
       ProviderScope(
         overrides: [databaseProvider.overrideWithValue(database)],
         child: MaterialApp(
-          theme: AppTheme.lightFor(
-            AppThemePreset.indigo,
-            AppLayoutStyle.ledger,
-          ),
+          theme: AppTheme.light,
           home: const TransactionListPage(),
         ),
       ),
     );
     await _pumpUntil(tester, find.text('还没有交易记录'));
 
-    expect(find.byType(LedgerSheet), findsOneWidget);
-    expect(find.byKey(const Key('empty-ledger-art')), findsOneWidget);
+    expect(find.byKey(const Key('empty-state-icon')), findsOneWidget);
 
     await _disposeTree(tester);
   });

@@ -218,7 +218,7 @@ Future<void> _pumpAnalysis(WidgetTester tester, AppDatabase database) async {
       ),
     ),
   );
-  await _pumpUntil(tester, find.text('收益概览'));
+  await _pumpUntil(tester, find.text('累计收益'));
 }
 
 Future<void> _scrollTo(WidgetTester tester, Finder finder) =>
@@ -258,12 +258,12 @@ Future<void> _disposeTree(WidgetTester tester) async {
 }
 
 void main() {
-  testWidgets('分析页展示收益概览、收益细节与收益年历', (tester) async {
+  testWidgets('分析页展示累计收益、收益细节与收益年历', (tester) async {
     final database = await tester.runAsync(_seed);
     addTearDown(database!.close);
     await _pumpAnalysis(tester, database);
 
-    expect(find.text('收益概览'), findsOneWidget);
+    expect(find.text('累计收益'), findsOneWidget);
     expect(find.text('累计收益'), findsOneWidget);
     expect(find.text('总市值'), findsOneWidget);
     expect(find.text('总投入'), findsOneWidget);
@@ -321,10 +321,6 @@ void main() {
       find.descendant(of: table, matching: find.text('2026-09')),
       findsNothing,
     );
-    expect(
-      find.descendant(of: table, matching: find.text('年份')),
-      findsOneWidget,
-    );
 
     await _disposeTree(tester);
   });
@@ -347,10 +343,6 @@ void main() {
       find.descendant(of: table, matching: find.text('2026-09')),
       findsNothing,
     );
-    expect(
-      find.descendant(of: table, matching: find.text('年份')),
-      findsOneWidget,
-    );
 
     await _tapCalendarCell(tester, const Key('calendar-2026-09'));
 
@@ -363,10 +355,6 @@ void main() {
       find.descendant(of: table, matching: find.text('2026-10')),
       findsNothing,
     );
-    expect(
-      find.descendant(of: table, matching: find.text('月份')),
-      findsOneWidget,
-    );
 
     await _tapCalendarCell(tester, const Key('calendar-2026-all'));
 
@@ -377,10 +365,6 @@ void main() {
     expect(
       find.descendant(of: table, matching: find.text('2026-09')),
       findsNothing,
-    );
-    expect(
-      find.descendant(of: table, matching: find.text('年份')),
-      findsOneWidget,
     );
 
     await _disposeTree(tester);

@@ -40,7 +40,8 @@ class AnalysisPage extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const PageTitle(title: '统计', subtitle: '我有多少收益'),
+        toolbarHeight: 64,
+        title: const PageTitle(title: '统计'),
         actions: [
           AppActionsMenu(
             entries: [
@@ -95,7 +96,7 @@ class AnalysisPage extends ConsumerWidget {
             physics: const AlwaysScrollableScrollPhysics(),
             child: AppPage(
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+                padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
@@ -117,15 +118,6 @@ class AnalysisPage extends ConsumerWidget {
                     _SectionTitle(title: '持仓收益排行'),
                     const SizedBox(height: 10),
                     _HoldingRanking(holdings: priced),
-                    const SizedBox(height: 12),
-                    Text(
-                      '未更新现价的持仓不计入收益排行。收益率 = 累计收益 / 累计投入。',
-                      style: TextStyle(
-                        fontSize: 11.5,
-                        height: 1.5,
-                        color: Theme.of(context).colorScheme.onSurfaceVariant,
-                      ),
-                    ),
                   ],
                 ),
               ),
@@ -175,7 +167,6 @@ class _OverviewCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final coverage = totalCount == 0 ? 0.0 : pricedCount / totalCount;
     final profitColor = AppColors.change(
       context,
       summary.totalProfit.toDouble(),
@@ -187,19 +178,9 @@ class _OverviewCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(
-              children: [
-                Text(
-                  '收益概览',
-                  style: Theme.of(context).textTheme.titleMedium
-                      ?.copyWith(fontWeight: FontWeight.w700),
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
             Text(
               '累计收益',
-              style: TextStyle(fontSize: 11.5, color: scheme.onSurfaceVariant),
+              style: TextStyle(fontSize: 11, color: scheme.onSurfaceVariant),
             ),
             const SizedBox(height: 3),
             Row(
@@ -213,7 +194,7 @@ class _OverviewCard extends StatelessWidget {
                       value: summary.totalProfit,
                       showSign: true,
                       style: TextStyle(
-                        fontSize: 24,
+                        fontSize: 30,
                         fontWeight: FontWeight.w700,
                         color: profitColor,
                       ),
@@ -285,22 +266,13 @@ class _OverviewCard extends StatelessWidget {
                 ),
                 const SizedBox(width: 10),
                 Text(
-                  '估值覆盖 $pricedCount/$totalCount',
+                  '$pricedCount/$totalCount',
                   style: TextStyle(
                     fontSize: 11,
                     color: scheme.onSurfaceVariant,
                   ),
                 ),
               ],
-            ),
-            const SizedBox(height: 8),
-            Text(
-              totalCount == 0
-                  ? '暂无可计算收益的资产'
-                  : coverage >= 1
-                  ? '所有持仓均有估值'
-                  : '部分持仓尚未更新现价或持有金额，暂按成本价计算市值',
-              style: TextStyle(fontSize: 11.5, color: scheme.onSurfaceVariant),
             ),
           ],
         ),

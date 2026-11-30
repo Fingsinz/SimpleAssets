@@ -184,7 +184,7 @@ void main() {
           );
           final nativeShape = native.cardTheme.shape! as RoundedRectangleBorder;
           expect(nativeShape.borderRadius, BorderRadius.circular(preset.cardRadius));
-          expect(nativeShape.side.width, 0.8);
+          expect(nativeShape.side.width, 1);
           expect(native.cardTheme.color, look.surface);
           expect(
             native.extension<AppPalette>()!.style,
@@ -220,7 +220,7 @@ void main() {
       expect(funds.length, AppThemePreset.values.length);
     });
 
-    test('品类印记把墨压深到反白单字可读，且每个品类都有单字', () {
+    test('品类图标字色在浅色纸面上可读，且每个品类都有单字', () {
       const categories = [
         'cash',
         'bond',
@@ -235,18 +235,25 @@ void main() {
         for (final brightness in Brightness.values) {
           final look = preset.lookFor(brightness);
           for (final id in categories) {
-            final stamp = AppColors.categoryStampInk(
-              look.categoryColors[id]!,
+            final ink = look.categoryColors[id]!;
+            final background = Color.alphaBlend(
+              ink.withValues(alpha: 0.14),
+              look.surface,
+            );
+            final glyph = AppColors.categoryGlyphInkFor(
+              ink,
+              look.surface,
+              brightness,
             );
             expect(
-              _contrast(Colors.white, stamp),
+              _contrast(glyph, background),
               greaterThanOrEqualTo(4.5),
-              reason: '${preset.id}/${brightness.name} 的 $id 印记白字对比度不足',
+              reason: '${preset.id}/${brightness.name} 的 $id 图标字对比度不足',
             );
             expect(
               AppColors.categoryGlyph(id),
               isNotNull,
-              reason: '$id 缺少印记单字',
+              reason: '$id 缺少品类单字',
             );
           }
         }

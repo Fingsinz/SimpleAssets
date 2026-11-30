@@ -39,7 +39,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
     final lastRefresh = settings?.lastRefreshAt;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('设置')),
+      appBar: AppBar(toolbarHeight: 64, title: const Text('设置')),
       body: Column(
         children: [
           if (_busy) const LinearProgressIndicator(minHeight: 2),
@@ -47,7 +47,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
             child: SingleChildScrollView(
               child: AppPage(
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
@@ -60,8 +60,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                     title: const Text('外观与主题'),
                     subtitle: Text(
                       '${(settings?.themePreset ?? AppThemePreset.indigo).label}'
-                      ' · ${_modeLabel(settings?.themeMode ?? ThemeMode.system)}'
-                      ' · ${(settings?.layoutStyle ?? AppLayoutStyle.native).label}',
+                      ' · ${_modeLabel(settings?.themeMode ?? ThemeMode.system)}',
                     ),
                     trailing: const Icon(Icons.chevron_right_rounded),
                     onTap: _openAppearance,
@@ -75,21 +74,18 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                       ListTile(
                         leading: const Icon(Icons.data_object_rounded),
                         title: const Text('导出 JSON'),
-                        subtitle: const Text('明文备份持仓，适合迁移与长期归档'),
                         trailing: const Icon(Icons.chevron_right_rounded),
                         onTap: _busy ? null : () => _export(excel: false),
                       ),
                       ListTile(
                         leading: const Icon(Icons.table_chart_outlined),
                         title: const Text('导出 Excel'),
-                        subtitle: const Text('明文表格，可用 Excel / WPS 打开与编辑'),
                         trailing: const Icon(Icons.chevron_right_rounded),
                         onTap: _busy ? null : () => _export(excel: true),
                       ),
                       ListTile(
                         leading: const Icon(Icons.file_open_outlined),
                         title: const Text('导入数据'),
-                        subtitle: const Text('支持 .json / .xlsx，可选择跳过或覆盖重复记录'),
                         trailing: const Icon(Icons.chevron_right_rounded),
                         onTap: _busy ? null : _import,
                       ),
@@ -118,7 +114,6 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                       SwitchListTile(
                         secondary: const Icon(Icons.autorenew_rounded),
                         title: const Text('启动时自动刷新'),
-                        subtitle: const Text('打开应用后自动拉取一次最新价格'),
                         value: settings?.autoRefresh ?? true,
                         onChanged: settings == null || _busy
                             ? null

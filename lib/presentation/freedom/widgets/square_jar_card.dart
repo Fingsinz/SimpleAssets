@@ -6,7 +6,6 @@ import '../../../domain/entities/square_inch_jar.dart';
 import '../../common/amount_visibility.dart';
 import '../../common/fade_on_change.dart';
 import '../../providers/freedom_providers.dart';
-import '../../theme/theme_presets.dart';
 import 'square_jar_layout.dart';
 import 'square_jar_painter.dart';
 
@@ -29,16 +28,14 @@ class SquareJarCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final palette = theme.extension<AppPalette>();
-    final isLedger = palette?.style == AppLayoutStyle.ledger;
-    final radius = isLedger ? 0.0 : 3.0;
+    final radius = 8.0;
     final fraction = jar.fraction.toDouble().clamp(0.0, 1.0);
     final hasAsset = jar.asset > Decimal.zero;
     final atWholeUnit = hasAsset && fraction <= 0;
 
     return Card(
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
+        padding: const EdgeInsets.fromLTRB(14, 14, 14, 15),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -102,9 +99,9 @@ class SquareJarCard extends StatelessWidget {
                     clipBehavior: Clip.antiAlias,
                     decoration: BoxDecoration(
                       color: scheme.surfaceContainerHighest.withValues(
-                        alpha: 0.35,
+                        alpha: 0.5,
                       ),
-                      borderRadius: BorderRadius.circular(isLedger ? 0 : 9),
+                      borderRadius: BorderRadius.circular(14),
                     ),
                     child: Stack(
                       children: [
@@ -143,38 +140,36 @@ class SquareJarCard extends StatelessWidget {
                               ),
                             ),
                           ),
-                        Positioned(
-                          right: 6,
-                          bottom: 2,
-                          child: IgnorePointer(
-                            child: Text(
-                              '方寸',
-                              style: TextStyle(
-                                fontSize: 20,
-                                fontWeight: FontWeight.w700,
-                                letterSpacing: 2,
-                                color: scheme.onSurface.withValues(alpha: 0.05),
-                              ),
-                            ),
-                          ),
-                        ),
                       ],
                     ),
                   ),
                 );
               },
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: 10),
             Row(
               children: [
-                Text(
-                  '距下一个方寸',
-                  style: TextStyle(
-                    fontSize: 10,
-                    color: scheme.onSurfaceVariant,
+                Expanded(
+                  child: Container(
+                    height: 4,
+                    alignment: Alignment.centerLeft,
+                    decoration: BoxDecoration(
+                      color: scheme.primaryContainer.withValues(alpha: 0.6),
+                      borderRadius: BorderRadius.circular(2),
+                    ),
+                    child: FractionallySizedBox(
+                      widthFactor: fraction,
+                      heightFactor: 1,
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: scheme.primary,
+                          borderRadius: BorderRadius.circular(2),
+                        ),
+                      ),
+                    ),
                   ),
                 ),
-                const Spacer(),
+                const SizedBox(width: 10),
                 Text(
                   !hasAsset
                       ? '尚无方寸'
@@ -182,52 +177,8 @@ class SquareJarCard extends StatelessWidget {
                       ? '已垒满'
                       : '${fraction.toStringAsFixed(2)} / 1',
                   style: TextStyle(
-                    fontSize: 10,
+                    fontSize: 11,
                     fontWeight: FontWeight.w600,
-                    color: scheme.onSurface,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 4),
-            Container(
-              height: 4,
-              alignment: Alignment.centerLeft,
-              decoration: BoxDecoration(
-                color: scheme.primaryContainer.withValues(alpha: 0.6),
-                borderRadius: BorderRadius.circular(2),
-              ),
-              child: FractionallySizedBox(
-                widthFactor: fraction,
-                heightFactor: 1,
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: scheme.primary,
-                    borderRadius: BorderRadius.circular(2),
-                  ),
-                ),
-              ),
-            ),
-            const SizedBox(height: 4),
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    '${context.money(jar.asset)} ${basis.label}',
-                    style: TextStyle(
-                      fontSize: 8.5,
-                      color: scheme.onSurfaceVariant,
-                    ),
-                  ),
-                ),
-                Text(
-                  !hasAsset
-                      ? '攒到 ${context.money(jar.unitValue)} 开始第一方寸'
-                      : atWholeUnit
-                      ? '再加 ${context.money(jar.unitValue)} 进入下一方寸'
-                      : '还差 ${context.money(jar.missingToNext)} → 下一方寸',
-                  style: TextStyle(
-                    fontSize: 8.5,
                     color: scheme.onSurfaceVariant,
                   ),
                 ),
@@ -274,17 +225,17 @@ class _BasisToggle extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           _option(
-            key: const Key('freedom-basis-total'),
-            label: '总资产',
-            selected: basis == FreedomAssetBasis.total,
-            onTap: () => onChanged(FreedomAssetBasis.total),
-            scheme: scheme,
-          ),
-          _option(
             key: const Key('freedom-basis-net'),
             label: '净资产',
             selected: basis == FreedomAssetBasis.net,
             onTap: () => onChanged(FreedomAssetBasis.net),
+            scheme: scheme,
+          ),
+          _option(
+            key: const Key('freedom-basis-total'),
+            label: '总资产',
+            selected: basis == FreedomAssetBasis.total,
+            onTap: () => onChanged(FreedomAssetBasis.total),
             scheme: scheme,
           ),
         ],
@@ -306,7 +257,7 @@ class _BasisToggle extends StatelessWidget {
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 160),
         curve: Curves.easeOutCubic,
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
         decoration: BoxDecoration(
           color: selected ? scheme.surface : Colors.transparent,
           borderRadius: BorderRadius.circular(16),
@@ -314,7 +265,7 @@ class _BasisToggle extends StatelessWidget {
         child: Text(
           label,
           style: TextStyle(
-            fontSize: 10.5,
+            fontSize: 11,
             fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
             color: selected ? scheme.primary : scheme.onSurfaceVariant,
           ),

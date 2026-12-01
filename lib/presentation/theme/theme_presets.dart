@@ -2,16 +2,8 @@ import 'package:flutter/material.dart';
 
 /// 页面样式：保留枚举以兼容旧持久化值；新版界面只使用原生圆角纸卡。
 enum AppLayoutStyle {
-  native(
-    id: 'native',
-    label: '原生',
-    description: '纯色纸面，卡片不透明、圆角，不带分割线',
-  ),
-  ledger(
-    id: 'ledger',
-    label: '单行簿',
-    description: '账簿栏格，卡片透明、方角，分行交给栏格与留白',
-  );
+  native(id: 'native', label: '原生', description: '纯色纸面，卡片不透明、圆角，不带分割线'),
+  ledger(id: 'ledger', label: '单行簿', description: '账簿栏格，卡片透明、方角，分行交给栏格与留白');
 
   const AppLayoutStyle({
     required this.id,
@@ -114,8 +106,7 @@ enum AppThemePreset {
       brightness == Brightness.dark ? _celadonDark : _celadonLight,
     AppThemePreset.gilt =>
       brightness == Brightness.dark ? _giltDark : _giltLight,
-    AppThemePreset.sky =>
-      brightness == Brightness.dark ? _skyDark : _skyLight,
+    AppThemePreset.sky => brightness == Brightness.dark ? _skyDark : _skyLight,
     AppThemePreset.mint =>
       brightness == Brightness.dark ? _mintDark : _mintLight,
     AppThemePreset.sunset =>
@@ -192,10 +183,7 @@ class ThemeLook {
       onPrimaryContainer: mix(a.onPrimaryContainer, b.onPrimaryContainer),
       tertiary: mix(a.tertiary, b.tertiary),
       tertiaryContainer: mix(a.tertiaryContainer, b.tertiaryContainer),
-      onTertiaryContainer: mix(
-        a.onTertiaryContainer,
-        b.onTertiaryContainer,
-      ),
+      onTertiaryContainer: mix(a.onTertiaryContainer, b.onTertiaryContainer),
       surface: mix(a.surface, b.surface),
       background: mix(a.background, b.background),
       onSurface: mix(a.onSurface, b.onSurface),
@@ -286,7 +274,7 @@ const _indigoLight = ThemeLook(
   outline: Color(0xFFB8C0D8),
   surfaceContainerHighest: Color(0xFFE8ECFA),
   navBar: Color(0xFFFFFFFF),
-  gain: Color(0xFFD63842),
+  gain: Color(0xFFB83039),
   loss: Color(0xFF0E8145),
   categoryColors: {
     'cash': Color(0xFF3E96EA),
@@ -369,7 +357,7 @@ const _celadonLight = ThemeLook(
   outline: Color(0xFFA8C4BD),
   surfaceContainerHighest: Color(0xFFDDF0E9),
   navBar: Color(0xFFFAFEFC),
-  gain: Color(0xFFC23644),
+  gain: Color(0xFFB2323F),
   loss: Color(0xFF0A7A56),
   categoryColors: {
     'cash': Color(0xFF0B8BD1),
@@ -452,7 +440,7 @@ const _giltLight = ThemeLook(
   outline: Color(0xFFC4B08C),
   surfaceContainerHighest: Color(0xFFF0E3CB),
   navBar: Color(0xFFFFFBF3),
-  gain: Color(0xFFB83A24),
+  gain: Color(0xFFA93521),
   loss: Color(0xFF55702C),
   categoryColors: {
     'cash': Color(0xFF4684EC),
@@ -535,7 +523,7 @@ const _skyLight = ThemeLook(
   outline: Color(0xFFA8C9DD),
   surfaceContainerHighest: Color(0xFFD8EDF8),
   navBar: Color(0xFFFAFEFF),
-  gain: Color(0xFFC02E3D),
+  gain: Color(0xFFB52B3A),
   loss: Color(0xFF087247),
   categoryColors: {
     'cash': Color(0xFF599AFD),
@@ -618,7 +606,7 @@ const _mintLight = ThemeLook(
   outline: Color(0xFFA9C9B6),
   surfaceContainerHighest: Color(0xFFD9EEDF),
   navBar: Color(0xFFFBFEFC),
-  gain: Color(0xFFB83242),
+  gain: Color(0xFFB23140),
   loss: Color(0xFF0A7048),
   categoryColors: {
     'cash': Color(0xFF0A98CD),
@@ -701,7 +689,7 @@ const _sunsetLight = ThemeLook(
   outline: Color(0xFFD0B49A),
   surfaceContainerHighest: Color(0xFFF8DDC8),
   navBar: Color(0xFFFFF9F3),
-  gain: Color(0xFFB83222),
+  gain: Color(0xFFAD2F20),
   loss: Color(0xFF4B6824),
   categoryColors: {
     'cash': Color(0xFF3075E2),

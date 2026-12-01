@@ -183,13 +183,13 @@ void main() {
             AppLayoutStyle.native,
           );
           final nativeShape = native.cardTheme.shape! as RoundedRectangleBorder;
-          expect(nativeShape.borderRadius, BorderRadius.circular(preset.cardRadius));
+          expect(
+            nativeShape.borderRadius,
+            BorderRadius.circular(preset.cardRadius),
+          );
           expect(nativeShape.side.width, 1);
           expect(native.cardTheme.color, look.surface);
-          expect(
-            native.extension<AppPalette>()!.style,
-            AppLayoutStyle.native,
-          );
+          expect(native.extension<AppPalette>()!.style, AppLayoutStyle.native);
         }
       }
     });
@@ -212,9 +212,10 @@ void main() {
       }
       final funds = AppThemePreset.values
           .map(
-            (preset) =>
-                preset.lookFor(Brightness.light).categoryColors['fund']!
-                    .toARGB32(),
+            (preset) => preset
+                .lookFor(Brightness.light)
+                .categoryColors['fund']!
+                .toARGB32(),
           )
           .toSet();
       expect(funds.length, AppThemePreset.values.length);
@@ -352,6 +353,20 @@ void main() {
             _contrast(look.loss, look.surface),
             greaterThanOrEqualTo(4.5),
             reason: '$tag 跌色在卡片底色上不可读',
+          );
+          final profitTint = Color.alphaBlend(
+            look.gain.withValues(alpha: 0.10),
+            look.background,
+          );
+          expect(
+            _contrast(look.gain, look.background),
+            greaterThanOrEqualTo(4.5),
+            reason: '$tag 涨色在纸面上不可读',
+          );
+          expect(
+            _contrast(look.gain, profitTint),
+            greaterThanOrEqualTo(4.5),
+            reason: '$tag 涨色在收益胶囊底色上不可读',
           );
         }
       }

@@ -92,6 +92,23 @@ class _AppShellState extends ConsumerState<AppShell>
           );
         },
       ),
+      floatingActionButton: FloatingActionButton(
+        key: const Key('nav-add'),
+        onPressed: _showAddSheet,
+        tooltip: '添加',
+        backgroundColor: Theme.of(context).colorScheme.primary,
+        foregroundColor: Theme.of(context).colorScheme.onPrimary,
+        elevation: 6,
+        highlightElevation: 8,
+        shape: CircleBorder(
+          side: BorderSide(
+            color: Theme.of(context).colorScheme.surface,
+            width: 4,
+          ),
+        ),
+        child: const Icon(Icons.add_rounded, size: 26),
+      ),
+      floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
       bottomNavigationBar: NavigationBar(
         selectedIndex: selectedIndex,
         onDestinationSelected: (index) {
@@ -116,11 +133,7 @@ class _AppShellState extends ConsumerState<AppShell>
             selectedIcon: Icon(Icons.account_balance_wallet_rounded),
             label: '资产',
           ),
-          NavigationDestination(
-            key: Key('nav-add'),
-            icon: Icon(Icons.add_rounded),
-            label: '',
-          ),
+          NavigationDestination(icon: SizedBox.shrink(), label: ''),
           NavigationDestination(
             icon: Icon(Icons.insights_outlined),
             selectedIcon: Icon(Icons.insights_rounded),

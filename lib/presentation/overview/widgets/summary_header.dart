@@ -1,3 +1,4 @@
+import 'package:decimal/decimal.dart';
 import 'package:flutter/material.dart';
 
 import '../../../domain/entities/portfolio_summary.dart';
@@ -5,18 +6,15 @@ import '../../common/fade_on_change.dart';
 import '../../common/numeric_text.dart';
 import '../../theme/app_colors.dart';
 
-/// 概览头部：纸面大数字、口径切换、涨跌行与三等分指标。
+/// 概览头部：纸面大数字、收益胶囊与三项指标条带。
 ///
-/// 不再使用品牌大色块、方印或水印；数字直接落在页面底色上。
+/// 数字直接落在纸面；收益额与收益率收进一枚语义浅底胶囊，
+/// 三项指标装进带竖发丝线的浅色条带，给抬头第二个视觉锚点。
 class SummaryHeader extends StatefulWidget {
   final PortfolioSummary summary;
   final int staleCount;
 
-  const SummaryHeader({
-    super.key,
-    required this.summary,
-    this.staleCount = 0,
-  });
+  const SummaryHeader({super.key, required this.summary, this.staleCount = 0});
 
   @override
   State<SummaryHeader> createState() => _SummaryHeaderState();
@@ -45,8 +43,7 @@ class _SummaryHeaderState extends State<SummaryHeader> {
               onChanged: (value) => setState(() => _showNetAssets = value),
             ),
             const Spacer(),
-            if (widget.staleCount > 0)
-              _StaleChip(count: widget.staleCount),
+            if (widget.staleCount > 0) _StaleChip(count: widget.staleCount),
           ],
         ),
         const SizedBox(height: 14),
@@ -59,9 +56,9 @@ class _SummaryHeaderState extends State<SummaryHeader> {
               value: headline,
               style: TextStyle(
                 color: scheme.onSurface,
-                fontSize: 44,
+                fontSize: 46,
                 fontWeight: FontWeight.w700,
-                letterSpacing: -1.4,
+                letterSpacing: -1.5,
                 height: 1.02,
               ),
               symbolScale: 0.5,
@@ -69,116 +66,192 @@ class _SummaryHeaderState extends State<SummaryHeader> {
             ),
           ),
         ),
-        const SizedBox(height: 8),
-        Row(
-          children: [
-            MoneyText(
+        const SizedBox(height: 10),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: _ProfitPill(
+              profit: summary.totalProfit,
+              rate: summary.totalReturnRate,
+              color: profitColor,
+            ),
+          ),
+        ),
+        const SizedBox(height: 18),
+        _MetricBand(summary: summary, profitColor: profitColor),
+      ],
+    );
+  }
+}
+
+/// 累计收益胶囊：收益额与收益率共用一个语义色浅底，抬头不再只有文字。
+class _ProfitPill extends StatelessWidget {
+  final Decimal profit;
+  final double rate;
+  final Color color;
+
+  const _ProfitPill({
+    required this.profit,
+    required this.rate,
+    required this.color,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.10),
+        borderRadius: BorderRadius.circular(999),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            '累计',
+            style: TextStyle(
+              fontSize: 10.5,
+              fontWeight: FontWeight.w600,
+              color: scheme.onSurfaceVariant,
+            ),
+          ),
+          const SizedBox(width: 7),
+          MoneyText(
+            value: profit,
+            showSign: true,
+            style: TextStyle(
+              color: color,
+              fontSize: 12,
+              fontWeight: FontWeight.w700,
+            ),
+            symbolScale: 0.8,
+          ),
+          Container(
+            width: 1,
+            height: 12,
+            margin: const EdgeInsets.symmetric(horizontal: 7),
+            color: color.withValues(alpha: 0.25),
+          ),
+          PercentText(
+            value: rate,
+            style: TextStyle(
+              color: color,
+              fontSize: 12,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// 三项指标条带：一格一指标，竖发丝线分隔，比裸排三列更有重量。
+class _MetricBand extends StatelessWidget {
+  final PortfolioSummary summary;
+  final Color profitColor;
+
+  const _MetricBand({required this.summary, required this.profitColor});
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 11),
+      decoration: BoxDecoration(
+        color: scheme.surface.withValues(alpha: 0.62),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: scheme.outlineVariant.withValues(alpha: 0.9)),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.03),
+            blurRadius: 2,
+            offset: const Offset(0, 1),
+          ),
+        ],
+      ),
+      child: Row(
+        children: [
+          _cell(
+            context,
+            label: '总投入',
+            value: MoneyText(
+              value: summary.totalInvested,
+              style: TextStyle(
+                color: scheme.onSurface,
+                fontSize: 13.5,
+                fontWeight: FontWeight.w700,
+              ),
+              symbolScale: 0.74,
+            ),
+          ),
+          _divider(scheme),
+          _cell(
+            context,
+            label: '累计收益',
+            value: MoneyText(
               value: summary.totalProfit,
               showSign: true,
               style: TextStyle(
                 color: profitColor,
                 fontSize: 13.5,
-                fontWeight: FontWeight.w600,
+                fontWeight: FontWeight.w700,
               ),
-              symbolScale: 0.8,
+              symbolScale: 0.74,
             ),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 7),
-              child: Text(
-                '·',
-                style: TextStyle(color: scheme.onSurfaceVariant),
-              ),
-            ),
-            PercentText(
+          ),
+          _divider(scheme),
+          _cell(
+            context,
+            label: '收益率',
+            value: PercentText(
               value: summary.totalReturnRate,
               style: TextStyle(
                 color: profitColor,
                 fontSize: 13.5,
-                fontWeight: FontWeight.w600,
+                fontWeight: FontWeight.w700,
               ),
             ),
-          ],
-        ),
-        const SizedBox(height: 18),
-        Container(
-          padding: const EdgeInsets.only(top: 14),
-          decoration: BoxDecoration(
-            border: Border(
-              top: BorderSide(color: scheme.outlineVariant),
-            ),
-          ),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _metric(
-                label: '总投入',
-                value: MoneyText(
-                  value: summary.totalInvested,
-                  style: TextStyle(
-                    color: scheme.onSurface,
-                    fontSize: 14.5,
-                    fontWeight: FontWeight.w600,
-                  ),
-                  symbolScale: 0.74,
-                ),
-                labelColor: scheme.onSurfaceVariant,
-              ),
-              _metric(
-                label: '累计收益',
-                value: MoneyText(
-                  value: summary.totalProfit,
-                  showSign: true,
-                  style: TextStyle(
-                    color: profitColor,
-                    fontSize: 14.5,
-                    fontWeight: FontWeight.w600,
-                  ),
-                  symbolScale: 0.74,
-                ),
-                labelColor: scheme.onSurfaceVariant,
-              ),
-              _metric(
-                label: '收益率',
-                value: PercentText(
-                  value: summary.totalReturnRate,
-                  style: TextStyle(
-                    color: profitColor,
-                    fontSize: 14.5,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                labelColor: scheme.onSurfaceVariant,
-              ),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _metric({
-    required String label,
-    required Widget value,
-    required Color labelColor,
-  }) {
-    return Expanded(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            label,
-            maxLines: 1,
-            style: TextStyle(color: labelColor, fontSize: 11),
-          ),
-          const SizedBox(height: 5),
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            alignment: Alignment.centerLeft,
-            child: value,
           ),
         ],
       ),
     );
+  }
+
+  Widget _cell(
+    BuildContext context, {
+    required String label,
+    required Widget value,
+  }) {
+    final scheme = Theme.of(context).colorScheme;
+    return Expanded(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 13),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              label,
+              maxLines: 1,
+              style: TextStyle(fontSize: 10.5, color: scheme.onSurfaceVariant),
+            ),
+            const SizedBox(height: 5),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: value,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _divider(ColorScheme scheme) {
+    return Container(width: 1, height: 28, color: scheme.outlineVariant);
   }
 }
 
@@ -187,10 +260,7 @@ class _MetricToggle extends StatelessWidget {
   final bool showNetAssets;
   final ValueChanged<bool> onChanged;
 
-  const _MetricToggle({
-    required this.showNetAssets,
-    required this.onChanged,
-  });
+  const _MetricToggle({required this.showNetAssets, required this.onChanged});
 
   @override
   Widget build(BuildContext context) {

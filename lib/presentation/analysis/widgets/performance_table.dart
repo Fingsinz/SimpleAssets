@@ -4,9 +4,9 @@ import '../../../domain/entities/performance.dart';
 import '../../common/numeric_text.dart';
 import '../../theme/app_colors.dart';
 
-/// 收益明细：固定展示所选期间的收益额、直接收益率、年化、TWR 与最大回撤。
+/// 收益明细：先把收益额立成主数字，其余四项退成一条无框指标带。
 ///
-/// 用 2×2 圆角网格代替横向表格，窄屏不再被截断。
+/// 只保留一条横发丝线；不再给每个单元格各画一条顶边。
 class PerformanceTable extends StatelessWidget {
   final List<PeriodicPerformance> rows;
 
@@ -19,7 +19,7 @@ class PerformanceTable extends StatelessWidget {
 
     return Card(
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
+        padding: const EdgeInsets.fromLTRB(16, 14, 16, 13),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -27,9 +27,7 @@ class PerformanceTable extends StatelessWidget {
               children: [
                 Text(
                   '收益明细',
-                  style: Theme.of(context)
-                      .textTheme
-                      .titleSmall
+                  style: Theme.of(context).textTheme.titleSmall
                       ?.copyWith(fontWeight: FontWeight.w700),
                 ),
                 const Spacer(),
@@ -57,70 +55,77 @@ class PerformanceTable extends StatelessWidget {
                 ),
               )
             else
-              _buildGrid(context, item),
+              _buildContent(context, item),
           ],
         ),
       ),
     );
   }
 
-  Widget _buildGrid(BuildContext context, PeriodicPerformance item) {
+  Widget _buildContent(BuildContext context, PeriodicPerformance item) {
+    final scheme = Theme.of(context).colorScheme;
     final profitColor = AppColors.change(context, item.gain.toDouble());
+
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _cell(
-          context,
-          label: '收益额',
-          value: MoneyText(
-            value: item.gain,
-            showSign: true,
-            style: TextStyle(
-              fontSize: 14,
-              fontWeight: FontWeight.w700,
-              color: profitColor,
-            ),
+        Padding(
+          padding: const EdgeInsets.only(top: 9, bottom: 11),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                '收益额',
+                style: TextStyle(fontSize: 10, color: scheme.onSurfaceVariant),
+              ),
+              const SizedBox(height: 4),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: MoneyText(
+                  value: item.gain,
+                  showSign: true,
+                  style: TextStyle(
+                    fontSize: 25,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: -0.8,
+                    color: profitColor,
+                  ),
+                  symbolScale: 0.52,
+                  symbolOpacity: 0.7,
+                ),
+              ),
+            ],
           ),
-          fullWidth: true,
         ),
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(
-              child: _cell(
+        Container(height: 1, color: scheme.outlineVariant),
+        Padding(
+          padding: const EdgeInsets.only(top: 11),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _cell(
                 context,
                 label: '直接收益率',
                 value: _percent(context, item.directReturnRate),
               ),
-            ),
-            const SizedBox(width: 16),
-            Expanded(
-              child: _cell(
+              _cell(
                 context,
                 label: '年化',
                 value: _percent(context, item.annualizedRate),
               ),
-            ),
-          ],
-        ),
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(
-              child: _cell(
+              _cell(
                 context,
                 label: 'TWR',
                 value: _percent(context, item.twrRate),
               ),
-            ),
-            const SizedBox(width: 16),
-            Expanded(
-              child: _cell(
+              _cell(
                 context,
                 label: '最大回撤',
                 value: _percent(context, item.maxDrawdown, drawdown: true),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ],
     );
@@ -130,31 +135,31 @@ class PerformanceTable extends StatelessWidget {
     BuildContext context, {
     required String label,
     required Widget value,
-    bool fullWidth = false,
   }) {
     final scheme = Theme.of(context).colorScheme;
-    return Container(
-      padding: const EdgeInsets.symmetric(vertical: 8),
-      decoration: BoxDecoration(
-        border: Border(top: BorderSide(color: scheme.outlineVariant)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            label,
-            style: TextStyle(
-              fontSize: 11,
-              color: scheme.onSurfaceVariant,
+    return Expanded(
+      child: Padding(
+        padding: const EdgeInsets.only(right: 8),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: Text(
+                label,
+                maxLines: 1,
+                style: TextStyle(fontSize: 10, color: scheme.onSurfaceVariant),
+              ),
             ),
-          ),
-          const SizedBox(height: 3),
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            alignment: Alignment.centerLeft,
-            child: value,
-          ),
-        ],
+            const SizedBox(height: 5),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: value,
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -164,18 +169,14 @@ class PerformanceTable extends StatelessWidget {
     double? value, {
     bool drawdown = false,
   }) {
-    final color = value == null
+    final color = value == null || value == 0
         ? Theme.of(context).colorScheme.onSurfaceVariant
         : drawdown
         ? AppColors.loss(context)
         : AppColors.change(context, value);
     return PercentText(
       value: value,
-      style: TextStyle(
-        fontSize: 14,
-        fontWeight: FontWeight.w700,
-        color: color,
-      ),
+      style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: color),
     );
   }
 }

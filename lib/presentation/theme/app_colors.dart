@@ -15,7 +15,7 @@ class AppColors {
     if (look != null) return look.gain;
     return Theme.of(context).brightness == Brightness.dark
         ? const Color(0xFFFF6B7A)
-        : const Color(0xFFD63842);
+        : const Color(0xFFB83039);
   }
 
   static Color loss(BuildContext context) {
@@ -90,10 +90,7 @@ class AppColors {
     Color surface,
     Brightness brightness,
   ) {
-    final background = Color.alphaBlend(
-      ink.withValues(alpha: 0.14),
-      surface,
-    );
+    final background = Color.alphaBlend(ink.withValues(alpha: 0.14), surface);
     if (brightness == Brightness.dark) {
       if (_contrast(ink, background) >= 4.5) return ink;
       var blended = ink;

@@ -1,0 +1,680 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SimpleAssets · v1.9 三处界面重做预览</title>
+<style>
+  :root {
+    color-scheme: light;
+    --canvas: #e9e7e1;
+    --panel: #fbfaf7;
+    --panel-line: #dcd9d1;
+    --canvas-ink: #1b1b18;
+    --canvas-muted: #57544c;
+
+    --paper: #eef1fc;
+    --surface: #ffffff;
+    --ink: #171a2b;
+    --muted: #5b6178;
+    --hairline: #d9dded;
+    --surface-2: #e4e8f6;
+    --surface-3: #d8ddef;
+    --accent: #3d4ef0;
+    --accent-ink: #ffffff;
+    --gain: #b83039;
+    --gain-soft: rgba(184, 48, 57, .10);
+    --loss: #0e8145;
+
+    --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI",
+      "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    min-height: 100vh;
+    background:
+      radial-gradient(circle at 16% 6%, #f7f6f2 0%, transparent 40%),
+      radial-gradient(circle at 90% 94%, #dfdcd4 0%, transparent 44%),
+      var(--canvas);
+    color: var(--canvas-ink);
+    font-family: var(--font);
+    -webkit-font-smoothing: antialiased;
+  }
+  ::selection { background: #3d4ef0; color: #fff; }
+
+  .page { max-width: 1180px; margin: 0 auto; padding: 44px 32px 72px; }
+
+  .page-head {
+    display: flex; align-items: flex-end; justify-content: space-between;
+    gap: 28px; margin-bottom: 40px;
+  }
+  .eyebrow {
+    margin: 0 0 10px; font-size: 11px; font-weight: 700;
+    letter-spacing: .14em; color: var(--canvas-muted);
+  }
+  .page-head h1 {
+    margin: 0; font-size: 30px; font-weight: 700; letter-spacing: -.03em;
+    line-height: 1.15;
+  }
+  .lede {
+    margin: 12px 0 0; max-width: 62ch; font-size: 13px; line-height: 1.7;
+    color: var(--canvas-muted);
+  }
+  .preset-note {
+    flex: none; font-size: 11.5px; font-weight: 600; color: var(--canvas-muted);
+    border: 1px solid var(--panel-line); border-radius: 999px;
+    padding: 8px 13px; background: rgba(255,255,255,.5);
+    white-space: nowrap;
+  }
+
+  .round { margin-bottom: 56px; }
+  .round-head {
+    display: flex; align-items: baseline; gap: 14px;
+    padding-bottom: 14px; margin-bottom: 20px;
+    border-bottom: 1px solid var(--panel-line);
+  }
+  .round-head h2 { margin: 0; font-size: 18px; font-weight: 700; letter-spacing: -.02em; }
+  .round-head p {
+    margin: 0 0 0 auto; max-width: 54ch; font-size: 12.5px; line-height: 1.6;
+    color: var(--canvas-muted);
+  }
+
+  .options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; }
+  .option { min-width: 0; }
+  .option-head {
+    display: flex; align-items: center; gap: 9px; margin-bottom: 12px;
+  }
+  .tag { font-size: 13px; font-weight: 700; letter-spacing: -.01em; }
+  .badge {
+    font-size: 10px; font-weight: 700; letter-spacing: .06em;
+    color: #fff; background: #1b1b18; border-radius: 999px;
+    padding: 4px 8px;
+  }
+  .badge.quiet { color: var(--canvas-muted); background: transparent; border: 1px solid var(--panel-line); }
+
+  /* ---------- phone ---------- */
+  .phone {
+    width: 340px; max-width: 100%;
+    background: var(--paper);
+    border: 1px solid #d4d1c8;
+    border-radius: 30px;
+    padding: 0 0 16px;
+    overflow: hidden;
+    box-shadow: 0 1px 2px rgba(20,20,16,.04), 0 22px 48px rgba(20,20,16,.10);
+  }
+  .status {
+    height: 30px; display: flex; align-items: center; justify-content: space-between;
+    padding: 0 20px; font-size: 11px; font-weight: 600; color: var(--ink);
+  }
+  .status .sig { display: flex; align-items: center; gap: 4px; }
+  .status .sig i {
+    display: block; width: 3px; border-radius: 1px; background: var(--ink);
+  }
+  .status .sig i:nth-child(1) { height: 4px; }
+  .status .sig i:nth-child(2) { height: 6px; }
+  .status .sig i:nth-child(3) { height: 8px; }
+  .status .sig i:nth-child(4) { height: 10px; opacity: .35; }
+  .status .batt {
+    width: 18px; height: 9px; border: 1px solid var(--ink); border-radius: 3px;
+    position: relative; opacity: .8;
+  }
+  .status .batt::after {
+    content: ""; position: absolute; inset: 1.5px 5px 1.5px 1.5px;
+    background: var(--ink); border-radius: 1px;
+  }
+  .appbar {
+    height: 58px; display: flex; align-items: center; justify-content: space-between;
+    padding: 0 18px;
+  }
+  .appbar h3 { margin: 0; font-size: 23px; font-weight: 700; letter-spacing: -.02em; }
+  .appbar .more {
+    width: 30px; height: 30px; display: grid; place-items: center;
+    color: var(--muted); font-size: 17px; letter-spacing: 1px;
+  }
+  .pad { padding: 8px 16px 0; }
+
+  .seg {
+    display: inline-flex; gap: 2px; padding: 3px;
+    background: var(--surface-2); border-radius: 999px;
+  }
+  .seg span {
+    padding: 4px 11px; border-radius: 999px; font-size: 11px; font-weight: 500;
+    color: var(--muted);
+  }
+  .seg span.on {
+    background: var(--surface); color: var(--ink); font-weight: 600;
+    box-shadow: 0 1px 3px rgba(20,20,40,.08);
+  }
+  .top-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .stale {
+    display: inline-flex; align-items: center; gap: 5px;
+    font-size: 10.5px; font-weight: 600; color: #7a5a10;
+    background: rgba(240, 205, 120, .28); border-radius: 999px;
+    padding: 4px 9px; white-space: nowrap;
+  }
+  .stale::before {
+    content: ""; width: 6px; height: 6px; border-radius: 50%; background: #b88616;
+  }
+
+  .hero-num {
+    margin-top: 16px; font-size: 47px; font-weight: 700; letter-spacing: -1.7px;
+    line-height: 1.02; color: var(--ink);
+    font-variant-numeric: tabular-nums;
+  }
+  .hero-num .cur {
+    font-size: 23px; font-weight: 600; letter-spacing: 0;
+    color: var(--muted); margin-right: 3px;
+  }
+  .hero-num .dec { font-size: 38px; letter-spacing: -1.2px; }
+
+  .profit-pill {
+    display: inline-flex; align-items: center; gap: 7px;
+    margin-top: 10px; padding: 6px 11px;
+    background: var(--gain-soft); border-radius: 999px;
+    font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums;
+  }
+  .profit-pill .cap {
+    font-size: 10.5px; font-weight: 600; color: var(--muted);
+    letter-spacing: .02em;
+  }
+  .profit-pill b { color: var(--gain); font-weight: 700; }
+  .profit-pill .pct {
+    color: var(--gain); font-weight: 700;
+    padding-left: 7px; border-left: 1px solid rgba(214,56,66,.25);
+  }
+
+  .metric-band {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    margin-top: 18px; background: rgba(255,255,255,.62);
+    border: 1px solid rgba(217,221,237,.9);
+    border-radius: 14px; padding: 11px 2px;
+    box-shadow: 0 1px 2px rgba(0,0,0,.03);
+  }
+  .metric-band div { padding: 0 13px; }
+  .metric-band div + div { border-left: 1px solid var(--hairline); }
+  .metric-band span {
+    display: block; font-size: 10px; color: var(--muted); margin-bottom: 5px;
+  }
+  .metric-band b {
+    display: block; font-size: 13.5px; font-weight: 700;
+    letter-spacing: -.01em; font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .metric-band b.gain { color: var(--gain); }
+
+  /* hero B */
+  .profit-line {
+    display: flex; align-items: baseline; gap: 8px; margin-top: 10px;
+    font-variant-numeric: tabular-nums;
+  }
+  .profit-line b { font-size: 14px; font-weight: 700; color: var(--gain); }
+  .profit-line .pct {
+    font-size: 11.5px; font-weight: 700; color: var(--gain);
+    border-left: 1px solid rgba(214,56,66,.25); padding-left: 8px;
+  }
+  .statement {
+    margin-top: 20px; padding-top: 15px;
+    border-top: 1px solid var(--hairline);
+  }
+  .statement-head {
+    display: flex; align-items: baseline; justify-content: space-between; gap: 10px;
+    font-size: 10.5px; color: var(--muted); margin-bottom: 9px;
+  }
+  .statement-head b { font-size: 11px; font-weight: 700; color: var(--ink); }
+  .statement-head b.gain { color: var(--gain); }
+  .comp-bar {
+    display: flex; height: 9px; border-radius: 999px; overflow: hidden;
+    background: var(--surface-2);
+  }
+  .comp-bar i { display: block; height: 100%; background: #aeb5cf; }
+  .comp-bar em { display: block; height: 100%; background: var(--gain); opacity: .82; }
+  .statement-foot {
+    display: flex; align-items: baseline; justify-content: space-between;
+    margin-top: 8px; font-size: 10px; color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .statement-foot b { font-weight: 700; color: var(--ink); }
+  .statement-foot b.gain { color: var(--gain); }
+
+  /* ---------- nav / fab ---------- */
+  .dock {
+    width: 340px; max-width: 100%; height: 210px; position: relative;
+    border: 1px solid #d4d1c8; border-radius: 30px;
+    background: var(--paper); overflow: hidden;
+    box-shadow: 0 1px 2px rgba(20,20,16,.04), 0 22px 48px rgba(20,20,16,.10);
+  }
+  .dock .ghost {
+    position: absolute; left: 16px; right: 16px; top: 22px;
+    height: 62px; border-radius: 18px; background: rgba(255,255,255,.72);
+    border: 1px solid var(--hairline);
+  }
+  .dock .ghost + .ghost { top: 96px; }
+  .nav {
+    position: absolute; left: 0; right: 0; bottom: 0; height: 76px;
+    background: var(--surface); border-top: 1px solid var(--hairline);
+    display: grid; grid-template-columns: repeat(5, 1fr);
+    padding: 8px 6px 10px;
+  }
+  .nav-item {
+    display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
+    gap: 3px; font-size: 11.5px; font-weight: 500; color: var(--muted);
+    padding-top: 4px;
+  }
+  .nav-item.on { color: var(--accent); font-weight: 600; }
+  .nav-item svg { width: 22px; height: 22px; }
+  .nav-mid { position: static; }
+  .fab {
+    position: absolute; left: 50%; bottom: 34px; transform: translateX(-50%);
+    width: 56px; height: 56px; border-radius: 50%;
+    background: var(--accent); color: var(--accent-ink);
+    display: grid; place-items: center;
+    border: 4px solid var(--surface);
+    box-shadow: 0 2px 4px rgba(0,0,0,.10), 0 10px 22px rgba(0,0,0,.20);
+  }
+  .fab svg { width: 26px; height: 26px; }
+  .dock-pill {
+    position: absolute; left: 50%; bottom: 38px; transform: translateX(-50%);
+    height: 48px; padding: 0 22px; border-radius: 999px;
+    background: var(--accent); color: var(--accent-ink);
+    display: inline-flex; align-items: center; gap: 7px;
+    font-size: 13.5px; font-weight: 700; letter-spacing: .01em;
+    white-space: nowrap;
+    box-shadow: 0 2px 4px rgba(0,0,0,.10), 0 10px 22px rgba(0,0,0,.20);
+  }
+  .dock-pill svg { width: 18px; height: 18px; }
+
+  /* ---------- detail table ---------- */
+  .card {
+    background: var(--surface); border: 1px solid var(--hairline);
+    border-radius: 20px; padding: 14px 16px 13px;
+    box-shadow: 0 1px 2px rgba(0,0,0,.04), 0 12px 30px rgba(0,0,0,.06);
+  }
+  .card-head {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 10px; margin-bottom: 4px;
+  }
+  .card-head b { font-size: 13.5px; font-weight: 700; letter-spacing: -.01em; }
+  .card-head span { font-size: 10.5px; font-weight: 600; color: var(--muted); }
+
+  .detail-hero { padding: 9px 0 11px; }
+  .detail-hero span {
+    display: block; font-size: 10px; color: var(--muted); margin-bottom: 4px;
+  }
+  .detail-hero b {
+    display: block; font-size: 25px; font-weight: 700; letter-spacing: -.8px;
+    color: var(--gain); font-variant-numeric: tabular-nums;
+  }
+  .detail-rule { height: 1px; background: var(--hairline); }
+  .quad {
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    padding-top: 11px;
+  }
+  .quad div { padding-right: 8px; }
+  .quad span {
+    display: block; font-size: 10px; color: var(--muted); margin-bottom: 5px;
+    white-space: nowrap;
+  }
+  .quad b {
+    display: block; font-size: 14px; font-weight: 700; letter-spacing: -.01em;
+    font-variant-numeric: tabular-nums; white-space: nowrap;
+  }
+  .gain { color: var(--gain); }
+  .loss { color: var(--loss); }
+
+  /* variant B rows */
+  .rows { margin-top: 6px; }
+  .row {
+    display: flex; align-items: baseline; justify-content: space-between;
+    gap: 12px; padding: 10px 0; border-top: 1px solid var(--hairline);
+  }
+  .row:first-child { border-top: 0; }
+  .row span { font-size: 11.5px; color: var(--muted); }
+  .row b {
+    font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums;
+  }
+  .row.lead { padding: 14px 0 12px; align-items: flex-end; }
+  .row.lead span { font-size: 10.5px; }
+  .row.lead b { font-size: 24px; font-weight: 700; letter-spacing: -.7px; }
+
+  /* ---------- notes ---------- */
+  .notes {
+    margin: 14px 0 0; padding: 0; list-style: none;
+    display: grid; gap: 7px;
+  }
+  .notes li {
+    position: relative; padding-left: 15px;
+    font-size: 12px; line-height: 1.6; color: var(--canvas-muted);
+  }
+  .notes li::before {
+    content: ""; position: absolute; left: 0; top: 8px;
+    width: 5px; height: 5px; border-radius: 50%; background: #b3afa6;
+  }
+  .notes li b { color: var(--canvas-ink); font-weight: 600; }
+
+  .callout {
+    margin-top: 16px; padding: 12px 14px; border-radius: 14px;
+    background: rgba(255,255,255,.55); border: 1px solid var(--panel-line);
+    font-size: 12px; line-height: 1.65; color: var(--canvas-muted);
+  }
+  .callout b { color: var(--canvas-ink); }
+
+  footer {
+    margin-top: 12px; padding-top: 22px; border-top: 1px solid var(--panel-line);
+    display: flex; justify-content: space-between; gap: 24px;
+    font-size: 12px; line-height: 1.7; color: var(--canvas-muted);
+  }
+  footer p { margin: 0; max-width: 66ch; }
+  footer .stamp { flex: none; font-variant-numeric: tabular-nums; }
+
+  @media (max-width: 900px) {
+    .page { padding: 28px 18px 56px; }
+    .page-head { flex-direction: column; align-items: flex-start; }
+    .round-head { flex-wrap: wrap; }
+    .round-head p { margin-left: 0; }
+    .options { grid-template-columns: 1fr; justify-items: start; }
+    footer { flex-direction: column; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header class="page-head">
+    <div>
+      <p class="eyebrow">SIMPLEASSETS · V1.9 预览草案</p>
+      <h1>三处界面重做，先看方向</h1>
+      <p class="lede">保留现有「纸面大数字」体系与六套配色，只针对你点名的三处做结构性调整。以下为静态预览，选定后才落代码，不会先改源码。</p>
+    </div>
+    <div class="preset-note">靛青 · 浅色</div>
+  </header>
+
+  <!-- 01 HERO -->
+  <section class="round">
+    <div class="round-head">
+      <h2>概览页 · 抬头</h2>
+      <p>现在的问题：所有内容左对齐、同一节奏，大数字之外没有第二个视觉锚点，读完只觉得“平”。</p>
+    </div>
+
+    <div class="options">
+
+      <article class="option">
+        <div class="option-head">
+          <span class="tag">方案 A · 行情条</span>
+          <span class="badge">建议</span>
+        </div>
+
+        <div class="phone">
+          <div class="status">
+            <span>9:41</span>
+            <span class="sig"><i></i><i></i><i></i><i></i><span class="batt"></span></span>
+          </div>
+          <div class="appbar"><h3>概览</h3><span class="more">⋯</span></div>
+          <div class="pad">
+            <div class="top-row">
+              <div class="seg"><span class="on">总资产</span><span>净资产</span></div>
+              <span class="stale">2 项待更新</span>
+            </div>
+            <div class="hero-num"><span class="cur">¥</span>1,286,430<span class="dec">.55</span></div>
+            <div class="profit-pill">
+              <span class="cap">累计</span>
+              <b>+¥268,430.55</b>
+              <span class="pct">+26.37%</span>
+            </div>
+            <div class="metric-band">
+              <div><span>总投入</span><b>¥1,018,000</b></div>
+              <div><span>累计收益</span><b class="gain">+¥268,430</b></div>
+              <div><span>收益率</span><b class="gain">+26.37%</b></div>
+            </div>
+          </div>
+        </div>
+
+        <ul class="notes">
+          <li><b>把收益做成胶囊</b>：金额与收益率收进一枚涨色浅底胶囊，抬头有了第一个“块”，不再只有文字。</li>
+          <li><b>三项指标进浅色条带</b>：总投入 / 累计收益 / 收益率装进 14px 圆角条带，用竖发丝线分隔，比裸排三列更有重量。</li>
+          <li>结构仍是纸面大数字，不新增颜色、字体或阴影语言，改造成本最低。</li>
+        </ul>
+      </article>
+
+      <article class="option">
+        <div class="option-head">
+          <span class="tag">方案 B · 账页抬头</span>
+          <span class="badge quiet">更稳</span>
+        </div>
+
+        <div class="phone">
+          <div class="status">
+            <span>9:41</span>
+            <span class="sig"><i></i><i></i><i></i><i></i><span class="batt"></span></span>
+          </div>
+          <div class="appbar"><h3>概览</h3><span class="more">⋯</span></div>
+          <div class="pad">
+            <div class="top-row">
+              <div class="seg"><span class="on">总资产</span><span>净资产</span></div>
+              <span class="stale">2 项待更新</span>
+            </div>
+            <div class="hero-num"><span class="cur">¥</span>1,286,430<span class="dec">.55</span></div>
+            <div class="profit-line">
+              <b>+¥268,430.55</b>
+              <span class="pct">+26.37%</span>
+            </div>
+            <div class="statement">
+              <div class="statement-head">
+                <span>本金 <b>¥1,018,000</b> · 79%</span>
+                <span>收益 <b class="gain">+¥268,430</b> · 21%</span>
+              </div>
+              <div class="comp-bar"><i style="width:79%"></i><em style="width:21%"></em></div>
+            </div>
+          </div>
+        </div>
+
+        <ul class="notes">
+          <li><b>用本金 / 收益占比条代替三列指标</b>：抬头多了一个真正表达资产构成的数据图形，而不是重复数字。</li>
+          <li>比 A 更克制，更像一张账面摘要；缺点是原始三项指标被合并，读数需要多一步。</li>
+          <li>如果后续想加入“目标进度”或“自由天数”，这条比例尺可以直接扩展。</li>
+        </ul>
+      </article>
+
+    </div>
+
+    <div class="callout">
+      <b>我的判断：</b>A 更像“行情抬头”，信息密度和分量都到位，也不破坏现有顺序；B 气质更安静，但把三项指标压成一条比例尺，短期读数变慢。两头都保留纸面直出，没有走深色大卡片的路线。
+    </div>
+  </section>
+
+  <!-- 02 FAB -->
+  <section class="round">
+    <div class="round-head">
+      <h2>底部 · 添加按钮</h2>
+      <p>现在的问题：中间只是一个和其他 tab 同重的加号，落在导航栏里，完全撑不起“主操作”的分量。</p>
+    </div>
+
+    <div class="options">
+
+      <article class="option">
+        <div class="option-head">
+          <span class="tag">方案 A · 悬浮圆钮</span>
+          <span class="badge">建议</span>
+        </div>
+
+        <div class="dock">
+          <div class="ghost"></div>
+          <div class="ghost"></div>
+          <div class="nav">
+            <div class="nav-item on">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="4" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.8"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.8"/></svg>
+              <span>概览</span>
+            </div>
+            <div class="nav-item">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3.5" y="6.5" width="17" height="12" rx="3"/><path d="M3.5 10.5h17"/><path d="M15.5 15h2"/></svg>
+              <span>资产</span>
+            </div>
+            <div class="nav-mid">
+              <div class="fab">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 6v12M6 12h12"/></svg>
+              </div>
+            </div>
+            <div class="nav-item">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 17.5l4.5-5 3.5 3 7-8"/><path d="M15.5 7.5H19V11"/></svg>
+              <span>统计</span>
+            </div>
+            <div class="nav-item">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><circle cx="12" cy="12" r="8.2"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg>
+              <span>自由</span>
+            </div>
+          </div>
+        </div>
+
+        <ul class="notes">
+          <li><b>56px 强调色圆钮</b>，浮在导航栏上方 30px，四周留一圈纸色描边把它从栏里“切”出来。</li>
+          <li>中性投影，不做彩色光晕；强调色只承担主操作，符合现有 One Accent 规则。</li>
+          <li>底部仍是五格布局，中间格只放圆钮，左右四个 tab 的位置完全不变。</li>
+        </ul>
+      </article>
+
+      <article class="option">
+        <div class="option-head">
+          <span class="tag">方案 B · 悬浮胶囊</span>
+          <span class="badge quiet">更直白</span>
+        </div>
+
+        <div class="dock">
+          <div class="ghost"></div>
+          <div class="ghost"></div>
+          <div class="nav">
+            <div class="nav-item on">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="4" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.8"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.8"/></svg>
+              <span>概览</span>
+            </div>
+            <div class="nav-item">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3.5" y="6.5" width="17" height="12" rx="3"/><path d="M3.5 10.5h17"/><path d="M15.5 15h2"/></svg>
+              <span>资产</span>
+            </div>
+            <div class="nav-mid">
+              <div class="dock-pill">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 6v12M6 12h12"/></svg>
+                添加
+              </div>
+            </div>
+            <div class="nav-item">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 17.5l4.5-5 3.5 3 7-8"/><path d="M15.5 7.5H19V11"/></svg>
+              <span>统计</span>
+            </div>
+            <div class="nav-item">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><circle cx="12" cy="12" r="8.2"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg>
+              <span>自由</span>
+            </div>
+          </div>
+        </div>
+
+        <ul class="notes">
+          <li><b>“＋ 添加”胶囊</b>，48px 高，语义最直白，第一次打开也能立刻知道按哪里。</li>
+          <li>横向更占位置，和四个 tab 之间更挤；视觉重量比圆钮更“重”，但少一点轻盈。</li>
+          <li>如果你希望底部更像一个动作栏而不是导航栏，选这个。</li>
+        </ul>
+      </article>
+
+    </div>
+
+    <div class="callout">
+      <b>我的判断：</b>选 A。圆钮的分量来自尺寸、浮起和纸色切边，不靠加字；胶囊带文案更直白，但会让底部看起来比内容区还重。A 也最容易在现有 NavigationBar 里实现。
+    </div>
+  </section>
+
+  <!-- 03 DETAIL -->
+  <section class="round">
+    <div class="round-head">
+      <h2>统计页 · 收益明细</h2>
+      <p>现在的问题：2×2 网格里每个单元格各画一条顶边，线断在格子中间，层级又全一样，读起来像没对齐的表格。</p>
+    </div>
+
+    <div class="options">
+
+      <article class="option">
+        <div class="option-head">
+          <span class="tag">方案 A · 主数字 + 四列条</span>
+          <span class="badge">建议</span>
+        </div>
+
+        <div class="phone" style="padding-bottom: 18px;">
+          <div class="status">
+            <span>9:41</span>
+            <span class="sig"><i></i><i></i><i></i><i></i><span class="batt"></span></span>
+          </div>
+          <div class="appbar"><h3>统计</h3><span class="more">⋯</span></div>
+          <div class="pad">
+            <div class="card">
+              <div class="card-head"><b>收益明细</b><span>2026</span></div>
+              <div class="detail-hero">
+                <span>收益额</span>
+                <b>+¥86,420.30</b>
+              </div>
+              <div class="detail-rule"></div>
+              <div class="quad">
+                <div><span>直接收益率</span><b class="gain">+8.52%</b></div>
+                <div><span>年化</span><b class="gain">+9.10%</b></div>
+                <div><span>TWR</span><b class="gain">+8.31%</b></div>
+                <div><span>最大回撤</span><b class="loss">-6.42%</b></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <ul class="notes">
+          <li><b>收益额升为主数字</b>：25px、涨色，标题下方先给结论，其余四项退成辅助指标。</li>
+          <li><b>一条横线 + 四列无框</b>：去掉每格独立的顶边，只留一条分隔线，横排四项等宽对齐。</li>
+          <li>卡片高度比现在更矮，和下方统计曲线的“账页条”区分开，不会两种列表打架。</li>
+        </ul>
+      </article>
+
+      <article class="option">
+        <div class="option-head">
+          <span class="tag">方案 B · 对账行</span>
+          <span class="badge quiet">更易读</span>
+        </div>
+
+        <div class="phone" style="padding-bottom: 18px;">
+          <div class="status">
+            <span>9:41</span>
+            <span class="sig"><i></i><i></i><i></i><i></i><span class="batt"></span></span>
+          </div>
+          <div class="appbar"><h3>统计</h3><span class="more">⋯</span></div>
+          <div class="pad">
+            <div class="card">
+              <div class="card-head"><b>收益明细</b><span>2026</span></div>
+              <div class="rows">
+                <div class="row lead">
+                  <span>收益额</span>
+                  <b class="gain">+¥86,420.30</b>
+                </div>
+                <div class="row"><span>直接收益率</span><b class="gain">+8.52%</b></div>
+                <div class="row"><span>年化收益率</span><b class="gain">+9.10%</b></div>
+                <div class="row"><span>时间加权收益率</span><b class="gain">+8.31%</b></div>
+                <div class="row"><span>最大回撤</span><b class="loss">-6.42%</b></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <ul class="notes">
+          <li><b>逐行对账</b>：标签在左、数值在右，行间只用发丝线，读数路径最直接。</li>
+          <li>收益额单独放大成首行，其余四项安静排列；小屏、长数字都不会挤。</li>
+          <li>缺点是卡片更高，而且和下方统计曲线的明细条是同一种排法，页面里会出现两段相似列表。</li>
+        </ul>
+      </article>
+
+    </div>
+
+    <div class="callout">
+      <b>我的判断：</b>选 A。“丑”的根源是每格各画一条顶边、层级又平；A 只保留一条分隔线，先把收益额立起来，其余四项退后。B 更易读，但会和下方曲线明细条重复，整页节奏变拖。
+    </div>
+  </section>
+
+  <footer>
+    <p><b>下一步：</b>你拍板后，我按选定方案改 Flutter 源码，同步更新 DESIGN.md 对应条目，并跑现有测试。默认不升版本、不打 tag、不推送。</p>
+    <span class="stamp">2026-12-01 · 静态预览</span>
+  </footer>
+
+</div>
+</body>
+</html>

@@ -51,15 +51,11 @@ void main() {
     }
 
     expect(find.byType(NavigationDestination), findsNWidgets(5));
-    expect(find.byType(FloatingActionButton), findsNothing);
-    expect(find.byKey(const Key('nav-add')), findsOneWidget);
+    expect(find.byType(FloatingActionButton), findsOneWidget);
+    final addButton = find.byKey(const Key('nav-add'));
+    expect(addButton, findsOneWidget);
 
-    await tester.tap(
-      find.descendant(
-        of: find.byType(NavigationBar),
-        matching: find.byIcon(Icons.add_rounded),
-      ),
-    );
+    await tester.tap(addButton);
     for (var i = 0; i < 10; i++) {
       await tester.pump(const Duration(milliseconds: 100));
       if (find.text('添加资产').evaluate().isNotEmpty) break;

@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SimpleAssets · 抬头重做方向稿</title>
+<style>
+  :root {
+    color-scheme: light;
+    --canvas: #e9e7e1;
+    --panel-line: #dcd9d1;
+    --canvas-ink: #1b1b18;
+    --canvas-muted: #57544c;
+
+    --paper: #eef1fc;
+    --surface: #ffffff;
+    --ink: #171a2b;
+    --paper-ink: #f3f5ff;
+    --muted: #5b6178;
+    --hairline: #d9dded;
+    --surface-2: #e4e8f6;
+    --accent: #3d4ef0;
+    --gain: #b83039;
+    --gain-soft: rgba(184, 48, 57, .10);
+
+    --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI",
+      "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    min-height: 100vh;
+    background:
+      radial-gradient(circle at 16% 6%, #f7f6f2 0%, transparent 40%),
+      radial-gradient(circle at 90% 94%, #dfdcd4 0%, transparent 44%),
+      var(--canvas);
+    color: var(--canvas-ink);
+    font-family: var(--font);
+    -webkit-font-smoothing: antialiased;
+  }
+  ::selection { background: #3d4ef0; color: #fff; }
+
+  .page { max-width: 1180px; margin: 0 auto; padding: 44px 32px 72px; }
+  .page-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 28px; margin-bottom: 40px; }
+  .eyebrow { margin: 0 0 10px; font-size: 11px; font-weight: 700; letter-spacing: .14em; color: var(--canvas-muted); }
+  .page-head h1 { margin: 0; font-size: 30px; font-weight: 700; letter-spacing: -.03em; line-height: 1.15; }
+  .lede { margin: 12px 0 0; max-width: 66ch; font-size: 13px; line-height: 1.7; color: var(--canvas-muted); }
+  .preset-note { flex: none; font-size: 11.5px; font-weight: 600; color: var(--canvas-muted); border: 1px solid var(--panel-line); border-radius: 999px; padding: 8px 13px; background: rgba(255,255,255,.5); white-space: nowrap; }
+
+  .round { margin-bottom: 56px; }
+  .round-head { display: flex; align-items: baseline; gap: 14px; padding-bottom: 14px; margin-bottom: 20px; border-bottom: 1px solid var(--panel-line); }
+  .round-head h2 { margin: 0; font-size: 18px; font-weight: 700; letter-spacing: -.02em; }
+  .round-head p { margin: 0 0 0 auto; max-width: 64ch; font-size: 12.5px; line-height: 1.6; color: var(--canvas-muted); }
+
+  .options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px; max-width: 740px; }
+  .option { min-width: 0; }
+  .option-head { display: flex; align-items: center; gap: 9px; margin-bottom: 12px; }
+  .tag { font-size: 13px; font-weight: 700; letter-spacing: -.01em; }
+  .badge { font-size: 10px; font-weight: 700; letter-spacing: .06em; color: #fff; background: #1b1b18; border-radius: 999px; padding: 4px 8px; }
+  .badge.quiet { color: var(--canvas-muted); background: transparent; border: 1px solid var(--panel-line); }
+
+  .phone { width: 100%; max-width: 340px; background: var(--paper); border: 1px solid #d4d1c8; border-radius: 30px; padding: 0 0 16px; overflow: hidden; box-shadow: 0 1px 2px rgba(20,20,16,.04), 0 22px 48px rgba(20,20,16,.10); }
+  .status { height: 30px; display: flex; align-items: center; justify-content: space-between; padding: 0 20px; font-size: 11px; font-weight: 600; color: var(--ink); }
+  .status .sig { display: flex; align-items: center; gap: 4px; }
+  .status .sig i { display: block; width: 3px; border-radius: 1px; background: var(--ink); }
+  .status .sig i:nth-child(1) { height: 4px; }
+  .status .sig i:nth-child(2) { height: 6px; }
+  .status .sig i:nth-child(3) { height: 8px; }
+  .status .sig i:nth-child(4) { height: 10px; opacity: .35; }
+  .status .batt { width: 18px; height: 9px; border: 1px solid var(--ink); border-radius: 3px; position: relative; opacity: .8; }
+  .status .batt::after { content: ""; position: absolute; inset: 1.5px 5px 1.5px 1.5px; background: var(--ink); border-radius: 1px; }
+  .appbar { height: 58px; display: flex; align-items: center; justify-content: space-between; padding: 0 18px; }
+  .appbar h3 { margin: 0; font-size: 23px; font-weight: 700; letter-spacing: -.02em; }
+  .appbar .more { width: 30px; height: 30px; display: grid; place-items: center; color: var(--muted); font-size: 17px; letter-spacing: 1px; }
+  .pad { padding: 8px 16px 0; }
+
+  .seg { display: inline-flex; gap: 2px; padding: 3px; background: var(--surface-2); border-radius: 999px; }
+  .seg span { padding: 4px 11px; border-radius: 999px; font-size: 11px; font-weight: 500; color: var(--muted); }
+  .seg span.on { background: var(--surface); color: var(--ink); font-weight: 600; box-shadow: 0 1px 3px rgba(20,20,40,.08); }
+  .top-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .stale { display: inline-flex; align-items: center; gap: 5px; font-size: 10.5px; font-weight: 600; color: #7a5a10; background: rgba(240, 205, 120, .28); border-radius: 999px; padding: 4px 9px; white-space: nowrap; }
+  .stale::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #b88616; }
+
+  .hero-num { font-size: 52px; font-weight: 700; letter-spacing: -2px; line-height: 1.02; color: var(--ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .hero-num .cur { font-size: 25px; font-weight: 600; letter-spacing: 0; color: var(--muted); margin-right: 3px; }
+  .hero-num .dec { font-size: 41px; letter-spacing: -1.4px; }
+
+  .small-line { display: flex; align-items: baseline; gap: 8px; margin-top: 9px; font-variant-numeric: tabular-nums; }
+  .small-line .cap { font-size: 10.5px; font-weight: 600; color: var(--muted); }
+  .small-line b { font-size: 13.5px; font-weight: 700; color: var(--gain); }
+  .small-line .sep { color: var(--hairline); font-weight: 400; padding: 0 2px; }
+  .small-line .pct { font-size: 12px; font-weight: 700; color: var(--gain); }
+
+  /* A: dual anchor */
+  .hero-split { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-top: 16px; }
+  .rate-anchor { display: flex; flex-direction: column; align-items: flex-end; gap: 1px; flex: none; }
+  .rate-anchor b { font-size: 29px; font-weight: 700; letter-spacing: -1.4px; line-height: 1.02; color: var(--gain); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .rate-anchor span { font-size: 9.5px; font-weight: 600; color: var(--muted); letter-spacing: .02em; }
+  .hairline { height: 1px; background: var(--hairline); margin-top: 15px; }
+  .plain-metrics { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 13px; }
+  .plain-metrics div { padding-right: 8px; }
+  .plain-metrics span { display: block; font-size: 10px; color: var(--muted); margin-bottom: 5px; }
+  .plain-metrics b { display: block; font-size: 16px; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .plain-metrics b.gain { color: var(--gain); }
+
+  /* B: cover card */
+  .cover { margin-top: 4px; background: var(--surface); border: 1px solid var(--hairline); border-radius: 20px; padding: 19px 19px 17px; box-shadow: 0 1px 2px rgba(0,0,0,.04), 0 16px 34px rgba(0,0,0,.08); }
+  .cover .hero-num { margin-top: 15px; font-size: 50px; letter-spacing: -1.9px; }
+  .cover .hero-num .cur { font-size: 24px; }
+  .cover .hero-num .dec { font-size: 39px; }
+  .cover .small-line { margin-top: 10px; }
+  .comp-block { margin-top: 17px; }
+  .comp-bar { display: flex; gap: 2px; height: 10px; border-radius: 999px; overflow: hidden; background: var(--surface-2); }
+  .comp-bar i { display: block; height: 100%; background: #c6cde3; border-radius: 999px; }
+  .comp-bar em { display: block; height: 100%; background: var(--gain); border-radius: 999px; }
+  .comp-labels { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-top: 8px; font-size: 9.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .comp-labels b { font-weight: 700; color: var(--ink); }
+  .comp-labels b.gain { color: var(--gain); }
+
+  /* C: curve */
+  .curve-wrap { margin: 14px -16px 0; }
+  .curve-head { display: flex; align-items: center; justify-content: space-between; padding: 0 16px; margin-bottom: 2px; }
+  .curve-head span { font-size: 9.5px; font-weight: 600; color: var(--muted); }
+  .curve-head b { font-size: 9.5px; font-weight: 700; color: var(--gain); }
+  .curve { display: block; width: 100%; height: 66px; }
+
+  .next { margin-top: 20px; }
+  .next .label { font-size: 15px; font-weight: 700; letter-spacing: -.01em; margin-bottom: 10px; }
+  .next .ghost { height: 78px; border-radius: 20px; background: var(--surface); border: 1px solid var(--hairline); box-shadow: 0 1px 2px rgba(0,0,0,.03); }
+
+  .notes { margin: 14px 0 0; padding: 0; list-style: none; display: grid; gap: 7px; }
+  .notes li { position: relative; padding-left: 15px; font-size: 12px; line-height: 1.6; color: var(--canvas-muted); }
+  .notes li::before { content: ""; position: absolute; left: 0; top: 8px; width: 5px; height: 5px; border-radius: 50%; background: #b3afa6; }
+  .notes li b { color: var(--canvas-ink); font-weight: 600; }
+
+  .callout { margin-top: 16px; padding: 12px 14px; border-radius: 14px; background: rgba(255,255,255,.55); border: 1px solid var(--panel-line); font-size: 12px; line-height: 1.65; color: var(--canvas-muted); }
+  .callout b { color: var(--canvas-ink); }
+
+  .fab-note { display: flex; align-items: center; gap: 12px; margin-top: 4px; padding: 12px 14px; border-radius: 14px; background: rgba(255,255,255,.55); border: 1px solid var(--panel-line); font-size: 12px; line-height: 1.6; color: var(--canvas-muted); }
+  .fab-note .dot { flex: none; width: 30px; height: 30px; border-radius: 50%; background: var(--accent); color: #fff; display: grid; place-items: center; font-size: 18px; font-weight: 600; box-shadow: 0 2px 6px rgba(0,0,0,.18); }
+
+  footer { margin-top: 12px; padding-top: 22px; border-top: 1px solid var(--panel-line); display: flex; justify-content: space-between; gap: 24px; font-size: 12px; line-height: 1.7; color: var(--canvas-muted); }
+  footer p { margin: 0; max-width: 66ch; }
+  footer .stamp { flex: none; font-variant-numeric: tabular-nums; }
+
+  @media (max-width: 980px) {
+    .page { padding: 28px 18px 56px; }
+    .page-head { flex-direction: column; align-items: flex-start; }
+    .round-head { flex-wrap: wrap; }
+    .round-head p { margin-left: 0; }
+    .options { grid-template-columns: 1fr; justify-items: start; }
+    footer { flex-direction: column; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header class="page-head">
+    <div>
+      <p class="eyebrow">SIMPLEASSETS · 抬头方向稿 V2</p>
+      <h1>把抬头做成一张“封面”</h1>
+      <p class="lede">上一版只是给抬头加了一条指标带，确实不算好看。这一版换两种构图：封面卡与曲线。双锚构图在 340px 宽度下大数字和收益率放不下，已撤掉。加号已按你选的 B 落到代码，不再出现在本轮选择里。</p>
+    </div>
+    <div class="preset-note">靛青 · 浅色</div>
+  </header>
+
+  <section class="round">
+    <div class="round-head">
+      <h2>抬头方向</h2>
+      <p>共同前提：纸面大数字、红涨绿跌、强调色只做交互。区别在“靠什么撑住页面”。</p>
+    </div>
+
+    <div class="options">
+
+      <article class="option">
+        <div class="option-head"><span class="tag">方向 A · 封面卡</span><span class="badge">建议</span></div>
+        <div class="phone">
+          <div class="status"><span>9:41</span><span class="sig"><i></i><i></i><i></i><i></i><span class="batt"></span></span></div>
+          <div class="appbar"><h3>概览</h3><span class="more">⋯</span></div>
+          <div class="pad">
+            <div class="cover">
+              <div class="top-row">
+                <div class="seg"><span class="on">总资产</span><span>净资产</span></div>
+                <span class="stale">2 项待更新</span>
+              </div>
+              <div class="hero-num"><span class="cur">¥</span>1,286,430<span class="dec">.55</span></div>
+              <div class="small-line">
+                <span class="cap">累计收益率</span><b>+26.37%</b>
+              </div>
+              <div class="comp-block">
+                <div class="comp-bar"><i style="width:79%"></i><em style="width:21%"></em></div>
+                <div class="comp-labels">
+                  <span>本金 <b>¥1,018,000</b> · 79%</span>
+                  <span>收益 <b class="gain">+¥268,430</b> · 21%</span>
+                </div>
+              </div>
+            </div>
+            <div class="next">
+              <div class="label">资产配置</div>
+              <div class="ghost"></div>
+            </div>
+          </div>
+        </div>
+        <ul class="notes">
+          <li><b>抬头收进一张纸卡</b>：靠卡片边界和一条本金/收益比例尺撑住分量，不靠深色。</li>
+          <li>比例尺是真正表达资产构成的数据图形；收益率单独一行，不再和三列指标重复。</li>
+          <li>比曲线更有质量，比墨色卡更克制；后续加目标进度也接得上。</li>
+        </ul>
+      </article>
+
+      <article class="option">
+        <div class="option-head"><span class="tag">方向 B · 曲线</span><span class="badge quiet">最有生气</span></div>
+        <div class="phone">
+          <div class="status"><span>9:41</span><span class="sig"><i></i><i></i><i></i><i></i><span class="batt"></span></span></div>
+          <div class="appbar"><h3>概览</h3><span class="more">⋯</span></div>
+          <div class="pad">
+            <div class="top-row">
+              <div class="seg"><span class="on">总资产</span><span>净资产</span></div>
+              <span class="stale">2 项待更新</span>
+            </div>
+            <div class="hero-num" style="margin-top:16px"><span class="cur">¥</span>1,286,430<span class="dec">.55</span></div>
+            <div class="small-line">
+              <span class="cap">累计</span><b>+¥268,430.55</b><span class="sep">·</span><span class="pct">+26.37%</span>
+            </div>
+            <div class="curve-wrap">
+              <div class="curve-head"><span>近 12 个月</span><b>+18.4%</b></div>
+              <svg class="curve" viewBox="0 0 340 66" preserveAspectRatio="none" aria-hidden="true">
+                <path d="M0,54 C22,50 34,46 54,47 C76,48 88,40 108,38 C130,36 142,41 162,34 C184,27 196,31 216,25 C238,19 250,23 270,16 C292,9 308,13 328,8 L340,6 L340,66 L0,66 Z" fill="rgba(61,78,240,.08)"/>
+                <path d="M0,54 C22,50 34,46 54,47 C76,48 88,40 108,38 C130,36 142,41 162,34 C184,27 196,31 216,25 C238,19 250,23 270,16 C292,9 308,13 328,8 L340,6" fill="none" stroke="#3d4ef0" stroke-width="1.8" stroke-linecap="round"/>
+                <circle cx="338" cy="6.5" r="3.4" fill="#3d4ef0" stroke="#eef1fc" stroke-width="2"/>
+              </svg>
+            </div>
+            <div class="hairline" style="margin-top:2px"></div>
+            <div class="plain-metrics">
+              <div><span>总投入</span><b>¥1,018,000</b></div>
+              <div><span>累计收益</span><b class="gain">+¥268,430</b></div>
+              <div><span>收益率</span><b class="gain">+26.37%</b></div>
+            </div>
+            <div class="next">
+              <div class="label">资产配置</div>
+              <div class="ghost"></div>
+            </div>
+          </div>
+        </div>
+        <ul class="notes">
+          <li><b>一条近 12 个月曲线压在抬头下缘</b>，给静态的大数字一点走势和呼吸。</li>
+          <li>曲线通栏出血，不放进卡片；没有坐标轴，只保留线和面积，像报表封面的一道折线。</li>
+          <li>需要把组合历史曲线接进抬头；数据不足时要能整块隐藏，不然会变成空图。</li>
+        </ul>
+      </article>
+
+    </div>
+
+    <div class="callout">
+      <b>我的判断：</b>选 A（封面卡）。它用一张纸卡和一条本金/收益比例尺把抬头压住，同时不回到深色私人银行的气质；收益率与本金、收益各归其位，不再重复。B（曲线）最有趣，但曲线会和统计页抢角色，数据不足时还要整块隐藏，风险更高。
+    </div>
+  </section>
+
+  <section class="round">
+    <div class="round-head">
+      <h2>加号高度</h2>
+      <p>已按你选的 B 落到代码：顶边只高出导航栏 6px，圆钮基本嵌回栏内。</p>
+    </div>
+    <div class="fab-note">
+      <span class="dot">+</span>
+      <span><b>已实现：</b>自定义 <code>_DockedAddFabLocation</code>，把圆钮从 <code>centerDocked</code> 的高出 28px 下移到 6px；四个 tab 位置不变，点击仍弹出「添加资产 / 记录交易」。真机与测试已通过。</span>
+    </div>
+  </section>
+
+  <footer>
+    <p><b>下一步：</b>你从 A / B 里选一个抬头方向，我再改 Flutter 源码、同步 DESIGN.md 与发布说明，并跑完整测试。不升版本、不打 tag、不推送。</p>
+    <span class="stamp">2026-12-01 · 静态预览</span>
+  </footer>
+
+</div>
+</body>
+</html>

@@ -108,7 +108,7 @@ class _AppShellState extends ConsumerState<AppShell>
         ),
         child: const Icon(Icons.add_rounded, size: 26),
       ),
-      floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
+      floatingActionButtonLocation: const _DockedAddFabLocation(),
       bottomNavigationBar: NavigationBar(
         selectedIndex: selectedIndex,
         onDestinationSelected: (index) {
@@ -193,3 +193,19 @@ class _AppShellState extends ConsumerState<AppShell>
 }
 
 enum _AddAction { asset, transaction }
+
+/// 把添加圆钮压回导航栏：顶边只高出栏顶 6px。
+///
+/// 标准 centerDocked 的圆心对齐栏顶，圆钮有一半露在内容区；
+/// 这里下移一圈，让主操作仍在栏内，不再顶到内容。
+class _DockedAddFabLocation extends StandardFabLocation with FabCenterOffsetX {
+  const _DockedAddFabLocation();
+
+  @override
+  double getOffsetY(
+    ScaffoldPrelayoutGeometry scaffoldGeometry,
+    double adjustment,
+  ) {
+    return scaffoldGeometry.contentBottom - 6 + adjustment;
+  }
+}

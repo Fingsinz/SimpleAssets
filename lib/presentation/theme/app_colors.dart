@@ -44,48 +44,24 @@ class AppColors {
         look.categoryPalette[fallbackIndex % look.categoryPalette.length];
   }
 
-  /// 品类印记上的反白单字。
-  static String? categoryGlyph(String id) {
-    switch (id) {
-      case 'cash':
-        return '现';
-      case 'bond':
-        return '债';
-      case 'fund':
-        return '基';
-      case 'stock':
-        return '股';
-      case 'etf':
-        return 'E';
-      case 'gold':
-        return '金';
-      case 'custom':
-        return '自';
-      case 'liability':
-        return '负';
-      default:
-        return null;
-    }
-  }
-
-  /// 圆形品类图标的字色：浅色纸面把品类墨压深，深色纸面直接用亮墨。
+  /// 圆形品类图标的墨色：浅色纸面把品类墨压深，深色纸面直接用亮墨。
   ///
-  /// 图标底是 14% 品类墨，字色要在它上面保持至少 4.5:1。
-  static Color categoryGlyphInk(
+  /// 图标底是 14% 品类墨，图形要在它上面保持至少 4.5:1。
+  static Color categoryIconInk(
     BuildContext context,
     String id, [
     int fallbackIndex = 0,
   ]) {
     final scheme = Theme.of(context).colorScheme;
-    return categoryGlyphInkFor(
+    return categoryIconInkFor(
       categoryColor(context, id, fallbackIndex),
       scheme.surface,
       Theme.of(context).brightness,
     );
   }
 
-  /// 与 [categoryGlyphInk] 相同的规则，便于纯函数测试。
-  static Color categoryGlyphInkFor(
+  /// 与 [categoryIconInk] 相同的规则，便于纯函数测试。
+  static Color categoryIconInkFor(
     Color ink,
     Color surface,
     Brightness brightness,

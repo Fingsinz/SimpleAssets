@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>品类图标预览 · 线面结合</title>
+<style>
+  :root {
+    --paper: #EEF1FC;
+    --surface: #FFFFFF;
+    --ink: #121522;
+    --muted: #555D72;
+    --line: #DDE2F2;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 40px 28px 80px;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: system-ui, "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+  }
+  .wrap { max-width: 980px; margin: 0 auto; }
+  h1 { font-size: 26px; font-weight: 800; letter-spacing: -0.5px; margin: 0 0 6px; }
+  .lede { margin: 0 0 34px; color: var(--muted); font-size: 13.5px; line-height: 1.7; max-width: 720px; }
+  h2 { font-size: 13px; font-weight: 700; letter-spacing: 0.04em; color: var(--muted); margin: 36px 0 14px; }
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    padding: 24px 26px;
+    box-shadow: 0 1px 2px rgba(0,0,0,.04);
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(9, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .item { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  .mark {
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    flex: none;
+  }
+  .cap { font-size: 12.5px; font-weight: 600; white-space: nowrap; }
+  .id { font-size: 12px; color: var(--muted); letter-spacing: 0.03em; }
+  .sizes { display: flex; align-items: flex-end; gap: 26px; flex-wrap: wrap; }
+  .sizes .item { gap: 6px; }
+  .sizes .cap { font-size: 12px; color: var(--muted); font-weight: 500; }
+  .asset-card {
+    display: flex; align-items: center; gap: 12px;
+    padding: 14px;
+    background: #FCFDFF;
+    border: 0.8px solid var(--line);
+    border-radius: 20px;
+  }
+  .asset-card + .asset-card { margin-top: 10px; }
+  .asset-main { flex: 1; min-width: 0; }
+  .asset-name { font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .asset-meta { margin-top: 4px; font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .asset-side { width: 116px; flex: none; text-align: right; }
+  .asset-value { font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .asset-profit { margin-top: 5px; font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .up { color: #B83039; }
+  .down { color: #0E8145; }
+  .dark {
+    background: #090B15; color: #ECEEF8; border-radius: 20px; padding: 24px 26px;
+    border: 1px solid #232A3D;
+  }
+  .dark h2 { color: #A3A9BE; }
+  .dark .cap { color: #ECEEF8; }
+  .dark .id { color: #A3A9BE; }
+  .dark .asset-card { background: #121624; border-color: #232A3D; }
+  .dark .asset-meta { color: #A3A9BE; }
+  .alts { display: flex; gap: 34px; flex-wrap: wrap; }
+  .alt { display: flex; flex-direction: column; gap: 10px; }
+  .alt-label { font-size: 12px; color: var(--muted); font-weight: 600; letter-spacing: .04em; }
+  .alt-row { display: flex; align-items: center; gap: 16px; }
+  .note { margin-top: 14px; font-size: 12px; color: var(--muted); line-height: 1.7; }
+  .pill { display: inline-block; padding: 2px 8px; border-radius: 999px; background: var(--paper); font-size: 12px; font-weight: 600; }
+  @media (max-width: 760px) {
+    .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 20px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>品类图标 · 线面结合</h1>
+  <p class="lede">
+    圆形浅彩底保留不变，底是 14% 品类墨；图形用同一支墨的线稿 + 一块实心面，
+    图标墨压深到 4.5:1。不再出现「现 / 债 / 基 / 股 / E / 金 / 自 / 负」这类单字。
+    自建品类统一用最后一枚「其他」，圆底仍取各自品类墨。
+  </p>
+
+  <h2>完整一套 · 40px</h2>
+  <div class="panel">
+    <div class="grid" id="lightGrid"></div>
+  </div>
+
+  <h2>尺寸检查 · 38 / 40 / 48 / 64px</h2>
+  <div class="panel">
+    <div class="sizes" id="sizeRow"></div>
+  </div>
+
+  <h2>缩到 20px 图标时是否还认得出</h2>
+  <div class="panel">
+    <div class="sizes" id="tinyRow"></div>
+  </div>
+
+  <h2>放回资产卡里的样子</h2>
+  <div class="panel" id="cardPanel"></div>
+
+  <h2>深色纸面</h2>
+  <div class="dark">
+    <div class="grid" id="darkGrid"></div>
+  </div>
+
+  <h2>已选定</h2>
+  <div class="panel">
+    <div class="alts" id="altPanel"></div>
+  </div>
+</div>
+
+<script>
+const ICONS = {
+  cash: `
+    <rect x="3" y="6.5" width="18" height="11" rx="2.6"/>
+    <circle cx="12" cy="12" r="2.7" fill="currentColor" stroke="none"/>
+    <path d="M6.4 12h1.6M16 12h1.6"/>`,
+  bond: `
+    <rect x="5" y="3.5" width="14" height="17" rx="2.4"/>
+    <path d="M8.2 8h7.6M8.2 11.4h4.8"/>
+    <circle cx="15" cy="16.4" r="2.4" fill="currentColor" stroke="none"/>`,
+  fund: `
+    <circle cx="12" cy="12" r="8.2"/>
+    <path d="M12 12V3.8a8.2 8.2 0 0 1 8.2 8.2z" fill="currentColor" stroke="none"/>`,
+  stock: `
+    <path d="M8 3.8v16.4M16 4.8v14.4"/>
+    <rect x="5.9" y="8" width="4.2" height="6.8" rx="1" fill="currentColor" stroke="none"/>
+    <rect x="13.9" y="10.8" width="4.2" height="5.4" rx="1"/>`,
+  etf: `
+    <path d="M4 9h16l-1.6 9.2a1.6 1.6 0 0 1-1.6 1.3H7.2a1.6 1.6 0 0 1-1.6-1.3z"/>
+    <path d="M8 9l1.6-3.6M16 9l-1.6-3.6M8.5 13.4h7"/>`,
+  gold: `
+    <path d="M7.2 8.8h9.6l2.7 5.2H4.5z" fill="currentColor" stroke="none"/>
+    <path d="M4.5 14h15l-1.5 4.2H6z"/>`,
+  custom: `
+    <path d="M20.59 13.41 11 3.83A2 2 0 0 0 9.59 3H5a2 2 0 0 0-2 2v4.59a2 2 0 0 0 .59 1.41l9.58 9.59a2 2 0 0 0 2.83 0l4.59-4.59a2 2 0 0 0 0-2.83z"/>
+    <circle cx="7.5" cy="7.5" r="1.5" fill="currentColor" stroke="none"/>`,
+  liability: `
+    <path d="M6 3.8h12v16.4l-2.4-1.6-2.4 1.6-2.4-1.6L8.4 20 6 18.4z"/>
+    <path d="M9 9h6" stroke-width="2.4"/>
+    <path d="M9 13h3.4"/>`,
+  other: `
+    <rect x="4" y="4" width="16" height="16" rx="4.5"/>
+    <circle cx="8.4" cy="12" r="1.45" fill="currentColor" stroke="none"/>
+    <circle cx="12" cy="12" r="1.45" fill="currentColor" stroke="none"/>
+    <circle cx="15.6" cy="12" r="1.45" fill="currentColor" stroke="none"/>`,
+};
+
+const CATS = [
+  { id: 'cash',      name: '现金',       ink: '#3E96EA', icon: 'cash' },
+  { id: 'bond',      name: '债券',       ink: '#54B1A6', icon: 'bond' },
+  { id: 'fund',      name: '基金',       ink: '#EB881F', icon: 'fund' },
+  { id: 'stock',     name: '股票',       ink: '#E26272', icon: 'stock' },
+  { id: 'etf',       name: 'ETF',        ink: '#B298F9', icon: 'etf' },
+  { id: 'gold',      name: '贵金属',     ink: '#C3B351', icon: 'gold' },
+  { id: 'custom',    name: '自定义产品', ink: '#A55D96', icon: 'custom' },
+  { id: 'liability', name: '负债',       ink: '#7B8395', icon: 'liability' },
+  { id: 'other',     name: '其他',       ink: '#7B8395', icon: 'other' },
+];
+
+const DARK_INKS = {
+  cash: '#52A9FF', bond: '#68C4B9', fund: '#FE9C41', stock: '#F77584',
+  etf: '#C3AFFF', gold: '#D6C665', custom: '#B86FA9', liability: '#8D95A8',
+  other: '#8D95A8',
+};
+
+function rgba(hex, alpha) {
+  const n = parseInt(hex.slice(1), 16);
+  return `rgba(${n >> 16}, ${(n >> 8) & 255}, ${n & 255}, ${alpha})`;
+}
+
+function luminance(hex) {
+  const channels = hex.slice(1).match(/../g).map(h => parseInt(h, 16) / 255)
+    .map(c => c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4));
+  return 0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2];
+}
+
+function contrast(a, b) {
+  const la = luminance(a), lb = luminance(b);
+  return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
+}
+
+function mix(hex, target, amount) {
+  const a = hex.slice(1).match(/../g).map(h => parseInt(h, 16));
+  const b = target.slice(1).match(/../g).map(h => parseInt(h, 16));
+  return '#' + a.map((v, i) =>
+    Math.round(v * (1 - amount) + b[i] * amount).toString(16).padStart(2, '0')).join('');
+}
+
+function alphaBlend(hex, alpha, surface) {
+  return mix(hex, surface, 1 - alpha);
+}
+
+// 与 AppColors.categoryGlyphInkFor 相同的压深规则
+function iconInk(ink, surface, dark) {
+  const background = alphaBlend(ink, 0.14, surface);
+  if (dark) {
+    if (contrast(ink, background) >= 4.5) return ink;
+    let blended = ink;
+    for (let step = 1; step <= 10; step++) {
+      blended = mix(ink, '#ffffff', step * 0.04);
+      if (contrast(blended, background) >= 4.5) break;
+    }
+    return blended;
+  }
+  let blended = ink;
+  for (let step = 1; step <= 10; step++) {
+    blended = mix(ink, '#000000', step * 0.05);
+    if (contrast(blended, background) >= 4.5) break;
+  }
+  return blended;
+}
+
+function svg(icon, size) {
+  return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none"
+    stroke="currentColor" stroke-width="1.9" stroke-linecap="round"
+    stroke-linejoin="round">${ICONS[icon]}</svg>`;
+}
+
+function mark(icon, ink, size, color) {
+  const iconSize = Math.round(size * 0.52);
+  return `<div class="mark" style="width:${size}px;height:${size}px;
+    background:${rgba(ink, 0.14)};color:${color || ink}">
+    ${svg(icon, iconSize)}</div>`;
+}
+
+function items(container, list, size, extra = '') {
+  container.innerHTML = list.map(c => `
+    <div class="item">
+      ${mark(c.icon, c.ink, size, c.color)}
+      <div class="cap">${c.name}</div>
+      ${extra ? `<div class="id">${extra}</div>` : ''}
+    </div>`).join('');
+}
+
+const LIGHT_SURFACE = '#FFFFFF';
+const lightCats = CATS.map(c => ({
+  ...c,
+  color: iconInk(c.ink, LIGHT_SURFACE, false),
+}));
+
+items(document.getElementById('lightGrid'), lightCats, 40, '');
+document.getElementById('lightGrid').querySelectorAll('.item').forEach((el, i) => {
+  el.querySelector('.id')?.remove();
+  const id = document.createElement('div');
+  id.className = 'id';
+  id.textContent = lightCats[i].id;
+  el.appendChild(id);
+});
+
+// 尺寸检查：同一批图标分别在 38 / 40 / 48 / 64 的圆里
+const sizeRow = document.getElementById('sizeRow');
+sizeRow.innerHTML = [38, 40, 48, 64].map(size => {
+  const subset = [lightCats[0], lightCats[2], lightCats[4], lightCats[7]];
+  return `<div class="alt">
+    <div class="alt-row">${subset.map(c => mark(c.icon, c.ink, size, c.color)).join('')}</div>
+    <div class="cap">${size}px</div>
+  </div>`;
+}).join('');
+
+// 20px 图标：24 圆底，检查最小可读
+const tinyRow = document.getElementById('tinyRow');
+tinyRow.innerHTML = lightCats.map(c => `<div class="item">${mark(c.icon, c.ink, 24, c.color)}<div class="cap">${c.name}</div></div>`).join('');
+
+// 资产卡上下文
+const cardPanel = document.getElementById('cardPanel');
+const rows = [
+  { name: '招商中证白酒指数', meta: '基金 · 161725', value: '¥5,025.00', profit: '+¥199.80 (+4.14%)', cls: 'up', ink: '#EB881F', icon: 'fund' },
+  { name: '贵州茅台', meta: '股票 · 600519', value: '¥182,340.00', profit: '-¥3,200.00 (-1.72%)', cls: 'down', ink: '#E26272', icon: 'stock' },
+  { name: '招行信用卡', meta: '负债 · 最近记录 12-01', value: '¥6,200.00', profit: '', cls: '', ink: '#7B8395', icon: 'liability' },
+  { name: '家人的信托账户', meta: '其他 · 最近更新 11-28', value: '¥50,000.00', profit: '', cls: '', ink: '#A55D96', icon: 'other' },
+];
+cardPanel.innerHTML = rows.map(r => `
+  <div class="asset-card">
+    ${mark(r.icon, r.ink, 40, iconInk(r.ink, LIGHT_SURFACE, false))}
+    <div class="asset-main">
+      <div class="asset-name">${r.name}</div>
+      <div class="asset-meta">${r.meta}</div>
+    </div>
+    <div class="asset-side">
+      <div class="asset-value">${r.value}</div>
+      ${r.profit ? `<div class="asset-profit ${r.cls}">${r.profit}</div>` : ''}
+    </div>
+  </div>`).join('');
+
+// 深色
+const DARK_SURFACE = '#121624';
+const darkList = CATS.map(c => ({
+  ...c,
+  ink: DARK_INKS[c.id],
+  color: iconInk(DARK_INKS[c.id], DARK_SURFACE, true),
+}));
+items(document.getElementById('darkGrid'), darkList, 40, '');
+document.getElementById('darkGrid').querySelectorAll('.item').forEach((el, i) => {
+  const id = document.createElement('div');
+  id.className = 'id';
+  id.textContent = darkList[i].id;
+  el.appendChild(id);
+});
+
+// 已选定
+const chosen = [
+  { label: '基金 A · 饼图', icon: 'fund', ink: '#EB881F' },
+  { label: 'ETF B · 提篮', icon: 'etf', ink: '#B298F9' },
+  { label: '负债 B · 票据', icon: 'liability', ink: '#7B8395' },
+];
+document.getElementById('altPanel').innerHTML = chosen.map(g => `
+  <div class="alt">
+    <div class="alt-label">${g.label}</div>
+    <div class="alt-row">
+      <div class="item">${mark(g.icon, g.ink, 48, iconInk(g.ink, LIGHT_SURFACE, false))}</div>
+    </div>
+  </div>`).join('');
+</script>
+</body>
+</html>

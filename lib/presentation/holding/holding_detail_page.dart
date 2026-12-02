@@ -242,7 +242,6 @@ class _DetailContent extends ConsumerWidget {
                   children: [
                     CategoryMark(
                       categoryId: holding.categoryId,
-                      displayName: holding.categoryName,
                       size: 48,
                     ),
                     const SizedBox(width: 12),

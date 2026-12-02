@@ -241,7 +241,7 @@ void main() {
               ink.withValues(alpha: 0.14),
               look.surface,
             );
-            final glyph = AppColors.categoryGlyphInkFor(
+            final glyph = AppColors.categoryIconInkFor(
               ink,
               look.surface,
               brightness,
@@ -249,12 +249,7 @@ void main() {
             expect(
               _contrast(glyph, background),
               greaterThanOrEqualTo(4.5),
-              reason: '${preset.id}/${brightness.name} 的 $id 图标字对比度不足',
-            );
-            expect(
-              AppColors.categoryGlyph(id),
-              isNotNull,
-              reason: '$id 缺少品类单字',
+              reason: '${preset.id}/${brightness.name} 的 $id 图标对比度不足',
             );
           }
         }

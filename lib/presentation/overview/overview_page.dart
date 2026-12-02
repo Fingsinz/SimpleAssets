@@ -197,7 +197,6 @@ class _HoldingPreviewRow extends StatelessWidget {
         children: [
           CategoryMark(
             categoryId: holding.categoryId,
-            displayName: holding.categoryName,
             size: 38,
           ),
           const SizedBox(width: 11),

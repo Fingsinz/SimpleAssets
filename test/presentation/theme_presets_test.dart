@@ -221,7 +221,7 @@ void main() {
       expect(funds.length, AppThemePreset.values.length);
     });
 
-    test('品类图标字色在浅色纸面上可读，且每个品类都有单字', () {
+    test('品类图标墨在浅色纸面上可读', () {
       const categories = [
         'cash',
         'bond',

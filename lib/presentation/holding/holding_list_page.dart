@@ -44,6 +44,7 @@ class _HoldingListPageState extends ConsumerState<HoldingListPage> {
     final refreshing = ref.watch(priceRefreshProvider).isLoading;
 
     return Scaffold(
+      backgroundColor: Colors.transparent,
       appBar: AppBar(
         toolbarHeight: 64,
         title: const PageTitle(title: '资产'),

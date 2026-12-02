@@ -146,6 +146,7 @@ class _AddHoldingPageState extends ConsumerState<AddHoldingPage> {
         ? (_isCash ? '编辑现金平台' : '编辑$_categoryLabel')
         : '新增$_categoryLabel';
     return Scaffold(
+      backgroundColor: Colors.transparent,
       appBar: AppBar(title: Text(title)),
       body: _buildBody(),
     );

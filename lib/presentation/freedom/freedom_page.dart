@@ -24,6 +24,7 @@ class FreedomPage extends ConsumerWidget {
     final refreshing = ref.watch(priceRefreshProvider).isLoading;
 
     return Scaffold(
+      backgroundColor: Colors.transparent,
       appBar: AppBar(
         toolbarHeight: 64,
         title: const PageTitle(title: '自由'),

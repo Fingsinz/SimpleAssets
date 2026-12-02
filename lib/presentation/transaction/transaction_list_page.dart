@@ -36,6 +36,7 @@ class _TransactionListPageState extends ConsumerState<TransactionListPage> {
     final names = {for (final holding in holdings) holding.id: holding.name};
 
     return Scaffold(
+      backgroundColor: Colors.transparent,
       appBar: AppBar(title: const Text('全部流水')),
       body: transactionsAsync.when(
         loading: () => const LoadingWidget(),

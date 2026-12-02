@@ -7,6 +7,7 @@ import 'package:simple_assets/app.dart';
 import 'package:simple_assets/core/constants.dart';
 import 'package:simple_assets/data/local/database.dart';
 import 'package:simple_assets/presentation/providers/database_provider.dart';
+import 'package:simple_assets/presentation/theme/theme_texture.dart';
 
 void main() {
   testWidgets('应用启动后展示概览空状态', (tester) async {
@@ -29,6 +30,7 @@ void main() {
     expect(find.text('概览'), findsWidgets);
     expect(find.text('还没有资产'), findsOneWidget);
     expect(find.text('添加第一笔资产'), findsOneWidget);
+    expect(find.byType(ThemeBackdrop), findsOneWidget);
 
     // 卸载 ProviderScope，让 Drift 的流清理 Timer 在测试结束前执行完毕。
     await tester.pumpWidget(const SizedBox.shrink());

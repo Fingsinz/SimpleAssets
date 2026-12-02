@@ -5,6 +5,8 @@ import '../../../domain/entities/portfolio_summary.dart';
 import '../../common/fade_on_change.dart';
 import '../../common/numeric_text.dart';
 import '../../theme/app_colors.dart';
+import '../../theme/theme_presets.dart';
+import '../../theme/theme_texture.dart';
 
 /// 概览头部：一张纸卡，大数字、累计收益率与本金/收益比例尺。
 ///
@@ -26,63 +28,101 @@ class _SummaryHeaderState extends State<SummaryHeader> {
   Widget build(BuildContext context) {
     final summary = widget.summary;
     final scheme = Theme.of(context).colorScheme;
+    final preset =
+        Theme.of(context).extension<AppPalette>()?.preset ??
+        AppThemePreset.indigo;
     final headline = _showNetAssets ? summary.netAssets : summary.totalAssets;
     final profitColor = AppColors.change(
       context,
       summary.totalProfit.toDouble(),
     );
+    final accentRule = preset == AppThemePreset.gilt ||
+            preset == AppThemePreset.sunset
+        ? scheme.primary.withValues(alpha: 0.22)
+        : null;
 
     return Card(
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(18, 18, 18, 16),
+      clipBehavior: Clip.antiAlias,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            stops: const [0, 0.72],
+            colors: [
+              scheme.primary.withValues(alpha: 0.05),
+              scheme.surface.withValues(alpha: 0),
+            ],
+          ),
+        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Row(
-              children: [
-                _MetricToggle(
-                  showNetAssets: _showNetAssets,
-                  onChanged: (value) => setState(() => _showNetAssets = value),
-                ),
-                const Spacer(),
-                if (widget.staleCount > 0) _StaleChip(count: widget.staleCount),
-              ],
-            ),
-            const SizedBox(height: 14),
-            FadeOnChange(
-              valueKey: headline,
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                alignment: Alignment.centerLeft,
-                // 金额过长时整体缩放，保持一行。
-                child: MoneyText(
-                  value: headline,
-                  style: TextStyle(
-                    color: scheme.onSurface,
-                    fontSize: 50,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: -1.9,
-                    height: 1.02,
+            Padding(
+              padding: EdgeInsets.fromLTRB(
+                18,
+                18,
+                18,
+                accentRule == null ? 16 : 12,
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      _MetricToggle(
+                        showNetAssets: _showNetAssets,
+                        onChanged: (value) =>
+                            setState(() => _showNetAssets = value),
+                      ),
+                      const Spacer(),
+                      const ThemeVignette(),
+                    ],
                   ),
-                  symbolScale: 0.5,
-                  symbolOpacity: 0.7,
-                ),
+                  const SizedBox(height: 10),
+                  FadeOnChange(
+                    valueKey: headline,
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      // 金额过长时整体缩放，保持一行。
+                      child: MoneyText(
+                        value: headline,
+                        style: TextStyle(
+                          color: scheme.onSurface,
+                          fontSize: 50,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: preset.displayTracking,
+                          height: 1.02,
+                        ),
+                        symbolScale: 0.5,
+                        symbolOpacity: 0.7,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: _RateLine(
+                        rate: summary.totalReturnRate,
+                        color: profitColor,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 17),
+                  _CompositionBar(
+                    summary: summary,
+                    profitColor: profitColor,
+                    staleCount: widget.staleCount,
+                  ),
+                ],
               ),
             ),
-            const SizedBox(height: 10),
-            Align(
-              alignment: Alignment.centerLeft,
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                alignment: Alignment.centerLeft,
-                child: _RateLine(
-                  rate: summary.totalReturnRate,
-                  color: profitColor,
-                ),
-              ),
-            ),
-            const SizedBox(height: 17),
-            _CompositionBar(summary: summary, profitColor: profitColor),
+            if (accentRule != null) Container(height: 1, color: accentRule),
           ],
         ),
       ),
@@ -129,8 +169,13 @@ class _RateLine extends StatelessWidget {
 class _CompositionBar extends StatelessWidget {
   final PortfolioSummary summary;
   final Color profitColor;
+  final int staleCount;
 
-  const _CompositionBar({required this.summary, required this.profitColor});
+  const _CompositionBar({
+    required this.summary,
+    required this.profitColor,
+    this.staleCount = 0,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -200,6 +245,17 @@ class _CompositionBar extends StatelessWidget {
                 ),
               ),
             ),
+            if (staleCount > 0) ...[
+              const SizedBox(width: 8),
+              ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 110),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerRight,
+                  child: _StaleChip(count: staleCount),
+                ),
+              ),
+            ],
           ],
         ),
       ],

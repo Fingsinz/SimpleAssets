@@ -56,6 +56,12 @@ void main() {
     expect(find.text('晴空'), findsOneWidget);
     expect(find.text('薄荷'), findsOneWidget);
     expect(find.text('落日'), findsOneWidget);
+    expect(find.text('染缸涟漪'), findsOneWidget);
+    expect(find.text('冰裂釉'), findsOneWidget);
+    expect(find.text('金箔方孔'), findsOneWidget);
+    expect(find.text('云上晴光'), findsOneWidget);
+    expect(find.text('叶影与露'), findsOneWidget);
+    expect(find.text('海平线'), findsOneWidget);
     expect(find.text('跟随系统'), findsOneWidget);
     expect(find.text('浅色'), findsOneWidget);
     expect(find.text('深色'), findsOneWidget);

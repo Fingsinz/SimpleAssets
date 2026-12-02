@@ -27,6 +27,7 @@ class MonthlyPricePage extends ConsumerWidget {
     final pricesAsync = ref.watch(priceHistoryForHoldingProvider(holdingId));
 
     return Scaffold(
+      backgroundColor: Colors.transparent,
       appBar: AppBar(title: const Text('月末价格')),
       body: holdingAsync.when(
         loading: () => const LoadingWidget(),

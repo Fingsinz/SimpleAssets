@@ -68,6 +68,7 @@ class _AppShellState extends ConsumerState<AppShell>
     final selectedIndex = branchIndex >= 2 ? branchIndex + 1 : branchIndex;
 
     return Scaffold(
+      backgroundColor: Colors.transparent,
       body: AnimatedBuilder(
         animation: _tabFade,
         child: ShellBranchScope(

@@ -8,6 +8,7 @@ import 'presentation/providers/database_provider.dart';
 import 'presentation/providers/settings_providers.dart';
 import 'presentation/router/app_router.dart';
 import 'presentation/theme/app_theme.dart';
+import 'presentation/theme/theme_texture.dart';
 
 class SimpleAssetsApp extends ConsumerStatefulWidget {
   const SimpleAssetsApp({super.key});
@@ -55,6 +56,15 @@ class _SimpleAssetsAppState extends ConsumerState<SimpleAssetsApp>
         themeAnimationDuration: const Duration(milliseconds: 180),
         themeAnimationCurve: Curves.easeOutCubic,
         routerConfig: appRouter,
+        // 页面底纹铺在路由之下，页面 Scaffold 透明时才看得见。
+        builder: (context, child) => Stack(
+          children: [
+            const Positioned.fill(
+              child: IgnorePointer(child: ThemeBackdrop()),
+            ),
+            ?child,
+          ],
+        ),
         locale: const Locale('zh', 'CN'),
         supportedLocales: const [Locale('zh', 'CN'), Locale('en')],
         localizationsDelegates: const [

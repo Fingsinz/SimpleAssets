@@ -90,7 +90,7 @@ class AppearanceSheet extends ConsumerWidget {
                 switchInCurve: Curves.easeOutCubic,
                 switchOutCurve: Curves.easeInCubic,
                 child: Text(
-                  '${preset.label} · ${preset.description}',
+                  '${preset.label} · ${preset.worldName} —— ${preset.description}',
                   key: ValueKey(preset.id),
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: scheme.onSurfaceVariant,
@@ -151,7 +151,7 @@ class _ThemeSwatch extends StatelessWidget {
       button: true,
       selected: selected,
       excludeSemantics: true,
-      label: '${preset.label}主题：${preset.description}',
+      label: '${preset.label}主题 · ${preset.worldName}：${preset.description}',
       child: InkWell(
         key: Key('theme-preset-${preset.id}'),
         onTap: onTap,
@@ -238,6 +238,17 @@ class _ThemeSwatch extends StatelessWidget {
                   fontSize: 13,
                   fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
                   color: selected ? scheme.primary : scheme.onSurface,
+                ),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                preset.worldName,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 10.5,
+                  fontWeight: FontWeight.w500,
+                  color: scheme.onSurfaceVariant,
                 ),
               ),
             ],

@@ -39,6 +39,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
     final lastRefresh = settings?.lastRefreshAt;
 
     return Scaffold(
+      backgroundColor: Colors.transparent,
       appBar: AppBar(toolbarHeight: 64, title: const Text('设置')),
       body: Column(
         children: [

@@ -39,6 +39,7 @@ class AnalysisPage extends ConsumerWidget {
         ?.twrRate;
 
     return Scaffold(
+      backgroundColor: Colors.transparent,
       appBar: AppBar(
         toolbarHeight: 64,
         title: const PageTitle(title: '统计'),

@@ -8,6 +8,7 @@ class PrivacyPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: Colors.transparent,
       appBar: AppBar(title: const Text('隐私说明')),
       body: SingleChildScrollView(
         child: AppPage(

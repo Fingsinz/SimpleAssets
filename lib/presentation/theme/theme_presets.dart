@@ -40,7 +40,7 @@ enum AppThemePreset {
     label: '青瓷',
     description: '青绿纸面与深青强调，像雨后的书房',
     seed: Color(0xFF0E6B74),
-    cardRadius: 20,
+    cardRadius: 24,
     controlRadius: 12,
     headerRadius: 24,
   ),
@@ -67,7 +67,7 @@ enum AppThemePreset {
     label: '薄荷',
     description: '薄荷绿纸面与深绿强调，像刚洗过的玻璃杯',
     seed: Color(0xFF146B4C),
-    cardRadius: 20,
+    cardRadius: 24,
     controlRadius: 12,
     headerRadius: 24,
   ),
@@ -98,6 +98,39 @@ enum AppThemePreset {
   final double cardRadius;
   final double controlRadius;
   final double headerRadius;
+
+  /// 主题世界名：换主题时连同底纹与抬头小景一起换。
+  String get worldName => switch (this) {
+    AppThemePreset.indigo => '染缸涟漪',
+    AppThemePreset.celadon => '冰裂釉',
+    AppThemePreset.gilt => '金箔方孔',
+    AppThemePreset.sky => '云上晴光',
+    AppThemePreset.mint => '叶影与露',
+    AppThemePreset.sunset => '海平线',
+  };
+
+  /// 抬头大数字的字距：主题只在这里做局部微调。
+  double get displayTracking => switch (this) {
+    AppThemePreset.indigo => -2.4,
+    AppThemePreset.celadon => -1.4,
+    AppThemePreset.gilt => -0.9,
+    AppThemePreset.sky => -1.8,
+    AppThemePreset.mint => -1.3,
+    AppThemePreset.sunset => -2.0,
+  };
+
+  /// 页面底纹在纸面上的浓度：只铺页面，不铺进卡片。
+  double textureOpacity(Brightness brightness) {
+    final dark = brightness == Brightness.dark;
+    return switch (this) {
+      AppThemePreset.indigo => dark ? 0.055 : 0.075,
+      AppThemePreset.celadon => dark ? 0.06 : 0.085,
+      AppThemePreset.gilt => dark ? 0.08 : 0.11,
+      AppThemePreset.sky => dark ? 0.06 : 0.08,
+      AppThemePreset.mint => dark ? 0.06 : 0.09,
+      AppThemePreset.sunset => dark ? 0.06 : 0.09,
+    };
+  }
 
   ThemeLook lookFor(Brightness brightness) => switch (this) {
     AppThemePreset.indigo =>

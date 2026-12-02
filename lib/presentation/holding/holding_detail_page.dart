@@ -34,6 +34,7 @@ class HoldingDetailPage extends ConsumerWidget {
     final holding = asyncHolding.valueOrNull;
 
     return Scaffold(
+      backgroundColor: Colors.transparent,
       appBar: AppBar(
         title: const Text('资产详情'),
         actions: [

@@ -18,7 +18,7 @@
 | 平台 | Android（仅生成了 `android/` 平台目录） |
 | Flutter / Dart | 3.47.7 / 3.13.5（stable） |
 | 产物 | `flutter build apk` → `build/app/outputs/flutter-apk/app-release.apk`（约 65.9 MB） |
-| 状态 | MVP 功能完整，可构建、可安装；324 个测试全部通过 |
+| 状态 | MVP 功能完整，可构建、可安装；328 个测试全部通过 |
 
 **请在适当时候进行 Git 提交，保持代码库的整洁与可维护性。同时更新软件版本号。**
 
@@ -52,7 +52,7 @@
 | 自由页：方寸罐（净资产 / 总资产切换、每方寸金额默认 ¥100、二进制合并方块、二维排布与零头进度）；自由天数（最低生存 / 当前生活 / 理想生活三档月成本、自由天数、被动收入覆盖率） | ✅ | `lib/presentation/freedom/`、`lib/domain/usecases/build_square_inch_jar.dart`、`build_freedom_days.dart` |
 | 设置与说明：数据管理、价格刷新、关于、说明&细节（技术说明，含资产 / 组合 / 统计三层的收益与回撤口径）、隐私说明；从四个主页面溢出菜单进入的独立二级页 | ✅ | `lib/presentation/settings/`、`lib/presentation/router/app_router.dart` |
 | 刷新节流：启动自动 / 手动 / 下拉刷新共用 2 小时冷却，更新到价格才记录时间 | ✅ | `lib/presentation/providers/price_providers.dart`、`settings_providers.dart` |
-| 主题：六套配色（靛青 / 青瓷 / 鎏金 / 晴空 / 薄荷 / 落日）× 跟随系统 / 浅色 / 深色；每套预设各自换纸张、墨色与品类油墨，设置页右上角色盘切换并持久化 | ✅ | `lib/app.dart`、`lib/presentation/theme/theme_presets.dart`、`lib/presentation/settings/settings_page.dart`、`settings/widgets/appearance_sheet.dart` |
+| 主题：六套主题（靛青 / 青瓷 / 鎏金 / 晴空 / 薄荷 / 落日）× 跟随系统 / 浅色 / 深色；每套各自换纸张、墨色、页面底纹、抬头小景与品类油墨，设置页右上角色盘切换并持久化；选择器显示主题世界名 | ✅ | `lib/app.dart`、`lib/presentation/theme/theme_presets.dart`、`lib/presentation/theme/theme_texture.dart`、`lib/presentation/settings/settings_page.dart`、`settings/widgets/appearance_sheet.dart` |
 | 金额遮罩：总览 / 资产 / 分析页溢出菜单里的「隐藏金额」，隐藏所有金钱金额（保留收益率、回撤与数量），状态持久化 | ✅ | `lib/presentation/common/amount_visibility.dart`、`lib/presentation/common/app_actions_menu.dart`、`lib/app.dart`、`lib/presentation/providers/settings_providers.dart` |
 | 主页面动作：概览、资产、统计、自由四个主页面的 AppBar 只保留一枚「更多操作」，动作统一收进纸面溢出菜单；四个菜单都以「设置」收尾，设置已从底部 tab 移除并改为独立二级页 | ✅ | `lib/presentation/common/app_actions_menu.dart`、`lib/presentation/overview/overview_page.dart`、`lib/presentation/holding/holding_list_page.dart`、`lib/presentation/analysis/analysis_page.dart`、`lib/presentation/freedom/freedom_page.dart` |
 | Release 签名：读取 `android/key.properties`，缺少签名时拒绝 release 构建 | ✅ | `android/app/build.gradle.kts`、README 签名说明 |
@@ -301,6 +301,8 @@ flutter test
 | `test/presentation/settings_theme_test.dart` | 默认靛青 / 跟随系统、色盘切换配色与深色并持久化、2 倍字号下不溢出 |
 | `test/presentation/theme_presets_test.dart` | 六套配色对比度、主题令牌落到 ThemeData、品类油墨与图标墨对比度、涨跌色随预设变化、未知配色回落靛青 |
 | `test/presentation/category_mark_test.dart` | 品类印记改为绘制图标且不再渲染单字、自建品类回落到「其他」 |
+| `test/presentation/theme_texture_test.dart` | 六套主题在浅色 / 深色下都能绘制底纹与小景、世界名与字距齐备 |
+| `test/presentation/summary_header_test.dart` | 抬头小景、待更新胶囊落在数字下方、大数字字距跟随主题 |
 | `test/presentation/technical_page_test.dart` | 行情数据源、技术架构、手动价格，以及资产 / 组合 / 统计的收益与回撤口径 |
 | `test/presentation/freedom_providers_test.dart` | 自由页配置默认值、口径 / 单位 / 三项成本持久化、0 与负数回落 |
 | `test/presentation/square_jar_layout_test.dart` | 方块不重叠不越界、面积比例、六套主题明暗下白字对比度与色阶单调 |
@@ -309,7 +311,7 @@ flutter test
 | `test/presentation/pages_test.dart`、`test/app_smoke_test.dart` | 页面冒烟、资产页 / 负债 / 自定义产品、总资产与配置图、统计口径、表单与详情、概览短内容不滚动、资产页栏格铺满、四个主页面设置入口、detach 时关闭数据库 |
 
 > 测试全部离线运行（网络层用 Mock），改数据源解析逻辑时先补/改这里的用例。
-> 基线：2026-12-02 运行 `flutter test`，**324 个用例全部通过**。改动后若数量或结果变化，请同步更新本行。
+> 基线：2026-12-02 运行 `flutter test`，**328 个用例全部通过**。改动后若数量或结果变化，请同步更新本行。
 
 ---
 

@@ -60,6 +60,24 @@ void main() {
     expect(symbol!.style!.fontSize!, lessThan(number!.style!.fontSize!));
   });
 
+  testWidgets('负数金额的负号与货币符号之间留出间距', (tester) async {
+    await tester.pumpWidget(
+      _wrap(
+        MoneyText(
+          value: Decimal.parse('-3000'),
+          style: const TextStyle(fontSize: 25, fontWeight: FontWeight.w700),
+        ),
+      ),
+    );
+
+    final span = _spanOf(tester, MoneyText);
+    expect(span.toPlainText(), '-¥3,000.00');
+
+    final sign = _childWithText(span, '-');
+    expect(sign, isNotNull);
+    expect(sign!.style!.letterSpacing!, greaterThan(0));
+  });
+
   testWidgets('遮罩金额保留货币符号', (tester) async {
     await tester.pumpWidget(
       _wrap(

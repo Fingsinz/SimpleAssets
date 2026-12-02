@@ -117,7 +117,14 @@ List<InlineSpan> _moneySpans(
     fontSize: baseStyle.fontSize ?? 14,
   );
   return [
-    if (sign.isNotEmpty) TextSpan(text: sign, style: numberStyle),
+    if (sign.isNotEmpty)
+      TextSpan(
+        text: sign,
+        // 符号保持原尺寸、货币符号被缩小，紧贴时负号会和 ¥ 糊成一块。
+        style: numberStyle.copyWith(
+          letterSpacing: (baseStyle.fontSize ?? 14) * 0.16,
+        ),
+      ),
     if (symbol.isNotEmpty)
       TextSpan(
         text: symbol,

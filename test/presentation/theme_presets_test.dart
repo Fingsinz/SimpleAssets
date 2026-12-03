@@ -194,6 +194,27 @@ void main() {
       }
     });
 
+    test('70 / 22 / 8：结构辅色始终托在背景主色之上', () {
+      for (final preset in AppThemePreset.values) {
+        for (final brightness in Brightness.values) {
+          final look = preset.lookFor(brightness);
+          final tag = '${preset.id}/${brightness.name}';
+          expect(
+            look.surface.computeLuminance(),
+            greaterThan(look.background.computeLuminance()),
+            reason: '$tag 的纸卡应比页面纸面更亮',
+          );
+          expect(look.navBar, look.surface, reason: '$tag 的导航应跟随纸卡');
+          expect(
+            look.surfaceContainerHighest,
+            isNot(look.surface),
+            reason: '$tag 的控件轨道应比纸卡再错开一档',
+          );
+          expect(look.border, isNot(look.surface), reason: '$tag 的结构描边应能被看见');
+        }
+      }
+    });
+
     test('品类油墨随预设换色，八个品类在每套预设里齐备', () {
       const categories = [
         'cash',

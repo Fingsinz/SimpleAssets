@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>主题配色 · 70 / 22 / 8 预览</title>
+<style>
+  :root {
+    --page: #E8E9EB;
+    --page-ink: #1B1A17;
+    --page-muted: #6C6861;
+    --page-line: rgba(27, 26, 23, 0.14);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 46px 24px 90px;
+    background: var(--page);
+    color: var(--page-ink);
+    font-family: system-ui, "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .page { max-width: 1180px; margin: 0 auto; }
+  .page-head { max-width: 800px; margin-bottom: 30px; }
+  .page-head h1 { font-size: 30px; font-weight: 800; letter-spacing: -0.8px; margin: 0 0 12px; }
+  .page-head p { margin: 0 0 10px; font-size: 13.5px; line-height: 1.85; color: var(--page-muted); }
+  .page-head p b { color: var(--page-ink); }
+  h2 {
+    font-size: 13px; font-weight: 700; letter-spacing: 0.06em;
+    color: var(--page-muted); margin: 46px 0 18px;
+  }
+
+  /* 方案切换 */
+  .control-row { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin-top: 22px; }
+  .seg {
+    display: inline-flex; padding: 3px; border-radius: 999px;
+    background: #DEE1E5; border: 1px solid rgba(27,26,23,.08);
+  }
+  .seg button {
+    appearance: none; border: 0; background: transparent; cursor: pointer;
+    font: inherit; font-size: 12.5px; font-weight: 600; color: #5A5750;
+    padding: 8px 15px; border-radius: 999px; transition: background .16s, color .16s;
+  }
+  .seg button.on { background: #FFFFFF; color: var(--page-ink); box-shadow: 0 1px 3px rgba(27,26,23,.14); }
+  .seg-note { font-size: 12px; color: var(--page-muted); }
+
+  /* 图例 */
+  .legend { display: flex; flex-wrap: wrap; gap: 10px 22px; margin-top: 18px; }
+  .legend-item { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--page-muted); }
+  .legend-item i {
+    width: 26px; height: 26px; border-radius: 8px; flex: none;
+    border: 1px solid rgba(27,26,23,.12);
+    display: grid; place-items: center; font-style: normal;
+    font-size: 11px; font-weight: 800; color: #FFF;
+  }
+  .legend-item b { color: var(--page-ink); }
+
+  .wall {
+    display: grid;
+    grid-template-columns: repeat(3, 360px);
+    gap: 46px 28px;
+    justify-content: center;
+  }
+  .specimen { width: 360px; }
+
+  /* 手机 */
+  .phone {
+    width: 360px;
+    height: 760px;
+    border-radius: 34px;
+    background: var(--ground);
+    position: relative;
+    overflow: hidden;
+    color: var(--ink);
+    box-shadow: 0 18px 44px rgba(24, 20, 14, 0.16), 0 2px 6px rgba(24, 20, 14, 0.08);
+  }
+  .dark .phone { box-shadow: 0 18px 44px rgba(0, 0, 0, .42), 0 2px 6px rgba(0, 0, 0, .3); }
+  .texture { position: absolute; inset: 0; color: var(--accent); pointer-events: none; }
+  .texture svg { width: 100%; height: 100%; display: block; }
+
+  .appbar {
+    position: relative; z-index: 2;
+    height: 64px; padding: 0 18px;
+    display: flex; align-items: center; justify-content: space-between;
+    background: var(--appbar, transparent);
+    border-bottom: 1px solid var(--appbar-line, transparent);
+  }
+  .app-title { font-size: 24px; font-weight: 700; letter-spacing: -0.5px; }
+  .dots { display: flex; gap: 3px; }
+  .dots i { width: 3.4px; height: 3.4px; border-radius: 50%; background: var(--muted); }
+
+  .content { position: relative; z-index: 2; padding: 0 16px; }
+
+  /* 纸卡 = 结构辅色 */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, .045);
+  }
+
+  /* 概览抬头 */
+  .hero { padding: 17px 18px 15px; position: relative; }
+  .hero-top { display: flex; align-items: flex-start; justify-content: space-between; height: 62px; }
+  .toggle {
+    display: inline-flex; align-items: center; gap: 2px;
+    background: var(--track);
+    border-radius: 999px; padding: 3px; margin-top: 2px;
+  }
+  .toggle span { font-size: 11px; font-weight: 600; color: var(--muted); padding: 4px 11px; border-radius: 999px; }
+  .toggle .on { background: var(--pill); color: var(--ink); box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+  .vignette { width: 62px; height: 62px; flex: none; color: var(--accent); margin-top: -1px; }
+  .vignette svg { width: 100%; height: 100%; display: block; }
+  .big {
+    font-size: 44px; line-height: 1.03; font-weight: 700;
+    letter-spacing: var(--tracking); color: var(--ink);
+    font-variant-numeric: tabular-nums; margin-top: 4px;
+    white-space: nowrap;
+  }
+  .big .dec { font-size: 0.74em; opacity: .66; letter-spacing: -0.8px; }
+  .rate { display: flex; align-items: baseline; gap: 7px; margin-top: 8px; }
+  .rate span { font-size: 11px; font-weight: 600; color: var(--muted); }
+  .rate b { font-size: 13.5px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .bar {
+    height: 10px; border-radius: 999px; margin-top: 16px;
+    display: flex; gap: 2px; background: var(--track); overflow: hidden;
+  }
+  .bar i { display: block; height: 100%; }
+  .ends {
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    margin-top: 8px; font-size: 11px; color: var(--muted); white-space: nowrap;
+  }
+  .ends b { font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .stale {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 3px 8px; border-radius: 999px;
+    background: var(--soft-accent); color: var(--ink); font-weight: 600;
+  }
+  .stale i { width: 5px; height: 5px; border-radius: 50%; background: var(--accent); }
+
+  .section-title {
+    font-size: 15px; font-weight: 700; color: var(--ink);
+    margin: 22px 0 10px;
+  }
+
+  /* 资产配置 */
+  .alloc { padding: 2px 1px 0; }
+  .alloc-bar { display: flex; gap: 2px; height: 12px; border-radius: 999px; overflow: hidden; }
+  .alloc-bar i { display: block; height: 100%; }
+  .alloc-legend {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 5px 12px; margin-top: 9px;
+  }
+  .alloc-legend span { display: flex; align-items: center; gap: 5px; font-size: 11px; color: var(--muted); }
+  .alloc-legend i { width: 6px; height: 6px; border-radius: 50%; flex: none; }
+  .alloc-legend b { color: var(--ink); font-weight: 700; margin-left: auto; font-variant-numeric: tabular-nums; }
+
+  /* 持仓 */
+  .holdings { overflow: hidden; }
+  .holding { display: flex; align-items: center; gap: 10px; padding: 11px 13px; }
+  .holding + .holding { border-top: 1px solid var(--border); }
+  .mark {
+    width: 34px; height: 34px; border-radius: 50%; flex: none;
+    display: grid; place-items: center;
+  }
+  .mark svg { width: 18px; height: 18px; }
+  .h-main { flex: 1; min-width: 0; }
+  .h-name { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .h-meta { margin-top: 2px; font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .h-side { flex: none; text-align: right; }
+  .h-value { font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .h-profit { margin-top: 2px; font-size: 11px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+  /* 底部导航 = 结构辅色 */
+  .nav {
+    position: absolute; z-index: 3; left: 0; right: 0; bottom: 0;
+    height: 70px; background: var(--struct);
+    border-top: 1px solid var(--border);
+    display: grid; grid-template-columns: repeat(5, 1fr);
+    align-items: center; justify-items: center;
+    padding-bottom: 6px;
+  }
+  .nav-item { display: flex; flex-direction: column; align-items: center; gap: 3px; color: var(--muted); }
+  .nav-item svg { width: 21px; height: 21px; }
+  .nav-item span { font-size: 11.5px; font-weight: 500; }
+  .nav-item.on { color: var(--accent); }
+  .nav-item.on span { font-weight: 600; }
+  .fab {
+    width: 52px; height: 52px; border-radius: 50%;
+    background: var(--accent); color: var(--on-accent);
+    border: 4px solid var(--struct);
+    display: grid; place-items: center;
+    box-shadow: 0 4px 12px rgba(0,0,0,.14);
+    margin-top: -22px;
+  }
+  .fab svg { width: 24px; height: 24px; }
+
+  /* 说明 */
+  .caption { margin-top: 14px; }
+  .caption .name { font-size: 14px; font-weight: 800; letter-spacing: -0.2px; }
+  .caption .name em { font-style: normal; font-weight: 600; color: var(--page-muted); }
+  .roles { display: flex; gap: 8px; margin-top: 11px; }
+  .role { flex: 1; min-width: 0; }
+  .role .chip { height: 32px; border-radius: 9px; border: 1px solid rgba(27,26,23,.10); }
+  .role .k { margin-top: 5px; font-size: 11px; color: var(--page-muted); }
+  .role .h { margin-top: 1px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; color: #625F58; }
+  .ratio {
+    display: flex; height: 10px; border-radius: 999px; overflow: hidden;
+    margin-top: 11px; border: 1px solid rgba(27,26,23,.10); background: #FFF;
+  }
+  .ratio i { display: block; height: 100%; box-shadow: inset -1px 0 0 rgba(27,26,23,.10); }
+  .ratio .g { width: 70%; }
+  .ratio .s { width: 22%; }
+  .ratio .a { width: 8%; }
+
+  .guardrails {
+    margin: 56px auto 0; max-width: 840px;
+    border-top: 1px solid var(--page-line);
+    padding-top: 20px;
+  }
+  .guardrails h3 { font-size: 12px; letter-spacing: .06em; margin: 0 0 12px; color: var(--page-muted); }
+  .guardrails p { margin: 0 0 9px; font-size: 12.5px; line-height: 1.9; color: var(--page-muted); }
+  .guardrails b { color: var(--page-ink); }
+  .map { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-top: 14px; }
+  .map div { background: #FFFFFF; border: 1px solid var(--page-line); border-radius: 12px; padding: 11px 12px; }
+  .map strong { display: block; font-size: 12px; margin-bottom: 4px; }
+  .map span { font-size: 12px; line-height: 1.7; color: var(--page-muted); }
+  .map code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; color: var(--page-ink); }
+
+  @media (max-width: 1160px) { .wall { grid-template-columns: repeat(2, 360px); } }
+  @media (max-width: 800px) { .wall { grid-template-columns: 360px; } .map { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="page-head">
+    <h1>主题配色 · 70 / 22 / 8</h1>
+    <p>
+      六套主题保留各自的纸张气质，但把配色收成三档：<b>背景主色 70%</b>、<b>结构辅色 22%</b>、<b>点睛强调色 8%</b>。
+      所有颜色都从当前主题的纸色与强调色派生，不新增第七套主题、不改布局。
+    </p>
+    <p>
+      三稿的差别只在 <b>22% 落在哪一侧</b>：A 稿让纸卡比纸面更浅（安静，接近现在的观感）；B 稿让纸卡成为更深的色板（图形感更强）；
+      C 稿按<b>面积</b>执行：纸卡回到 70% 纸面，22% 交给顶部栏、底部导航与控件轨道组成的结构带。
+    </p>
+    <div class="control-row">
+      <div class="seg" id="seg">
+        <button data-variant="A" class="on">A · 纸面为主</button>
+        <button data-variant="B">B · 纸卡为主</button>
+        <button data-variant="C">C · 结构带</button>
+      </div>
+      <span class="seg-note" id="segNote">纸卡退为浅辅色，页面主色承担 70% 的视觉重量。</span>
+    </div>
+    <div class="legend">
+      <span class="legend-item"><i style="background:#E5EAFB;color:#3D4EF0">70</i><span><b>背景主色</b> · 页面纸张</span></span>
+      <span class="legend-item"><i style="background:#F4F6FD;color:#121522">22</i><span><b>结构辅色</b> · 纸卡 / 导航 / 控件</span></span>
+      <span class="legend-item"><i style="background:#3D4EF0">8</i><span><b>点睛强调色</b> · 主操作 / 选中 / 关键标记</span></span>
+    </div>
+  </header>
+
+  <h2 id="lightTitle">浅色 · 六套主题</h2>
+  <div class="wall" id="lightWall"></div>
+
+  <h2 id="darkTitle">深色 · 六套主题</h2>
+  <div class="wall" id="darkWall"></div>
+
+  <div class="guardrails">
+    <h3>执行口径</h3>
+    <p>
+      <b>70 / 22 / 8 先按角色预算执行；C 稿再按面积核对。</b>页面与纸卡同属一个大纸面，结构辅色只负责把导航、控件和必要的结构从纸面上托起来；
+      强调色只出现在主操作、选中态、关键数字与状态标记上，不铺大面积。
+    </p>
+    <p>
+      <b>不进入三档预算的颜色：</b>正文墨色、次要文字、涨跌红绿、品类油墨。<br>
+      它们承载语义与可读性，若也压进 70 / 22 / 8，金额与涨跌会先失去可读性。
+    </p>
+    <div class="map">
+      <div>
+        <strong>70% 背景主色</strong>
+        <span><code>scaffoldBackgroundColor</code><br>页面纸张与所有留白</span>
+      </div>
+      <div>
+        <strong>22% 结构辅色</strong>
+        <span><code>surface</code> · <code>navBar</code> · <code>border</code><br>纸卡、导航、分段、比例尺轨道</span>
+      </div>
+      <div>
+        <strong>8% 点睛强调色</strong>
+        <span><code>primary</code><br>添加圆钮、选中导航、状态点、主按钮</span>
+      </div>
+    </div>
+    <p style="margin-top:16px">
+      色值按浅色 / 深色两套给出，已校验正文对比度（墨色 ≥ 7:1、次要文字 ≥ 4.5:1、强调色 ≥ 3.5:1）。切换上面的 A / B / C 即可对比三种 22% 的落法。
+    </p>
+  </div>
+</div>
+
+<script>
+const THEMES = [
+  {
+    id: 'indigo', name: '靛青', world: '染缸涟漪', texLight: 0.075, texDark: 0.055,
+    tracking: '-2.4px', onAccent: { light: '#FFFFFF', dark: '#10152F' },
+    light: {
+      A: { ground: '#E5EAFB', struct: '#F4F6FD', border: '#C8D2F6', accent: '#3D4EF0', ink: '#121522', muted: '#555D72', gain: '#AF2E36', loss: '#0C6F3B' },
+      B: { ground: '#F3F5FD', struct: '#D5DDF9', border: '#ACBCF4', accent: '#3D4EF0', ink: '#121522', muted: '#555D72', gain: '#AF2E36', loss: '#0C6F3B' },
+    },
+    dark: {
+      A: { ground: '#090B15', struct: '#141725', border: '#23263A', accent: '#A9B3FF', ink: '#ECEEF8', muted: '#A3A9BE', gain: '#FF6B7A', loss: '#3DD68C' },
+      B: { ground: '#070810', struct: '#1A1D2D', border: '#2B2E45', accent: '#A9B3FF', ink: '#ECEEF8', muted: '#A3A9BE', gain: '#FF6B7A', loss: '#3DD68C' },
+    },
+    cat: { light: ['#3E96EA', '#54B1A6', '#EB881F', '#E26272'], dark: ['#52A9FF', '#68C4B9', '#FE9C41', '#F77584'] },
+  },
+  {
+    id: 'celadon', name: '青瓷', world: '冰裂釉', texLight: 0.085, texDark: 0.06,
+    tracking: '-1.4px', onAccent: { light: '#FFFFFF', dark: '#06272B' },
+    light: {
+      A: { ground: '#DBEEE8', struct: '#F0F8F5', border: '#CCE9DE', accent: '#0E6B74', ink: '#0F1F1B', muted: '#3F5A54', gain: '#AD313D', loss: '#096D4D' },
+      B: { ground: '#ECF5F2', struct: '#CFE9E0', border: '#AEDCCC', accent: '#0E6B74', ink: '#0F1F1B', muted: '#3F5A54', gain: '#AD313D', loss: '#096D4D' },
+    },
+    dark: {
+      A: { ground: '#06110E', struct: '#101F1C', border: '#1C302E', accent: '#8FD3D8', ink: '#E3F0EC', muted: '#9CB2AC', gain: '#FF6F79', loss: '#45D6A6' },
+      B: { ground: '#040B09', struct: '#152322', border: '#233737', accent: '#8FD3D8', ink: '#E3F0EC', muted: '#9CB2AC', gain: '#FF6F79', loss: '#45D6A6' },
+    },
+    cat: { light: ['#0B8BD1', '#4EA18E', '#DC762C', '#CB5573'], dark: ['#2E9EE5', '#62B3A1', '#F08842', '#E06885'] },
+  },
+  {
+    id: 'gilt', name: '鎏金', world: '金箔方孔', texLight: 0.11, texDark: 0.08,
+    tracking: '-0.9px', onAccent: { light: '#FFFFFF', dark: '#2E2107' },
+    light: {
+      A: { ground: '#F1E3C9', struct: '#F9F3E8', border: '#EFDEBF', accent: '#7D5A12', ink: '#221A0E', muted: '#5A4C33', gain: '#A73421', loss: '#4C6427' },
+      B: { ground: '#F6EFE0', struct: '#EEDCBA', border: '#E6CA94', accent: '#7D5A12', ink: '#221A0E', muted: '#5A4C33', gain: '#A73421', loss: '#4C6427' },
+    },
+    dark: {
+      A: { ground: '#0F0C06', struct: '#1E190D', border: '#312917', accent: '#E4C071', ink: '#F2E7D5', muted: '#B9A88B', gain: '#FF8A66', loss: '#A8C46B' },
+      B: { ground: '#0A0804', struct: '#241E11', border: '#3A301C', accent: '#E4C071', ink: '#F2E7D5', muted: '#B9A88B', gain: '#FF8A66', loss: '#A8C46B' },
+    },
+    cat: { light: ['#4684EC', '#2FA7A7', '#D2870B', '#DF4F4C'], dark: ['#5B97FE', '#48BABA', '#EB9707', '#F5635E'] },
+  },
+  {
+    id: 'sky', name: '晴空', world: '云上晴光', texLight: 0.08, texDark: 0.06,
+    tracking: '-1.8px', onAccent: { light: '#FFFFFF', dark: '#062430' },
+    light: {
+      A: { ground: '#D3ECFB', struct: '#EDF7FD', border: '#BEE3F9', accent: '#0A6A99', ink: '#10232C', muted: '#4B6470', gain: '#B02A38', loss: '#086D44' },
+      B: { ground: '#E8F5FC', struct: '#C2E5FA', border: '#96D3F8', accent: '#0A6A99', ink: '#10232C', muted: '#4B6470', gain: '#B02A38', loss: '#086D44' },
+    },
+    dark: {
+      A: { ground: '#06121A', struct: '#0E1F29', border: '#192F3C', accent: '#7FC8F0', ink: '#E7F1F6', muted: '#9DB1BC', gain: '#FF6B7A', loss: '#3DD68C' },
+      B: { ground: '#040E14', struct: '#13242E', border: '#1F3744', accent: '#7FC8F0', ink: '#E7F1F6', muted: '#9DB1BC', gain: '#FF6B7A', loss: '#3DD68C' },
+    },
+    cat: { light: ['#599AFD', '#3FBDBB', '#EF9716', '#FB5F60'], dark: ['#7AAFFF', '#57D1CE', '#FEAD4B', '#FF8480'] },
+  },
+  {
+    id: 'mint', name: '薄荷', world: '叶影与露', texLight: 0.09, texDark: 0.06,
+    tracking: '-1.3px', onAccent: { light: '#FFFFFF', dark: '#06281B' },
+    light: {
+      A: { ground: '#D9F0E1', struct: '#EFF9F2', border: '#C9ECD4', accent: '#146B4C', ink: '#15241D', muted: '#4A6055', gain: '#AE303F', loss: '#0A6E47' },
+      B: { ground: '#EBF6EF', struct: '#CCEBD7', border: '#AADFBD', accent: '#146B4C', ink: '#15241D', muted: '#4A6055', gain: '#AE303F', loss: '#0A6E47' },
+    },
+    dark: {
+      A: { ground: '#06130C', struct: '#0F2118', border: '#1B3327', accent: '#8ADCB7', ink: '#E4F1E9', muted: '#9DB2A6', gain: '#FF6F79', loss: '#45D6A6' },
+      B: { ground: '#040D08', struct: '#14261D', border: '#213B2F', accent: '#8ADCB7', ink: '#E4F1E9', muted: '#9DB2A6', gain: '#FF6F79', loss: '#45D6A6' },
+    },
+    cat: { light: ['#0A98CD', '#51AD8B', '#F77035', '#DC538D'], dark: ['#0BACE7', '#64C09E', '#FF8D60', '#F266A0'] },
+  },
+  {
+    id: 'sunset', name: '落日', world: '海平线', texLight: 0.09, texDark: 0.06,
+    tracking: '-2px', onAccent: { light: '#FFFFFF', dark: '#2A1405' },
+    light: {
+      A: { ground: '#FBDEC4', struct: '#FDF1E6', border: '#FAD7B6', accent: '#0B5E85', ink: '#271A11', muted: '#644E3D', gain: '#A82E1F', loss: '#486423' },
+      B: { ground: '#FCECDE', struct: '#FBD4B2', border: '#FABC85', accent: '#0B5E85', ink: '#271A11', muted: '#644E3D', gain: '#A82E1F', loss: '#486423' },
+    },
+    dark: {
+      A: { ground: '#170806', struct: '#26130D', border: '#3A2116', accent: '#F2A36B', ink: '#F5E8DE', muted: '#BBA795', gain: '#FF7A66', loss: '#A8C46B' },
+      B: { ground: '#110604', struct: '#2C1910', border: '#43291B', accent: '#F2A36B', ink: '#F5E8DE', muted: '#BBA795', gain: '#FF7A66', loss: '#A8C46B' },
+    },
+    cat: { light: ['#3075E2', '#0D9A99', '#C07A0E', '#D33A3E'], dark: ['#4388F7', '#2AADAC', '#D98A10', '#E94F50'] },
+  },
+];
+
+/* ---------- 小工具 ---------- */
+function rgba(hex, alpha) {
+  const n = parseInt(hex.slice(1), 16);
+  return `rgba(${n >> 16}, ${(n >> 8) & 255}, ${n & 255}, ${alpha})`;
+}
+function mix(a, b, t) {
+  const A = parseInt(a.slice(1), 16), B = parseInt(b.slice(1), 16);
+  const ch = (s) => (s >> 16) & 255;
+  const r = Math.round(ch(A) * (1 - t) + ch(B) * t);
+  const g = Math.round(((A >> 8) & 255) * (1 - t) + ((B >> 8) & 255) * t);
+  const bl = Math.round((A & 255) * (1 - t) + (B & 255) * t);
+  return '#' + [r, g, bl].map(x => x.toString(16).padStart(2, '0')).join('').toUpperCase();
+}
+
+/* ---------- 纹理 ---------- */
+function texture(id) {
+  switch (id) {
+    case 'indigo':
+      return `<svg viewBox="0 0 360 720" preserveAspectRatio="xMidYMid slice" fill="none">
+        <g stroke="currentColor" stroke-width="1.1">
+          <circle cx="332" cy="96" r="54"/><circle cx="332" cy="96" r="78"/><circle cx="332" cy="96" r="102"/>
+          <circle cx="10" cy="560" r="46"/><circle cx="10" cy="560" r="68"/>
+        </g>
+        <g fill="currentColor">
+          <circle cx="332" cy="42" r="1.8"/><circle cx="332" cy="150" r="1.8"/>
+          <circle cx="278" cy="96" r="1.8"/><circle cx="386" cy="96" r="1.8"/>
+        </g>
+      </svg>`;
+    case 'celadon':
+      return `<svg viewBox="0 0 360 720" preserveAspectRatio="none" fill="none"
+        stroke="currentColor" stroke-width="1" stroke-linejoin="round">
+        <path d="M-10 110l52 26 18-14 44 30 34-10 40 28 30-18 52 22"/>
+        <path d="M162 142l-8 58 26 32-12 46 30 34"/>
+        <path d="M180 200l54 12 22 36 48 8"/>
+        <path d="M-10 420l44-18 30 22 38-14 26 26 44-12 36 30"/>
+        <path d="M120 400l-14 54 20 30-10 44"/>
+        <path d="M240 470l40-16 34 22 46-12"/>
+        <path d="M-10 680l60-20 40 24 44-16 36 22 50-14 40 20 60-18"/>
+      </svg>`;
+    case 'gilt':
+      return `<svg viewBox="0 0 360 720" fill="currentColor">
+        <path d="M46 132l16-7 8 14-12 10-12-17z"/>
+        <path d="M300 210l13 4 1 14-15 2-4-12z"/>
+        <path d="M90 330l18 3 5 15-16 8-11-12z"/>
+        <path d="M270 470l16-6 9 13-11 11-14-18z"/>
+        <path d="M60 590l14 5 2 14-15 3-5-13z"/>
+        <path d="M210 640l17-4 7 14-13 9-11-19z"/>
+      </svg>`;
+    case 'sky':
+      return `<svg viewBox="0 0 360 720" preserveAspectRatio="none" fill="none"
+        stroke="currentColor" stroke-width="1.2" stroke-linecap="round">
+        <path d="M-20 140c44-26 88-26 132 0s88 26 132 0 88-26 132 0"/>
+        <path d="M-20 176c44-16 88-16 132 0s88 16 132 0 88-16 132 0"/>
+        <path d="M-20 520c44-22 88-22 132 0s88 22 132 0 88-22 132 0"/>
+        <path d="M-20 556c44-14 88-14 132 0s88 14 132 0 88-14 132 0"/>
+        <circle cx="304" cy="86" r="42"/>
+      </svg>`;
+    case 'mint':
+      return `<svg viewBox="0 0 360 720" fill="none" stroke="currentColor" stroke-width="1.1">
+        <path d="M44 150c14-18 34-18 42-2-16 12-32 12-42 2z"/>
+        <path d="M78 176c-4-22 10-38 30-38 2 20-10 34-30 38z"/>
+        <path d="M286 260c16-14 34-10 38 6-16 8-30 6-38-6z"/>
+        <path d="M252 300c-2-20 12-34 30-32 0 18-12 30-30 32z"/>
+        <path d="M60 470c14-18 34-18 42-2-16 12-32 12-42 2z"/>
+        <path d="M300 560c16-14 34-10 38 6-16 8-30 6-38-6z"/>
+        <path d="M200 660c14-16 32-14 38 2-14 10-28 8-38-2z"/>
+      </svg>`;
+    case 'sunset':
+      return `<svg viewBox="0 0 360 720" preserveAspectRatio="none" fill="none"
+        stroke="currentColor" stroke-width="1.2">
+        <circle cx="300" cy="170" r="54" fill="currentColor" opacity=".10"/>
+        <path d="M-20 560h400"/>
+        <path d="M40 596h110M210 596h110"/>
+        <path d="M80 632h70M210 632h70"/>
+        <path d="M-20 680h400"/>
+      </svg>`;
+    default: return '';
+  }
+}
+
+/* ---------- 抬头小景 ---------- */
+function vignette(id) {
+  switch (id) {
+    case 'indigo':
+      return `<svg viewBox="0 0 72 72" fill="none" stroke="currentColor" stroke-width="1.8">
+        <circle cx="36" cy="36" r="25"/><circle cx="36" cy="36" r="18"/><circle cx="36" cy="36" r="11"/>
+        <circle cx="36" cy="36" r="3.2" fill="currentColor" stroke="none"/>
+        <g fill="currentColor" stroke="none">
+          <circle cx="36" cy="6.5" r="1.6"/><circle cx="65.5" cy="36" r="1.6"/>
+          <circle cx="36" cy="65.5" r="1.6"/><circle cx="6.5" cy="36" r="1.6"/>
+        </g>
+      </svg>`;
+    case 'celadon':
+      return `<svg viewBox="0 0 72 72" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+        <path d="M32 8h8v7c0 5 10 7 10 20 0 11-6 17-14 17s-14-6-14-17c0-13 10-15 10-20z"
+          fill="currentColor" fill-opacity=".14"/>
+        <path d="M27 52h18"/>
+        <path d="M31 24l4 7-3 6 6 5"/>
+      </svg>`;
+    case 'gilt':
+      return `<svg viewBox="0 0 72 72" fill="none" stroke="currentColor" stroke-width="1.8">
+        <circle cx="36" cy="36" r="25"/>
+        <rect x="29.5" y="29.5" width="13" height="13" rx="1.6" fill="currentColor" fill-opacity=".18"/>
+        <path d="M20 23c4-5 10-8 16-9" stroke-width="1.4" stroke-linecap="round"/>
+      </svg>`;
+    case 'sky':
+      return `<svg viewBox="0 0 72 72" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+        <circle cx="48" cy="24" r="10" fill="currentColor" fill-opacity=".16"/>
+        <path d="M12 52c0-7 6-12 13-12 3-8 14-10 19-3 8-1 14 4 14 11 0 6-5 10-13 10H24c-7 0-12-2-12-6z"
+          fill="currentColor" fill-opacity=".10"/>
+        <path d="M12 52c0-7 6-12 13-12 3-8 14-10 19-3 8-1 14 4 14 11 0 6-5 10-13 10H24c-7 0-12-2-12-6z"/>
+      </svg>`;
+    case 'mint':
+      return `<svg viewBox="0 0 72 72" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+        <path d="M36 64c0-18 1-32 5-44"/>
+        <path d="M40 26c-9-2-14-8-14-16 9 1 14 7 14 16z" fill="currentColor" fill-opacity=".16"/>
+        <path d="M40 26c9-2 14-8 14-16-9 1-14 7-14 16z"/>
+        <path d="M38 40c-8-1-13-6-13-14 8 1 13 6 13 14z"/>
+        <path d="M38 40c8-1 13-6 13-14-8 1-13 6-13 14z"/>
+        <path d="M37 52c-7-1-11-5-11-12 7 1 11 5 11 12z"/>
+        <circle cx="36" cy="64" r="2" fill="currentColor" stroke="none"/>
+      </svg>`;
+    case 'sunset':
+      return `<svg viewBox="0 0 72 72" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+        <path d="M20 46a16 16 0 0 1 32 0" fill="currentColor" fill-opacity=".20"/>
+        <path d="M8 46h56"/>
+        <path d="M22 55h28M30 63h12"/>
+      </svg>`;
+    default: return '';
+  }
+}
+
+/* ---------- 图标 ---------- */
+function icon(name, size = 20) {
+  const paths = {
+    dashboard: `<rect x="3.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.6"/>`,
+    wallet: `<path d="M4 7.5A2.5 2.5 0 0 1 6.5 5h11A2.5 2.5 0 0 1 20 7.5v9a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 16.5z"/><path d="M15.5 12h4.5"/>`,
+    insights: `<path d="M4 19V5M4 19h16"/><path d="M7.5 15.5l3.5-4 3 2.5 4-6"/>`,
+    explore: `<circle cx="12" cy="12" r="8.5"/><path d="M15.2 8.8l-1.9 4.4-4.5 1.9 1.9-4.4z"/>`,
+    fund: `<circle cx="12" cy="12" r="8.2"/><path d="M12 12V3.8a8.2 8.2 0 0 1 8.2 8.2z" fill="currentColor" stroke="none"/>`,
+    stock: `<path d="M8 4v16M16 5v14"/><rect x="5.9" y="8.5" width="4.2" height="6.6" rx="1" fill="currentColor" stroke="none"/><rect x="13.9" y="11" width="4.2" height="5.2" rx="1"/>`,
+    cash: `<circle cx="12" cy="12" r="8.2"/><path d="M9 9.5h6M9 12h6M12 8v8"/>`,
+  };
+  return `<svg viewBox="0 0 24 24" width="${size}" height="${size}" fill="none"
+    stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${paths[name] || ''}</svg>`;
+}
+
+/* ---------- 卡片 ---------- */
+function heroHTML(t, p, base) {
+  const track = mix(base, p.ink, 0.055);
+  const principal = mix(base, p.ink, 0.22);
+  const soft = rgba(p.accent, 0.12);
+  return `<div class="card hero" style="background:
+      linear-gradient(180deg, ${rgba(p.accent, 0.055)} 0%, transparent 72%), var(--card);">
+    <div class="hero-top">
+      <div class="toggle" style="--track:${track}">
+        <span class="on">总资产</span><span>净资产</span>
+      </div>
+      <div class="vignette">${vignette(t.id)}</div>
+    </div>
+    <div class="big">¥1,286,430<span class="dec">.55</span></div>
+    <div class="rate"><span>累计收益率</span><b style="color:${p.gain}">+26.37%</b></div>
+    <div class="bar" style="--track:${track}">
+      <i style="width:56%;background:${principal}"></i>
+      <i style="flex:1;background:${p.gain}"></i>
+    </div>
+    <div class="ends">
+      <span>总投入 <b>¥1,018,000</b></span>
+      <span>累计收益 <b style="color:${p.gain}">+¥268,430</b></span>
+      <span class="stale" style="--soft-accent:${soft}"><i></i>3 项待更新</span>
+    </div>
+  </div>`;
+}
+
+function allocHTML(t, mode, p) {
+  const cats = t.cat[mode];
+  const shares = [38, 27, 21, 14];
+  return `<div class="alloc">
+    <div class="alloc-bar">
+      ${shares.map((s, i) => `<i style="width:${s}%;background:${cats[i]}"></i>`).join('')}
+    </div>
+    <div class="alloc-legend">
+      <span><i style="background:${cats[0]}"></i>现金 <b>38%</b></span>
+      <span><i style="background:${cats[1]}"></i>基金 <b>27%</b></span>
+      <span><i style="background:${cats[2]}"></i>股票 <b>21%</b></span>
+      <span><i style="background:${cats[3]}"></i>黄金 <b>14%</b></span>
+    </div>
+  </div>`;
+}
+
+function holdingHTML(color, iconName, name, meta, value, profit, profitColor) {
+  return `<div class="holding">
+    <div class="mark" style="background:${rgba(color, 0.14)};color:${color}">${icon(iconName, 18)}</div>
+    <div class="h-main">
+      <div class="h-name">${name}</div>
+      <div class="h-meta">${meta}</div>
+    </div>
+    <div class="h-side">
+      <div class="h-value">${value}</div>
+      <div class="h-profit" style="color:${profitColor}">${profit}</div>
+    </div>
+  </div>`;
+}
+
+function holdingsHTML(t, mode, p) {
+  const cats = t.cat[mode];
+  return `<div class="card holdings">
+    ${holdingHTML(cats[1], 'fund', '招商中证白酒指数', '基金 · 161725', '¥5,025.00', '+¥199.80 (+4.14%)', p.gain)}
+    ${holdingHTML(cats[2], 'stock', '贵州茅台', '股票 · 600519', '¥182,340.00', '−¥3,200.00 (−1.72%)', p.loss)}
+    ${holdingHTML(cats[0], 'cash', '招商银行活期', '现金 · 一卡通', '¥46,800.00', '+¥0.00 (0.00%)', p.gain)}
+  </div>`;
+}
+
+function navHTML(p, onAccent) {
+  return `<div class="nav" style="--on-accent:${onAccent}">
+    <div class="nav-item on">${icon('dashboard')}<span>概览</span></div>
+    <div class="nav-item">${icon('wallet')}<span>资产</span></div>
+    <div class="fab">${icon('plus', 24)}</div>
+    <div class="nav-item">${icon('insights')}<span>统计</span></div>
+    <div class="nav-item">${icon('explore')}<span>自由</span></div>
+  </div>`;
+}
+
+function paletteOf(t, mode, variant) {
+  if (variant === 'C') {
+    const a = t[mode].A, b = t[mode].B;
+    return { ...a, struct: b.struct, border: b.border };
+  }
+  return t[mode][variant];
+}
+
+function phoneHTML(t, mode, variant) {
+  const p = paletteOf(t, mode, variant);
+  const isC = variant === 'C';
+  const base = isC ? p.ground : p.struct;
+  const opacity = mode === 'light' ? t.texLight : t.texDark;
+  const onAccent = t.onAccent[mode];
+  return `<div class="phone ${mode === 'dark' ? 'dark' : ''}" style="
+      --ground:${p.ground};--struct:${p.struct};--border:${p.border};--accent:${p.accent};
+      --ink:${p.ink};--muted:${p.muted};--gain:${p.gain};--loss:${p.loss};
+      --card:${isC ? 'var(--ground)' : 'var(--struct)'};
+      --pill:${isC ? 'var(--struct)' : 'var(--ground)'};
+      --appbar:${isC ? 'var(--struct)' : 'transparent'};
+      --appbar-line:${isC ? 'var(--border)' : 'transparent'};
+      --track:${mainTrack(p, base)};--tracking:${t.tracking};--on-accent:${onAccent};">
+    <div class="texture" style="opacity:${opacity}">${texture(t.id)}</div>
+    <div class="appbar">
+      <span class="app-title">概览</span>
+      <span class="dots"><i></i><i></i><i></i></span>
+    </div>
+    <div class="content">
+      ${heroHTML(t, p, base)}
+      <div class="section-title">资产配置</div>
+      ${allocHTML(t, mode, p)}
+      <div class="section-title">持仓</div>
+      ${holdingsHTML(t, mode, p)}
+    </div>
+    ${navHTML(p, onAccent)}
+  </div>`;
+}
+
+function mainTrack(p, base) {
+  return mix(base, p.ink, 0.055);
+}
+
+function captionHTML(t, mode, variant) {
+  const p = paletteOf(t, mode, variant);
+  return `<div class="caption">
+    <div class="name">${t.name} <em>· ${t.world}</em></div>
+    <div class="roles">
+      <div class="role"><div class="chip" style="background:${p.ground}"></div><div class="k">背景主色 70%</div><div class="h">${p.ground}</div></div>
+      <div class="role"><div class="chip" style="background:${p.struct}"></div><div class="k">结构辅色 22%</div><div class="h">${p.struct}</div></div>
+      <div class="role"><div class="chip" style="background:${p.accent}"></div><div class="k">点睛强调色 8%</div><div class="h">${p.accent}</div></div>
+    </div>
+    <div class="ratio">
+      <i class="g" style="background:${p.ground}"></i>
+      <i class="s" style="background:${p.struct}"></i>
+      <i class="a" style="background:${p.accent}"></i>
+    </div>
+  </div>`;
+}
+
+function specimenHTML(t, mode, variant) {
+  return `<div class="specimen">
+    ${phoneHTML(t, mode, variant)}
+    ${captionHTML(t, mode, variant)}
+  </div>`;
+}
+
+/* ---------- 渲染 ---------- */
+const queryVariant = new URLSearchParams(location.search).get('v');
+let variant = ['A', 'B', 'C'].includes(queryVariant) ? queryVariant : 'A';
+const SEG_NOTES = {
+  A: '纸卡退为浅辅色，页面主色承担 70% 的视觉重量。',
+  B: '纸卡成为更深的色板，22% 的结构色更明确，画面更图形化。',
+  C: '纸卡回到 70% 纸面；顶部栏、底部导航与控件轨道合计约 22% 的结构带。',
+};
+function render() {
+  document.getElementById('lightWall').innerHTML = THEMES.map(t => specimenHTML(t, 'light', variant)).join('');
+  document.getElementById('darkWall').innerHTML = THEMES.map(t => specimenHTML(t, 'dark', variant)).join('');
+  document.querySelectorAll('#seg button').forEach(btn => {
+    btn.classList.toggle('on', btn.dataset.variant === variant);
+  });
+  document.getElementById('segNote').textContent = SEG_NOTES[variant];
+  document.getElementById('lightTitle').textContent = `浅色 · 六套主题 · 方案 ${variant}`;
+  document.getElementById('darkTitle').textContent = `深色 · 六套主题 · 方案 ${variant}`;
+}
+
+document.getElementById('seg').addEventListener('click', (e) => {
+  const btn = e.target.closest('button');
+  if (!btn) return;
+  variant = btn.dataset.variant;
+  render();
+});
+
+render();
+</script>
+</body>
+</html>

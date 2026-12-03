@@ -12,13 +12,13 @@
 
 | 项 | 值 |
 |---|---|
-| 版本号 | `1.8.4+32`（`pubspec.yaml`） |
+| 版本号 | `1.8.5+33`（`pubspec.yaml`） |
 | 版本标签 | `v1.0.0`（首个提交）、`v1.1.0`（品牌更名：方寸有数）、`v1.2.0`（现金记录与贵金属字段）、`v1.3.0`（交易流水、手续费、收益分析）、`v1.3.1`（月末价格补录）、`v1.3.2`（收益细节布局重构）、`v1.3.3`（技术说明页与设置精简）、`v1.3.4`（刷新节流与主题切换）、`v1.3.5`（持仓详情信息对齐与设置页图标修正）、`v1.3.6`（统计曲线支持单品切换）、`v1.3.7`（统计曲线裁剪与年历口径修正）、`v1.3.8`（收益明细固定显示）、`v1.3.9`（明文缓存清理与清空后压缩数据库）、`v1.4.0`（三套主题配色）、`v1.4.1`（主题换纸换墨、金额遮罩、曲线三行明细与刻度修复）、`v1.4.2`（成本单价改为净投入摊薄口径）、`v1.4.3`（等宽数字、收益年历网格与分析页层级）、`v1.4.4`（收益率摊薄口径修正、曲线右侧安全区、技术说明口径补全）、`v1.5.0`（统计曲线精修、排序/品类/下拉统一胶囊、纸色骨架屏与动效体系）、`v1.6.0`（资产页、负债与自定义产品、总资产口径、余额记录 v4）、`v1.6.1`（收益重算预索引、行情批量刷新、热点索引、Excel 导入隔离）、`v1.6.2`（资产页排序、总资产/净资产切换、页面副标题）、`v1.6.3`（六套主题、收益口径说明图标、资产/分析页文案与空态打磨）、`v1.6.4`（原生/单行簿页面样式、账簿栏格与方印、外观入口迁移）、`v1.6.5`（主页面动作收进溢出菜单、设置入口、单行簿空态修复、账簿纸墨点缀与估值性能优化）、`v1.7.0`（自由页：方寸罐与自由天数；设置迁移为二级页；概览 / 资产 / 统计 / 自由导航）、`v1.7.1`（分红净额摊薄成本单价）、`v1.8.0`（纸面大数字视觉体系与六套配色）、`v1.8.2`（抬头封面卡与比例尺、悬浮添加圆钮、收益明细四列条） |
 | 文档更新时间 | 2026-12-02 |
 | 平台 | Android（仅生成了 `android/` 平台目录） |
 | Flutter / Dart | 3.47.7 / 3.13.5（stable） |
 | 产物 | `flutter build apk` → `build/app/outputs/flutter-apk/app-release.apk`（约 65.9 MB） |
-| 状态 | MVP 功能完整，可构建、可安装；328 个测试全部通过 |
+| 状态 | MVP 功能完整，可构建、可安装；329 个测试全部通过 |
 
 **请在适当时候进行 Git 提交，保持代码库的整洁与可维护性。同时更新软件版本号。**
 
@@ -52,7 +52,7 @@
 | 自由页：方寸罐（净资产 / 总资产切换、每方寸金额默认 ¥100、二进制合并方块、二维排布与零头进度）；自由天数（最低生存 / 当前生活 / 理想生活三档月成本、自由天数、被动收入覆盖率） | ✅ | `lib/presentation/freedom/`、`lib/domain/usecases/build_square_inch_jar.dart`、`build_freedom_days.dart` |
 | 设置与说明：数据管理、价格刷新、关于、说明&细节（技术说明，含资产 / 组合 / 统计三层的收益与回撤口径）、隐私说明；从四个主页面溢出菜单进入的独立二级页 | ✅ | `lib/presentation/settings/`、`lib/presentation/router/app_router.dart` |
 | 刷新节流：启动自动 / 手动 / 下拉刷新共用 2 小时冷却，更新到价格才记录时间 | ✅ | `lib/presentation/providers/price_providers.dart`、`settings_providers.dart` |
-| 主题：六套主题（靛青 / 青瓷 / 鎏金 / 晴空 / 薄荷 / 落日）× 跟随系统 / 浅色 / 深色；每套各自换纸张、墨色、页面底纹、抬头小景与品类油墨，设置页右上角色盘切换并持久化；选择器显示主题世界名 | ✅ | `lib/app.dart`、`lib/presentation/theme/theme_presets.dart`、`lib/presentation/theme/theme_texture.dart`、`lib/presentation/settings/settings_page.dart`、`settings/widgets/appearance_sheet.dart` |
+| 主题：六套主题（靛青 / 青瓷 / 鎏金 / 晴空 / 薄荷 / 落日）× 跟随系统 / 浅色 / 深色；每套按 70 / 22 / 8 组织纸面、结构辅色与强调色，并各自换墨色、页面底纹、抬头小景与品类油墨，设置页右上角色盘切换并持久化；选择器显示主题世界名 | ✅ | `lib/app.dart`、`lib/presentation/theme/theme_presets.dart`、`lib/presentation/theme/theme_texture.dart`、`lib/presentation/settings/settings_page.dart`、`settings/widgets/appearance_sheet.dart` |
 | 金额遮罩：总览 / 资产 / 分析页溢出菜单里的「隐藏金额」，隐藏所有金钱金额（保留收益率、回撤与数量），状态持久化 | ✅ | `lib/presentation/common/amount_visibility.dart`、`lib/presentation/common/app_actions_menu.dart`、`lib/app.dart`、`lib/presentation/providers/settings_providers.dart` |
 | 主页面动作：概览、资产、统计、自由四个主页面的 AppBar 只保留一枚「更多操作」，动作统一收进纸面溢出菜单；四个菜单都以「设置」收尾，设置已从底部 tab 移除并改为独立二级页 | ✅ | `lib/presentation/common/app_actions_menu.dart`、`lib/presentation/overview/overview_page.dart`、`lib/presentation/holding/holding_list_page.dart`、`lib/presentation/analysis/analysis_page.dart`、`lib/presentation/freedom/freedom_page.dart` |
 | Release 签名：读取 `android/key.properties`，缺少签名时拒绝 release 构建 | ✅ | `android/app/build.gradle.kts`、README 签名说明 |
@@ -299,7 +299,7 @@ flutter test
 | `test/presentation/amount_visibility_test.dart` | 金额占位符、盈亏文字不留正号、溢出菜单隐藏金额遮罩并持久化 |
 | `test/presentation/privacy_page_test.dart` | 隐私说明内容、说明&细节 / 隐私说明入口顺序 |
 | `test/presentation/settings_theme_test.dart` | 默认靛青 / 跟随系统、色盘切换配色与深色并持久化、2 倍字号下不溢出 |
-| `test/presentation/theme_presets_test.dart` | 六套配色对比度、主题令牌落到 ThemeData、品类油墨与图标墨对比度、涨跌色随预设变化、未知配色回落靛青 |
+| `test/presentation/theme_presets_test.dart` | 六套配色对比度、70 / 22 / 8 结构关系、主题令牌落到 ThemeData、品类油墨与图标墨对比度、涨跌色随预设变化、未知配色回落靛青 |
 | `test/presentation/category_mark_test.dart` | 品类印记改为绘制图标且不再渲染单字、自建品类回落到「其他」 |
 | `test/presentation/theme_texture_test.dart` | 六套主题在浅色 / 深色下都能绘制底纹与小景、世界名与字距齐备 |
 | `test/presentation/summary_header_test.dart` | 抬头小景、待更新胶囊落在数字下方、大数字字距跟随主题 |
@@ -311,7 +311,7 @@ flutter test
 | `test/presentation/pages_test.dart`、`test/app_smoke_test.dart` | 页面冒烟、资产页 / 负债 / 自定义产品、总资产与配置图、统计口径、表单与详情、概览短内容不滚动、资产页栏格铺满、四个主页面设置入口、detach 时关闭数据库 |
 
 > 测试全部离线运行（网络层用 Mock），改数据源解析逻辑时先补/改这里的用例。
-> 基线：2026-12-02 运行 `flutter test`，**328 个用例全部通过**。改动后若数量或结果变化，请同步更新本行。
+> 基线：2026-12-03 运行 `flutter test`，**329 个用例全部通过**。改动后若数量或结果变化，请同步更新本行。
 
 ---
 

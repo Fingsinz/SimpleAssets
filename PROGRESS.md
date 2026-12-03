@@ -12,7 +12,7 @@
 
 | 项 | 值 |
 |---|---|
-| 版本号 | `1.8.5+33`（`pubspec.yaml`） |
+| 版本号 | `1.8.6+34`（`pubspec.yaml`） |
 | 版本标签 | `v1.0.0`（首个提交）、`v1.1.0`（品牌更名：方寸有数）、`v1.2.0`（现金记录与贵金属字段）、`v1.3.0`（交易流水、手续费、收益分析）、`v1.3.1`（月末价格补录）、`v1.3.2`（收益细节布局重构）、`v1.3.3`（技术说明页与设置精简）、`v1.3.4`（刷新节流与主题切换）、`v1.3.5`（持仓详情信息对齐与设置页图标修正）、`v1.3.6`（统计曲线支持单品切换）、`v1.3.7`（统计曲线裁剪与年历口径修正）、`v1.3.8`（收益明细固定显示）、`v1.3.9`（明文缓存清理与清空后压缩数据库）、`v1.4.0`（三套主题配色）、`v1.4.1`（主题换纸换墨、金额遮罩、曲线三行明细与刻度修复）、`v1.4.2`（成本单价改为净投入摊薄口径）、`v1.4.3`（等宽数字、收益年历网格与分析页层级）、`v1.4.4`（收益率摊薄口径修正、曲线右侧安全区、技术说明口径补全）、`v1.5.0`（统计曲线精修、排序/品类/下拉统一胶囊、纸色骨架屏与动效体系）、`v1.6.0`（资产页、负债与自定义产品、总资产口径、余额记录 v4）、`v1.6.1`（收益重算预索引、行情批量刷新、热点索引、Excel 导入隔离）、`v1.6.2`（资产页排序、总资产/净资产切换、页面副标题）、`v1.6.3`（六套主题、收益口径说明图标、资产/分析页文案与空态打磨）、`v1.6.4`（原生/单行簿页面样式、账簿栏格与方印、外观入口迁移）、`v1.6.5`（主页面动作收进溢出菜单、设置入口、单行簿空态修复、账簿纸墨点缀与估值性能优化）、`v1.7.0`（自由页：方寸罐与自由天数；设置迁移为二级页；概览 / 资产 / 统计 / 自由导航）、`v1.7.1`（分红净额摊薄成本单价）、`v1.8.0`（纸面大数字视觉体系与六套配色）、`v1.8.2`（抬头封面卡与比例尺、悬浮添加圆钮、收益明细四列条） |
 | 文档更新时间 | 2026-12-02 |
 | 平台 | Android（仅生成了 `android/` 平台目录） |
@@ -35,7 +35,7 @@
 | 功能 | 状态 | 入口 / 关键文件 |
 |---|---|---|
 | 概览：头部「总资产 / 净资产」块内切换（总资产不含负债，净资产 = 总资产 − 负债）、累计收益率行、总投入 / 累计收益比例尺（只算理财）、资产配置饼图；配置图只画正资产，负债在末尾单独一行；副标题「我有多少资产」 | ✅ | `lib/presentation/overview/overview_page.dart`、`widgets/summary_header.dart`、`widgets/allocation_chart.dart` |
-| 资产列表：品类筛选、已清仓默认隐藏（右上角溢出菜单里的显示开关）、排序（溢出菜单，默认金额降序 / 品类）、滑动删除、空态；副标题「我有哪些资产」；现金 / 负债 / 自定义产品与理财统一展示 | ✅ | `lib/presentation/holding/holding_list_page.dart`、`lib/domain/usecases/sort_holdings.dart` |
+| 资产页：八类固定卡包（两列）、卡包内银行卡上沿与品类合计、点卡包进入卡组、卡组上下滑动循环刷卡与 X/N、已清仓默认隐藏、溢出菜单刷新 / 金额遮罩 / 全部流水 / 设置；银行卡面优先显示品类名，资产名与代码退后 | ✅ | `lib/presentation/holding/holding_list_page.dart`、`lib/presentation/holding/category_card_deck_page.dart`、`lib/presentation/holding/widgets/category_card_pack.dart`、`lib/presentation/holding/widgets/bank_asset_card.dart` |
 | 品类图标：八个内置品类各有一枚线面图形（现金 / 债券 / 基金 / 股票 / ETF / 贵金属 / 自定义产品 / 负债），自建品类统一「其他」；圆形 14% 品类墨底，图标墨压深到 4.5:1 | ✅ | `lib/presentation/common/category_mark.dart` |
 | 新增 / 编辑资产：理财档案 + 首笔买入 + 手续费；负债（负数金额）；自定义产品（买入金额 + 手续费 + 买入日期） | ✅ | `lib/presentation/holding/add_holding_page.dart`（同一页处理 `holdingId` 为空/非空） |
 | 资产详情：理财收益 / 交易记录 / 快速改现价；现金与负债的记录历史；自定义产品的持有金额、更新与收益 | ✅ | `lib/presentation/holding/holding_detail_page.dart`、`widgets/transaction_section.dart`、`widgets/balance_record_section.dart` |
@@ -155,7 +155,7 @@ lib/
 | 路径 | 页面 | 说明 |
 |---|---|---|
 | `/overview` | 概览 | 底部 Tab 1 |
-| `/holdings` | 资产列表 | Tab 2 |
+| `/holdings` | 资产卡包 | Tab 2 |
 | `/holdings/add` | 新增资产 | 根导航栈（全屏） |
 | `/holdings/:id` | 资产详情 | 根导航栈 |
 | `/holdings/:id/edit` | 编辑资产 | 根导航栈 |
@@ -311,7 +311,7 @@ flutter test
 | `test/presentation/pages_test.dart`、`test/app_smoke_test.dart` | 页面冒烟、资产页 / 负债 / 自定义产品、总资产与配置图、统计口径、表单与详情、概览短内容不滚动、资产页栏格铺满、四个主页面设置入口、detach 时关闭数据库 |
 
 > 测试全部离线运行（网络层用 Mock），改数据源解析逻辑时先补/改这里的用例。
-> 基线：2026-12-03 运行 `flutter test`，**329 个用例全部通过**。改动后若数量或结果变化，请同步更新本行。
+> 基线：2026-12-04 运行 `flutter test`，**329 个用例全部通过**。改动后若数量或结果变化，请同步更新本行。
 
 ---
 
@@ -402,7 +402,7 @@ flutter build apk
 - **区间现金流不再逐笔构造日期。** `BuildPerformance` 预计算流水 / 余额记录的整数日键，区间循环只比较整数；月度 key 也只算一次。
 - **价格与余额查询预存日键。** `_PreparedHolding` 预存 `priceDays` / `balanceDays`，二分查找不再创建闭包与 `DateTime`。
 - **启动不再构建隐藏分支。** `StatefulShellRoute.indexedStack` 会构建所有分支；新增 `LazyBranch`，资产、分析、设置三个分支首次选中时才构建。分析页的收益曲线与年历 provider 因此不再在启动时订阅与计算，隐藏页的列表也不再随数据变化重建。
-- **长列表虚拟化。** 资产列表与全部流水改用 `SliverList`；栏格改由 `DecoratedSliver` + `LedgerRulesDecoration` 画在列表自身，视觉上仍随内容滚动，但只构建可见条目。
+- **长列表虚拟化。** 资产页卡包网格、卡组叠卡与全部流水只构建可见条目；资产进入卡组后最多同时挂载四张银行卡。
 - **补价格历史索引。** `beforeOpen` 幂等创建 `price_history_holding_observed`，`watchPriceHistory` / 最新价查询不再全表扫描。
 - 基准（20 持仓 × 10 年、每持仓 120 笔流水与 121 个月度价格，debug VM）：完整 `BuildPerformance` 从 9.3s 降到 0.16s，估值循环从 5.0s 降到 0.13s，结果逐项一致。debug 绝对值与上面的 profile 数据不可直接比较，关注相对倍数。
 

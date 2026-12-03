@@ -6,6 +6,7 @@ import '../common/app_shell.dart';
 import '../common/lazy_branch.dart';
 import '../freedom/freedom_page.dart';
 import '../holding/add_holding_page.dart';
+import '../holding/category_card_deck_page.dart';
 import '../holding/holding_detail_page.dart';
 import '../holding/holding_list_page.dart';
 import '../holding/monthly_price_page.dart';
@@ -47,6 +48,13 @@ final appRouter = GoRouter(
                   path: 'add',
                   parentNavigatorKey: _rootNavigatorKey,
                   builder: (context, state) => const AddHoldingPage(),
+                ),
+                GoRoute(
+                  path: 'category/:categoryId',
+                  parentNavigatorKey: _rootNavigatorKey,
+                  builder: (context, state) => CategoryCardDeckPage(
+                    categoryId: state.pathParameters['categoryId'] ?? '',
+                  ),
                 ),
                 GoRoute(
                   path: ':id',

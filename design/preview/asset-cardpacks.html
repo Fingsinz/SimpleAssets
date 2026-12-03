@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>资产页 · 卡包与卡组预览</title>
+<style>
+  :root {
+    --page: #E8E9EB;
+    --page-ink: #1B1A17;
+    --page-muted: #6C6861;
+    --page-line: rgba(27, 26, 23, 0.14);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 46px 24px 90px;
+    background: var(--page);
+    color: var(--page-ink);
+    font-family: system-ui, "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .page { max-width: 1180px; margin: 0 auto; }
+  .page-head { max-width: 840px; margin-bottom: 26px; }
+  .page-head h1 { font-size: 30px; font-weight: 800; letter-spacing: -0.8px; margin: 0 0 12px; }
+  .page-head p { margin: 0 0 9px; font-size: 13.5px; line-height: 1.85; color: var(--page-muted); }
+  .page-head b { color: var(--page-ink); }
+  h2 {
+    font-size: 13px; font-weight: 700; letter-spacing: 0.06em;
+    color: var(--page-muted); margin: 44px 0 18px;
+  }
+
+  .theme-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+  .theme-chip {
+    appearance: none; cursor: pointer; font: inherit;
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 6px 10px 6px 6px; border-radius: 999px;
+    background: #FFFFFF; border: 1px solid var(--page-line);
+    color: var(--page-muted); font-size: 12px; font-weight: 600;
+  }
+  .theme-chip .dot {
+    width: 22px; height: 22px; border-radius: 50%; flex: none;
+    border: 1px solid rgba(27,26,23,.10);
+  }
+  .theme-chip.on { color: var(--page-ink); border-color: rgba(27,26,23,.42); box-shadow: 0 1px 3px rgba(27,26,23,.12); }
+
+  .phones { display: flex; gap: 34px; justify-content: center; align-items: flex-start; flex-wrap: wrap; }
+  .phone-wrap { width: 360px; }
+  .phone-label { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 9px; }
+  .phone-label b { font-size: 13px; }
+  .phone-label span { font-size: 12px; color: var(--page-muted); }
+  .phone-note { margin-top: 10px; font-size: 12px; line-height: 1.7; color: var(--page-muted); }
+
+  /* ---------- 手机 ---------- */
+  .phone {
+    width: 360px; height: 760px; position: relative; overflow: hidden;
+    border-radius: 34px; background: var(--ground); color: var(--ink);
+    box-shadow: 0 18px 44px rgba(24, 20, 14, 0.16), 0 2px 6px rgba(24, 20, 14, 0.08);
+  }
+  .phone.dark { box-shadow: 0 18px 44px rgba(0,0,0,.42), 0 2px 6px rgba(0,0,0,.3); }
+  .texture { position: absolute; inset: 0; color: var(--accent); pointer-events: none; }
+  .texture svg { width: 100%; height: 100%; display: block; }
+
+  .appbar {
+    position: absolute; z-index: 4; top: 0; left: 0; right: 0; height: 64px;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 18px;
+  }
+  .app-title { font-size: 24px; font-weight: 700; letter-spacing: -0.5px; }
+  .dots { display: flex; gap: 3px; }
+  .dots i { width: 3.4px; height: 3.4px; border-radius: 50%; background: var(--muted); }
+
+  .screen {
+    position: absolute; top: 64px; left: 0; right: 0; bottom: 0;
+    overflow-y: auto; overscroll-behavior: contain;
+    padding: 0 16px 96px;
+    scrollbar-width: none;
+  }
+  .screen::-webkit-scrollbar { width: 0; }
+
+  .summary-row {
+    display: flex; align-items: baseline; justify-content: space-between; gap: 10px;
+    padding: 2px 2px 14px; font-size: 11.5px; color: var(--muted);
+    white-space: nowrap;
+  }
+  .summary-row b { color: var(--ink); font-weight: 700; font-variant-numeric: tabular-nums; }
+
+  /* ---------- 卡包网格 ---------- */
+  .pack-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .pack-tile {
+    appearance: none; font: inherit; text-align: left; cursor: pointer;
+    position: relative; height: 196px; padding: 0; overflow: hidden;
+    border-radius: 20px; background: var(--struct);
+    border: 1px solid var(--border); color: var(--ink);
+    box-shadow: 0 1px 2px rgba(0,0,0,.04), 0 8px 18px rgba(0,0,0,.05);
+    transition: transform .16s ease, box-shadow .16s ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .dark .pack-tile { box-shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 18px rgba(0,0,0,.24); }
+  .pack-tile:hover { transform: translateY(-2px); box-shadow: 0 2px 4px rgba(0,0,0,.05), 0 14px 26px rgba(0,0,0,.08); }
+  .pack-tile:active { transform: scale(.985); }
+  .pack-tile::before {
+    content: ""; position: absolute; z-index: 3; top: 0; left: 50%; transform: translateX(-50%);
+    width: 44px; height: 4px; border-radius: 0 0 4px 4px; background: var(--notch);
+  }
+
+  .mini-deck { position: absolute; top: 15px; left: 50%; width: 126px; height: 110px; transform: translateX(-50%); }
+  .mini-card {
+    position: absolute; top: 0; left: 0; width: 126px; height: 79px;
+    border-radius: 10px;
+    border: 1px solid rgba(255,255,255,.16);
+    box-shadow: 0 8px 16px rgba(0,0,0,.22), 0 2px 4px rgba(0,0,0,.16);
+    overflow: hidden;
+  }
+  .mini-card::before {
+    content: ""; position: absolute; inset: 0;
+    background:
+      radial-gradient(circle at 82% 18%, rgba(255,255,255,.20), transparent 42%),
+      repeating-linear-gradient(115deg, rgba(255,255,255,.07) 0 1px, transparent 1px 9px);
+  }
+  .mini-chip {
+    position: absolute; left: 10px; top: 10px; width: 19px; height: 14px;
+    border-radius: 3px; background: rgba(255,255,255,.34);
+    border: 1px solid rgba(255,255,255,.38);
+  }
+  .mini-chip::before, .mini-chip::after {
+    content: ""; position: absolute; left: 3px; right: 3px; height: 1px;
+    background: rgba(255,255,255,.45);
+  }
+  .mini-chip::before { top: 5px; }
+  .mini-chip::after { bottom: 4px; }
+  .mini-mark { position: absolute; right: 9px; top: 9px; color: rgba(255,255,255,.82); }
+  .mini-mark svg { width: 15px; height: 15px; }
+
+  .pack-front {
+    position: absolute; z-index: 2; left: 0; right: 0; bottom: 0; height: 100px;
+    display: flex; flex-direction: column; justify-content: space-between;
+    padding: 11px 12px 10px;
+    background: var(--struct);
+    border-top: 1px solid var(--border);
+    box-shadow: 0 -8px 14px rgba(0,0,0,.05);
+  }
+  .pack-front::before {
+    content: ""; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+    background: linear-gradient(90deg, var(--cat-rule), transparent 72%);
+  }
+  .pack-row { display: flex; align-items: center; gap: 6px; min-width: 0; }
+  .pack-mark {
+    width: 24px; height: 24px; border-radius: 50%; flex: none;
+    display: grid; place-items: center;
+  }
+  .pack-mark svg { width: 14px; height: 14px; }
+  .pack-name {
+    flex: 1; min-width: 0; font-size: 13px; font-weight: 700;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .pack-count { flex: none; font-size: 11px; color: var(--muted); }
+  .pack-total { font-size: 13.5px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+  /* ---------- 卡组展开 ---------- */
+  .overlay {
+    position: absolute; z-index: 20; inset: 0;
+    background: var(--ground); color: var(--ink);
+    display: flex; flex-direction: column;
+    animation: overlayIn .26s ease both;
+  }
+  @keyframes overlayIn {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: none; }
+  }
+  .overlay-head {
+    height: 64px; flex: none; padding: 0 16px;
+    display: flex; align-items: center; gap: 11px;
+  }
+  .back {
+    appearance: none; cursor: pointer; flex: none;
+    width: 36px; height: 36px; border-radius: 50%;
+    background: var(--struct); border: 1px solid var(--border);
+    color: var(--ink); display: grid; place-items: center;
+  }
+  .back svg { width: 19px; height: 19px; }
+  .overlay-title { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 7px; }
+  .overlay-title b { font-size: 17px; font-weight: 700; }
+  .overlay-title span { font-size: 11.5px; color: var(--muted); }
+  .overlay-total { flex: none; font-size: 12.5px; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+  .deck-wrap {
+    flex: 1; min-height: 0; padding: 8px 28px 72px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+  }
+  .deck {
+    position: relative; width: 304px; height: 252px; flex: none;
+    animation: deckIn .38s cubic-bezier(.2,.8,.2,1) .05s both;
+  }
+  @keyframes deckIn {
+    from { opacity: 0; transform: translateY(22px) scale(.96); }
+    to { opacity: 1; transform: none; }
+  }
+  .deck-hint {
+    margin-top: 4px; font-size: 12px; color: var(--muted);
+    display: flex; align-items: baseline; gap: 8px;
+  }
+  .deck-hint b { color: var(--ink); font-weight: 700; font-variant-numeric: tabular-nums; }
+
+  /* ---------- 银行卡 ---------- */
+  .bank-card {
+    position: absolute; top: 0; left: 2px;
+    width: 300px; height: 190px;
+    border-radius: 20px; padding: 16px 17px 14px;
+    color: #FFFFFF; overflow: hidden;
+    border: 1px solid rgba(255,255,255,.22);
+    box-shadow:
+      0 3px 0 var(--card-edge),
+      0 16px 30px rgba(0,0,0,.26),
+      0 4px 10px rgba(0,0,0,.18),
+      inset 0 1px 0 rgba(255,255,255,.22);
+    transform-origin: 50% 0;
+    transition: transform .32s cubic-bezier(.2,.8,.2,1), opacity .32s ease, box-shadow .2s ease;
+    user-select: none;
+  }
+  .bank-card::before {
+    content: ""; position: absolute; inset: 0;
+    background:
+      radial-gradient(circle at 84% 12%, rgba(255,255,255,.18), transparent 40%),
+      radial-gradient(circle at 8% 104%, rgba(255,255,255,.10), transparent 38%),
+      repeating-linear-gradient(118deg, rgba(255,255,255,.055) 0 1px, transparent 1px 11px);
+    pointer-events: none;
+  }
+  .bank-card.top { touch-action: none; cursor: grab; }
+  .bank-card:not(.top) .bank-bottom,
+  .bank-card:not(.top) .bank-issuer { opacity: 0; }
+  .bank-card.dragging { cursor: grabbing; box-shadow: 0 3px 0 var(--card-edge), 0 30px 56px rgba(0,0,0,.34), 0 8px 16px rgba(0,0,0,.22); }
+
+  .bank-top { position: relative; display: flex; align-items: center; gap: 9px; height: 24px; }
+  .chip {
+    width: 30px; height: 22px; border-radius: 4px; flex: none;
+    background: rgba(255,255,255,.30);
+    border: 1px solid rgba(255,255,255,.40);
+    position: relative;
+  }
+  .chip::before, .chip::after {
+    content: ""; position: absolute; left: 5px; right: 5px; height: 1px;
+    background: rgba(255,255,255,.55);
+  }
+  .chip::before { top: 7px; }
+  .chip::after { bottom: 6px; }
+  .contactless { flex: none; color: rgba(255,255,255,.78); }
+  .contactless svg { width: 18px; height: 18px; display: block; }
+  .bank-mark { margin-left: auto; color: rgba(255,255,255,.82); }
+  .bank-mark svg { width: 21px; height: 21px; display: block; }
+
+  .bank-category {
+    position: relative; margin-top: 13px;
+    font-size: 22px; line-height: 1.15; font-weight: 700; letter-spacing: -0.3px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .bank-name {
+    position: relative; margin-top: 3px;
+    font-size: 13.5px; line-height: 1.3; font-weight: 600;
+    color: rgba(255,255,255,.95);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .bank-meta {
+    position: relative; margin-top: 2px;
+    font-size: 11.5px; color: rgba(255,255,255,.72);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .bank-bottom {
+    position: absolute; left: 17px; right: 17px; bottom: 27px;
+    display: flex; align-items: baseline; justify-content: space-between; gap: 12px;
+  }
+  .bank-value { font-size: 23px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; letter-spacing: -0.4px; }
+  .bank-profit { font-size: 12px; font-weight: 600; color: rgba(255,255,255,.86); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .bank-issuer {
+    position: absolute; left: 17px; right: 17px; bottom: 11px;
+    display: flex; align-items: baseline; justify-content: flex-end;
+    font-size: 11px; color: rgba(255,255,255,.62); letter-spacing: .04em;
+  }
+
+  /* ---------- 底部导航 ---------- */
+  .nav {
+    position: absolute; z-index: 5; left: 0; right: 0; bottom: 0;
+    height: 70px; background: var(--struct);
+    border-top: 1px solid var(--border);
+    display: grid; grid-template-columns: repeat(5, 1fr);
+    align-items: center; justify-items: center;
+    padding-bottom: 6px;
+  }
+  .nav-item { display: flex; flex-direction: column; align-items: center; gap: 3px; color: var(--muted); }
+  .nav-item svg { width: 21px; height: 21px; }
+  .nav-item span { font-size: 11.5px; font-weight: 500; }
+  .nav-item.on { color: var(--accent); }
+  .nav-item.on span { font-weight: 600; }
+  .fab {
+    width: 52px; height: 52px; border-radius: 50%;
+    background: var(--accent); color: var(--on-accent);
+    border: 4px solid var(--struct);
+    display: grid; place-items: center;
+    box-shadow: 0 4px 12px rgba(0,0,0,.14);
+    margin-top: -22px;
+  }
+  .fab svg { width: 24px; height: 24px; }
+
+  /* ---------- 说明 ---------- */
+  .notes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  .note-card { background: #FFFFFF; border: 1px solid var(--page-line); border-radius: 12px; padding: 12px 13px; }
+  .note-card b { display: block; font-size: 12.5px; margin-bottom: 5px; }
+  .note-card span { font-size: 12px; line-height: 1.7; color: var(--page-muted); }
+
+  .guardrails { margin-top: 48px; border-top: 1px solid var(--page-line); padding-top: 20px; }
+  .guardrails h3 { font-size: 12px; letter-spacing: .06em; margin: 0 0 12px; color: var(--page-muted); }
+  .guardrails p { margin: 0 0 8px; font-size: 12.5px; line-height: 1.9; color: var(--page-muted); }
+  .guardrails b { color: var(--page-ink); }
+
+  @media (max-width: 900px) { .notes { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="page-head">
+    <h1>资产页 · 卡包与卡组</h1>
+    <p>
+      八个品类就是八个卡包，每个卡包里塞着一叠银行卡样的资产卡。卡包只露出卡片的上沿与品类合计；
+      点开后把整叠卡片摊到屏幕中央，卡片之间有错位、旋转和投影。
+    </p>
+    <p>
+      在展开的卡组里，按住最上面那张卡上下拖动：卡片跟着手指走、阴影加深；松手超过阈值，它飞出卡组，
+      下一张顶上来，飞出的卡回到最底层。浅色手机先看卡包总览，深色手机默认打开「股票」卡组。
+    </p>
+    <div class="theme-row" id="themeRow"></div>
+  </header>
+
+  <h2>浅色 / 深色 · 实机比例</h2>
+  <div class="phones">
+    <div class="phone-wrap">
+      <div class="phone-label"><b>浅色 · 卡包总览</b><span id="lightThemeName"></span></div>
+      <div id="lightPhone"></div>
+      <div class="phone-note">点任意卡包进入卡组；卡包里的迷你卡片是真实资产卡片的缩略。手机内可上下滚动。</div>
+    </div>
+    <div class="phone-wrap">
+      <div class="phone-label"><b>深色 · 卡组展开</b><span id="darkThemeName"></span></div>
+      <div id="darkPhone"></div>
+      <div class="phone-note">上下拖动最上面那张卡；松手后卡片飞出，下一张顶上来。返回箭头回到卡包总览。</div>
+    </div>
+  </div>
+
+  <h2>这版怎么运作</h2>
+  <div class="notes">
+    <div class="note-card"><b>卡包 · 纸套 + 露出的卡沿</b><span>卡包本体仍用 22% 结构辅色；迷你卡片从套口露出一截，数量越多，露出的卡沿越多；品类名、张数与合计压在下半部。</span></div>
+    <div class="note-card"><b>卡组 · 银行卡比例</b><span>每张卡按 1.58:1 的银行卡比例排：品类名优先，资产名与代码退到下一行；底部只保留 ASSET，不再写发行名。金额与盈亏仍在卡面底部。</span></div>
+    <div class="note-card"><b>滑动 · 上下飞出与回底</b><span>上下拖动时卡片跟手并加深投影；超过阈值飞出屏幕，下一张放大顶上来，飞出的卡回到叠层最底部，可一直循环刷卡。底部只显示 X/N。</span></div>
+  </div>
+
+  <div class="guardrails">
+    <h3>这版在守什么</h3>
+    <p><b>卡包是收纳，不是装饰。</b>卡包本身保持纸面与结构辅色；彩色只出现在银行卡面与卡沿，数量多时自然形成品类色块。</p>
+    <p><b>卡片必须有厚度。</b>每张卡三层阴影：3px 厚度边、接触影、环境影；展开叠放时用轻微位移、缩放与旋转区分前后。</p>
+    <p><b>不牺牲读数。</b>卡面上的白字由品类墨压深到 ≥ 4.5:1；品类名优先，资产名、代码、金额与盈亏的字号与数字等宽规则沿用现有资产卡。</p>
+  </div>
+</div>
+
+<script>
+/* ================= 主题与品类 ================= */
+const THEMES = [
+  {
+    id: 'indigo', name: '靛青', world: '染缸涟漪',
+    light: { ground: '#E5EAFB', struct: '#F4F6FD', border: '#C8D2F6', accent: '#3D4EF0', ink: '#121522', muted: '#555D72', gain: '#AF2E36', loss: '#0C6F3B' },
+    dark:  { ground: '#090B15', struct: '#141725', border: '#23263A', accent: '#A9B3FF', ink: '#ECEEF8', muted: '#A3A9BE', gain: '#FF6B7A', loss: '#3DD68C' },
+    cat: {
+      light: { stock: '#E26272', etf: '#B298F9', fund: '#EB881F', bond: '#54B1A6', gold: '#C3B351', custom: '#A55D96', cash: '#3E96EA', liability: '#7B8395' },
+      dark:  { stock: '#F77584', etf: '#C3AFFF', fund: '#FE9C41', bond: '#68C4B9', gold: '#D6C665', custom: '#B86FA9', cash: '#52A9FF', liability: '#8D95A8' },
+    },
+  },
+  {
+    id: 'celadon', name: '青瓷', world: '冰裂釉',
+    light: { ground: '#DBEEE8', struct: '#F0F8F5', border: '#CCE9DE', accent: '#0E6B74', ink: '#0F1F1B', muted: '#3F5A54', gain: '#AD313D', loss: '#096D4D' },
+    dark:  { ground: '#06110E', struct: '#101F1C', border: '#1C302E', accent: '#8FD3D8', ink: '#E3F0EC', muted: '#9CB2AC', gain: '#FF6F79', loss: '#45D6A6' },
+    cat: {
+      light: { stock: '#CB5573', etf: '#978EE9', fund: '#DC762C', bond: '#4EA18E', gold: '#BB9F45', custom: '#8E528E', cash: '#0B8BD1', liability: '#6B7585' },
+      dark:  { stock: '#E06885', etf: '#A9A0FD', fund: '#F08842', bond: '#62B3A1', gold: '#CEB259', custom: '#A164A0', cash: '#2E9EE5', liability: '#7C8797' },
+    },
+  },
+  {
+    id: 'gilt', name: '鎏金', world: '金箔方孔',
+    light: { ground: '#F1E3C9', struct: '#F9F3E8', border: '#EFDEBF', accent: '#7D5A12', ink: '#221A0E', muted: '#5A4C33', gain: '#A73421', loss: '#4C6427' },
+    dark:  { ground: '#0F0C06', struct: '#1E190D', border: '#312917', accent: '#E4C071', ink: '#F2E7D5', muted: '#B9A88B', gain: '#FF8A66', loss: '#A8C46B' },
+    cat: {
+      light: { stock: '#DF4F4C', etf: '#B784EE', fund: '#D2870B', bond: '#2FA7A7', gold: '#ACAD39', custom: '#A54B82', cash: '#4684EC', liability: '#73778C' },
+      dark:  { stock: '#F5635E', etf: '#C999FE', fund: '#EB9707', bond: '#48BABA', gold: '#BFC14F', custom: '#B95D94', cash: '#5B97FE', liability: '#85899F' },
+    },
+  },
+  {
+    id: 'sky', name: '晴空', world: '云上晴光',
+    light: { ground: '#D3ECFB', struct: '#EDF7FD', border: '#BEE3F9', accent: '#0A6A99', ink: '#10232C', muted: '#4B6470', gain: '#B02A38', loss: '#086D44' },
+    dark:  { ground: '#06121A', struct: '#0E1F29', border: '#192F3C', accent: '#7FC8F0', ink: '#E7F1F6', muted: '#9DB1BC', gain: '#FF6B7A', loss: '#3DD68C' },
+    cat: {
+      light: { stock: '#FB5F60', etf: '#C79EFD', fund: '#EF9716', bond: '#3FBDBB', gold: '#C4C144', custom: '#BC5C99', cash: '#599AFD', liability: '#858BA2' },
+      dark:  { stock: '#FF8480', etf: '#D5B8FF', fund: '#FEAD4B', bond: '#57D1CE', gold: '#D7D55A', custom: '#D06EAC', cash: '#7AAFFF', liability: '#979DB4' },
+    },
+  },
+  {
+    id: 'mint', name: '薄荷', world: '叶影与露',
+    light: { ground: '#D9F0E1', struct: '#EFF9F2', border: '#C9ECD4', accent: '#146B4C', ink: '#15241D', muted: '#4A6055', gain: '#AE303F', loss: '#0A6E47' },
+    dark:  { ground: '#06130C', struct: '#0F2118', border: '#1B3327', accent: '#8ADCB7', ink: '#E4F1E9', muted: '#9DB2A6', gain: '#FF6F79', loss: '#45D6A6' },
+    cat: {
+      light: { stock: '#DC538D', etf: '#8F9BFD', fund: '#F77035', bond: '#51AD8B', gold: '#D5A233', custom: '#9458A8', cash: '#0A98CD', liability: '#6E7F90' },
+      dark:  { stock: '#F266A0', etf: '#A6B1FD', fund: '#FF8D60', bond: '#64C09E', gold: '#E9B54A', custom: '#A76ABB', cash: '#0BACE7', liability: '#8091A3' },
+    },
+  },
+  {
+    id: 'sunset', name: '落日', world: '海平线',
+    light: { ground: '#FBDEC4', struct: '#FDF1E6', border: '#FAD7B6', accent: '#0B5E85', ink: '#271A11', muted: '#644E3D', gain: '#A82E1F', loss: '#486423' },
+    dark:  { ground: '#170806', struct: '#26130D', border: '#3A2116', accent: '#F2A36B', ink: '#F5E8DE', muted: '#BBA795', gain: '#FF7A66', loss: '#A8C46B' },
+    cat: {
+      light: { stock: '#D33A3E', etf: '#A975E3', fund: '#C07A0E', bond: '#0D9A99', gold: '#A09F15', custom: '#983B77', cash: '#3075E2', liability: '#666A80' },
+      dark:  { stock: '#E94F50', etf: '#BC87F8', fund: '#D98A10', bond: '#2AADAC', gold: '#B2B233', custom: '#AC4D88', cash: '#4388F7', liability: '#777C92' },
+    },
+  },
+];
+
+const CATS = [
+  {
+    id: 'stock', name: '股票', icon: 'stock',
+    assets: [
+      { name: '贵州茅台', meta: '股票 · 600519', amount: 182340, profit: -3200, pct: -1.72 },
+      { name: '宁德时代', meta: '股票 · 300750', amount: 96180, profit: 2014, pct: 2.14 },
+      { name: '比亚迪', meta: '股票 · 002594', amount: 128600, profit: 1860, pct: 1.47 },
+      { name: '招商银行', meta: '股票 · 600036', amount: 64300, profit: 520, pct: 0.82 },
+    ],
+  },
+  {
+    id: 'etf', name: 'ETF', icon: 'etf',
+    assets: [
+      { name: '沪深300ETF', meta: 'ETF · 510300', amount: 64200, profit: 547, pct: 0.86 },
+      { name: '纳指ETF', meta: 'ETF · 513100', amount: 38900, profit: 1288, pct: 3.42 },
+      { name: '红利ETF', meta: 'ETF · 510880', amount: 22400, profit: 310, pct: 1.40 },
+    ],
+  },
+  {
+    id: 'fund', name: '基金', icon: 'fund',
+    assets: [
+      { name: '招商中证白酒指数', meta: '基金 · 161725', amount: 5025, profit: 200, pct: 4.14 },
+      { name: '易方达蓝筹精选', meta: '基金 · 005827', amount: 42668, profit: -271, pct: -0.63 },
+      { name: '广发科技先锋', meta: '基金 · 008903', amount: 18900, profit: 140, pct: 0.75 },
+    ],
+  },
+  {
+    id: 'bond', name: '债券', icon: 'bond',
+    assets: [
+      { name: '国债逆回购', meta: '债券 · GC001', amount: 50000, profit: 0, pct: 0.00 },
+      { name: '十年国开债', meta: '债券 · 240205', amount: 28600, profit: 120, pct: 0.42 },
+    ],
+  },
+  {
+    id: 'gold', name: '贵金属', icon: 'gold',
+    assets: [
+      { name: '积存金', meta: '贵金属 · AU9999', amount: 31500, profit: 398, pct: 1.28 },
+      { name: '黄金ETF联接', meta: '贵金属 · 000217', amount: 12800, profit: 96, pct: 0.76 },
+    ],
+  },
+  {
+    id: 'custom', name: '自定义产品', icon: 'custom',
+    assets: [
+      { name: '朋友合伙份额', meta: '自定义 · 最近更新 11-28', amount: 80000, profit: 0, pct: 0.00 },
+    ],
+  },
+  {
+    id: 'cash', name: '现金', icon: 'cash',
+    assets: [
+      { name: '招商银行活期', meta: '现金 · 最近记录 12-01', amount: 46800, profit: null, pct: null },
+      { name: '支付宝余额', meta: '现金 · 最近记录 11-30', amount: 12560, profit: null, pct: null },
+      { name: '微信零钱', meta: '现金 · 最近记录 11-29', amount: 3200, profit: null, pct: null },
+    ],
+  },
+  {
+    id: 'liability', name: '负债', icon: 'liability',
+    assets: [
+      { name: '房贷', meta: '负债 · 最近记录 11-25', amount: -120000, profit: null, pct: null },
+      { name: '车贷', meta: '负债 · 最近记录 11-20', amount: -45000, profit: null, pct: null },
+    ],
+  },
+];
+
+/* ================= 工具 ================= */
+function rgba(hex, alpha) {
+  const n = parseInt(hex.slice(1), 16);
+  return `rgba(${n >> 16}, ${(n >> 8) & 255}, ${n & 255}, ${alpha})`;
+}
+function rgb(hex) {
+  const n = parseInt(hex.slice(1), 16);
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+}
+function mix(a, b, t) {
+  const A = rgb(a), B = rgb(b);
+  return '#' + A.map((x, i) => Math.round(x * (1 - t) + B[i] * t).toString(16).padStart(2, '0')).join('').toUpperCase();
+}
+function luminance(hex) {
+  const c = rgb(hex).map(x => {
+    const v = x / 255;
+    return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+  });
+  return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+}
+function contrast(a, b) {
+  const la = luminance(a), lb = luminance(b);
+  return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
+}
+function panelTone(catColor) {
+  let base = catColor;
+  for (let step = 0; step <= 12; step++) {
+    const top = mix(base, '#FFFFFF', 0.08);
+    if (contrast('#FFFFFF', top) >= 4.55) break;
+    base = mix(base, '#000000', 0.05);
+  }
+  return {
+    base,
+    top: mix(base, '#FFFFFF', 0.08),
+    bottom: mix(base, '#000000', 0.12),
+    edge: mix(base, '#000000', 0.36),
+  };
+}
+function iconInk(ink, surface, dark) {
+  const bg = mix(surface, ink, 0.14);
+  let color = ink;
+  for (let step = 0; step <= 10; step++) {
+    if (contrast(color, bg) >= 4.5) break;
+    color = mix(color, dark ? '#FFFFFF' : '#000000', dark ? 0.04 : 0.05);
+  }
+  return color;
+}
+function money(n, decimals = false) {
+  const abs = Math.abs(n).toLocaleString('en-US');
+  return (n < 0 ? '−¥' : '¥') + abs + (decimals ? '.00' : '');
+}
+function pctText(pct) {
+  const sign = pct > 0 ? '+' : (pct < 0 ? '−' : '');
+  return `${sign}${Math.abs(pct).toFixed(2)}%`;
+}
+function profitText(a) {
+  if (a.profit === null) return '';
+  const sign = a.profit > 0 ? '+' : (a.profit < 0 ? '−' : '');
+  return `${sign}¥${Math.abs(a.profit).toLocaleString('en-US')}.00 (${pctText(a.pct)})`;
+}
+function categoryTotal(cat) {
+  return cat.assets.reduce((sum, a) => sum + a.amount, 0);
+}
+const TOTAL_CARDS = CATS.reduce((sum, c) => sum + c.assets.length, 0);
+const NET = CATS.reduce((sum, c) => sum + categoryTotal(c), 0);
+
+/* ================= 图标 ================= */
+function icon(name, size = 18) {
+  const paths = {
+    cash: `<rect x="3" y="6.5" width="18" height="11" rx="2.6"/><circle cx="12" cy="12" r="2.7" fill="currentColor" stroke="none"/><path d="M6.4 12H8M16 12h1.6"/>`,
+    bond: `<rect x="5" y="3.5" width="14" height="17" rx="2.4"/><path d="M8.2 8h7.6M8.2 11.4H13"/><circle cx="15" cy="16.4" r="2.4" fill="currentColor" stroke="none"/>`,
+    fund: `<circle cx="12" cy="12" r="8.2"/><path d="M12 12V3.8a8.2 8.2 0 0 1 8.2 8.2z" fill="currentColor" stroke="none"/>`,
+    stock: `<path d="M8 3.8v16.4M16 4.8v14.4"/><rect x="5.9" y="8" width="4.2" height="6.8" rx="1" fill="currentColor" stroke="none"/><rect x="13.9" y="10.8" width="4.2" height="5.4" rx="1"/>`,
+    etf: `<path d="M4 9h16l-1.6 9.2c-.11 1.3-1.2 2.3-2.2 2.3H6.8c-1 0-2.09-1-2.2-2.3z"/><path d="M8 9l1.6-3.6M16 9l-1.6-3.6M8.5 13.4h7"/>`,
+    gold: `<path d="M7.2 8.8h9.6L19.5 14h-15z" fill="currentColor" stroke="none"/><path d="M4.5 14h15L18 18.2H6z"/>`,
+    custom: `<path d="M20.59 13.41L11 3.83A2 2 0 0 0 9.59 3H5a2 2 0 0 0-2 2v4.59A2 2 0 0 0 3.59 11l9.58 9.59a2 2 0 0 0 2.83 0l4.59-4.59a2 2 0 0 0 0-2.59z"/><circle cx="7.5" cy="7.5" r="1.5" fill="currentColor" stroke="none"/>`,
+    liability: `<path d="M6 3.8h12v16.4l-2.4-1.6-2.4 1.6-2.4-1.6-2.4 1.4z"/><path d="M9 9h6M9 13h3.4" stroke-width="2.1"/>`,
+    dashboard: `<rect x="3.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.6"/>`,
+    wallet: `<path d="M4 7.5A2.5 2.5 0 0 1 6.5 5h11A2.5 2.5 0 0 1 20 7.5v9a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 16.5z"/><path d="M15.5 12h4.5"/>`,
+    insights: `<path d="M4 19V5M4 19h16"/><path d="M7.5 15.5l3.5-4 3 2.5 4-6"/>`,
+    explore: `<circle cx="12" cy="12" r="8.5"/><path d="M15.2 8.8l-1.9 4.4-4.5 1.9 1.9-4.4z"/>`,
+    plus: `<path d="M12 5v14M5 12h14"/>`,
+    back: `<path d="M15 5l-7 7 7 7"/>`,
+    contactless: `<path d="M6.5 8.5a6.4 6.4 0 0 1 0 7M9.5 6.2a9.4 9.4 0 0 1 0 11.6M12.5 4a12.4 12.4 0 0 1 0 16"/>`,
+  };
+  return `<svg viewBox="0 0 24 24" width="${size}" height="${size}" fill="none"
+    stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${paths[name] || ''}</svg>`;
+}
+
+/* ================= 纹理 ================= */
+function texture(id) {
+  switch (id) {
+    case 'indigo':
+      return `<svg viewBox="0 0 360 720" preserveAspectRatio="xMidYMid slice" fill="none">
+        <g stroke="currentColor" stroke-width="1.1"><circle cx="332" cy="96" r="54"/><circle cx="332" cy="96" r="78"/><circle cx="332" cy="96" r="102"/><circle cx="10" cy="560" r="46"/><circle cx="10" cy="560" r="68"/></g>
+        <g fill="currentColor"><circle cx="332" cy="42" r="1.8"/><circle cx="332" cy="150" r="1.8"/><circle cx="278" cy="96" r="1.8"/><circle cx="386" cy="96" r="1.8"/></g>
+      </svg>`;
+    case 'celadon':
+      return `<svg viewBox="0 0 360 720" preserveAspectRatio="none" fill="none" stroke="currentColor" stroke-width="1" stroke-linejoin="round">
+        <path d="M-10 110l52 26 18-14 44 30 34-10 40 28 30-18 52 22"/><path d="M162 142l-8 58 26 32-12 46 30 34"/><path d="M180 200l54 12 22 36 48 8"/>
+        <path d="M-10 420l44-18 30 22 38-14 26 26 44-12 36 30"/><path d="M120 400l-14 54 20 30-10 44"/><path d="M240 470l40-16 34 22 46-12"/>
+      </svg>`;
+    case 'gilt':
+      return `<svg viewBox="0 0 360 720" fill="currentColor"><path d="M46 132l16-7 8 14-12 10-12-17z"/><path d="M300 210l13 4 1 14-15 2-4-12z"/><path d="M90 330l18 3 5 15-16 8-11-12z"/><path d="M270 470l16-6 9 13-11 11-14-18z"/><path d="M60 590l14 5 2 14-15 3-5-13z"/></svg>`;
+    case 'sky':
+      return `<svg viewBox="0 0 360 720" preserveAspectRatio="none" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round">
+        <path d="M-20 140c44-26 88-26 132 0s88 26 132 0 88-26 132 0"/><path d="M-20 176c44-16 88-16 132 0s88 16 132 0 88-16 132 0"/>
+        <path d="M-20 520c44-22 88-22 132 0s88 22 132 0 88-22 132 0"/><circle cx="304" cy="86" r="42"/>
+      </svg>`;
+    case 'mint':
+      return `<svg viewBox="0 0 360 720" fill="none" stroke="currentColor" stroke-width="1.1"><path d="M44 150c14-18 34-18 42-2-16 12-32 12-42 2z"/><path d="M78 176c-4-22 10-38 30-38 2 20-10 34-30 38z"/><path d="M286 260c16-14 34-10 38 6-16 8-30 6-38-6z"/><path d="M252 300c-2-20 12-34 30-32 0 18-12 30-30 32z"/><path d="M60 470c14-18 34-18 42-2-16 12-32 12-42 2z"/><path d="M300 560c16-14 34-10 38 6-16 8-30 6-38-6z"/></svg>`;
+    case 'sunset':
+      return `<svg viewBox="0 0 360 720" preserveAspectRatio="none" fill="none" stroke="currentColor" stroke-width="1.2"><circle cx="300" cy="170" r="54" fill="currentColor" opacity=".10"/><path d="M-20 560h400"/><path d="M40 596h110M210 596h110"/><path d="M80 632h70M210 632h70"/></svg>`;
+    default: return '';
+  }
+}
+
+/* ================= 卡包 ================= */
+function miniDeckHTML(cat, tone) {
+  const count = Math.min(cat.assets.length, 3);
+  const layouts = {
+    1: [[-1, 6, -3]],
+    2: [[-7, 0, -4], [5, 8, 3]],
+    3: [[-10, -2, -5], [0, 6, 0], [10, 14, 5]],
+  }[count] || [];
+  const cards = layouts.map(([tx, ty, rot], i) => `
+    <div class="mini-card" style="
+      z-index:${10 - i};
+      transform:translate(${tx}px, ${ty}px) rotate(${rot}deg);
+      background:linear-gradient(${148 + i * 26}deg, ${tone.top}, ${tone.bottom});">
+      <div class="mini-chip"></div>
+      <div class="mini-mark">${icon(cat.icon, 15)}</div>
+    </div>`).join('');
+  const tone0 = layouts.length ? `linear-gradient(148deg, ${tone.top}, ${tone.bottom})` : tone.top;
+  return `<div class="mini-deck" style="--tone:${tone0}">${cards}</div>`;
+}
+
+function packTileHTML(cat, theme, mode) {
+  const p = theme[mode];
+  const catColor = theme.cat[mode][cat.id];
+  const tone = panelTone(catColor);
+  const ink = iconInk(catColor, p.struct, mode === 'dark');
+  const total = categoryTotal(cat);
+  return `<button class="pack-tile" data-cat="${cat.id}" style="--cat-rule:${rgba(catColor, 0.55)};--notch:${rgba(p.border, 0.9)};">
+    ${miniDeckHTML(cat, tone)}
+    <div class="pack-front">
+      <div class="pack-row">
+        <span class="pack-mark" style="background:${rgba(catColor, 0.14)};color:${ink}">${icon(cat.icon, 14)}</span>
+        <span class="pack-name">${cat.name}</span>
+        <span class="pack-count">${cat.assets.length} 张</span>
+      </div>
+      <div class="pack-total">${money(total)}</div>
+    </div>
+  </button>`;
+}
+
+function gridHTML(theme, mode) {
+  return `<div class="screen">
+    <div class="summary-row">
+      <span><b>8</b> 个卡包 · <b>${TOTAL_CARDS}</b> 张卡</span>
+      <span>资产总额 <b>${money(NET, true)}</b></span>
+    </div>
+    <div class="pack-grid">
+      ${CATS.map(c => packTileHTML(c, theme, mode)).join('')}
+    </div>
+  </div>`;
+}
+
+/* ================= 银行卡 ================= */
+function bankCardHTML(asset, cat, tone, seq) {
+  const profit = asset.profit === null
+    ? `<span class="bank-profit">—</span>`
+    : `<span class="bank-profit">${profitText(asset)}</span>`;
+  const bottom = mix(tone.bottom, '#000000', (seq % 4) * 0.045);
+  const metaSuffix = asset.meta.includes(' · ') ? asset.meta.split(' · ').slice(1).join(' · ') : asset.meta;
+  return `<div class="bank-card" data-seq="${seq}" style="
+      --card-edge:${tone.edge};
+      background:linear-gradient(${150 + (seq % 3) * 28}deg, ${tone.top}, ${bottom});">
+    <div class="bank-top">
+      <span class="chip"></span>
+      <span class="contactless">${icon('contactless', 18)}</span>
+      <span class="bank-mark">${icon(cat.icon, 21)}</span>
+    </div>
+    <div class="bank-category">${cat.name}</div>
+    <div class="bank-name">${asset.name}</div>
+    <div class="bank-meta">${metaSuffix}</div>
+    <div class="bank-bottom">
+      <span class="bank-value">${money(asset.amount, true)}</span>
+      ${profit}
+    </div>
+    <div class="bank-issuer"><span>ASSET</span></div>
+  </div>`;
+}
+
+function overlayHTML(theme, mode, catId) {
+  const cat = CATS.find(c => c.id === catId);
+  if (!cat) return '';
+  const catColor = theme.cat[mode][cat.id];
+  const tone = panelTone(catColor);
+  const cards = cat.assets.map((a, i) => bankCardHTML(a, cat, tone, i)).join('');
+  return `<div class="overlay">
+    <header class="overlay-head">
+      <button class="back" aria-label="返回">${icon('back', 19)}</button>
+      <div class="overlay-title"><b>${cat.name}</b><span>${cat.assets.length} 张</span></div>
+      <div class="overlay-total">${money(categoryTotal(cat))}</div>
+    </header>
+    <div class="deck-wrap">
+      <div class="deck">${cards}</div>
+      <div class="deck-hint"><b class="counter">1/${cat.assets.length}</b></div>
+    </div>
+  </div>`;
+}
+
+/* ================= 手机 ================= */
+function phoneHTML(mode, theme, openCatId) {
+  const p = theme[mode];
+  const onAccent = mode === 'light' ? '#FFFFFF' : theme.dark.ground;
+  return `<div class="phone ${mode === 'dark' ? 'dark' : ''}" data-mode="${mode}" style="
+      --ground:${p.ground};--struct:${p.struct};--border:${p.border};--accent:${p.accent};
+      --ink:${p.ink};--muted:${p.muted};--gain:${p.gain};--loss:${p.loss};
+      --on-accent:${onAccent};">
+    <div class="texture" style="opacity:${mode === 'light' ? 0.075 : 0.055}">${texture(theme.id)}</div>
+    <div class="appbar">
+      <span class="app-title">资产</span>
+      <span class="dots"><i></i><i></i><i></i></span>
+    </div>
+    ${gridHTML(theme, mode)}
+    <div class="nav">
+      <div class="nav-item">${icon('dashboard')}<span>概览</span></div>
+      <div class="nav-item on">${icon('wallet')}<span>资产</span></div>
+      <div class="fab">${icon('plus', 24)}</div>
+      <div class="nav-item">${icon('insights')}<span>统计</span></div>
+      <div class="nav-item">${icon('explore')}<span>自由</span></div>
+    </div>
+    ${openCatId ? overlayHTML(theme, mode, openCatId) : ''}
+  </div>`;
+}
+
+/* ================= 卡组拖动 ================= */
+function layoutDeck(deck) {
+  const cards = [...deck.children];
+  const n = cards.length;
+  const x = [0, -14, 12, -6, 8];
+  const rot = [0, -3, 2.8, -1.4, 1.8];
+  cards.forEach((card, i) => {
+    card.style.transition = 'transform .32s cubic-bezier(.2,.8,.2,1), opacity .32s ease';
+    card.style.zIndex = 50 - i;
+    card.style.transform = `translate(${x[i % x.length]}px, ${i * 14}px) scale(${1 - i * 0.015}) rotate(${rot[i % rot.length]}deg)`;
+    card.style.opacity = 1;
+    card.classList.toggle('top', i === 0);
+  });
+  const top = cards[0];
+  if (top) {
+    const overlay = deck.closest('.overlay');
+    const counter = overlay.querySelector('.counter');
+    if (counter) counter.textContent = `${Number(top.dataset.seq) + 1}/${n}`;
+  }
+}
+
+function setupDeck(overlay) {
+  const deck = overlay.querySelector('.deck');
+  if (!deck) return;
+  const cards = [...deck.children];
+  if (!cards.length) return;
+  layoutDeck(deck);
+  let animating = false;
+
+  deck.addEventListener('pointerdown', (e) => {
+    const top = deck.querySelector('.bank-card.top');
+    if (!top || animating || cards.length < 2) return;
+    e.preventDefault();
+    const startY = e.clientY;
+    let dy = 0;
+    top.classList.add('dragging');
+    top.style.transition = 'none';
+    top.style.zIndex = 80;
+
+    const move = (ev) => {
+      dy = ev.clientY - startY;
+      top.style.transform = `translate(${dy * 0.04}px, ${dy}px) rotate(${dy * 0.03}deg)`;
+    };
+
+    const finish = () => {
+      window.removeEventListener('pointermove', move);
+      window.removeEventListener('pointerup', finish);
+      window.removeEventListener('pointercancel', finish);
+      top.classList.remove('dragging');
+
+      if (Math.abs(dy) > 78) {
+        animating = true;
+        const sign = dy > 0 ? 1 : -1;
+        top.style.transition = 'transform .32s ease-out, opacity .32s ease-out';
+        top.style.transform = `translate(${sign * 40}px, ${sign * 520}px) rotate(${sign * 14}deg)`;
+        top.style.opacity = 0;
+        setTimeout(() => {
+          top.style.transition = 'none';
+          top.style.opacity = 1;
+          deck.appendChild(top);
+          layoutDeck(deck);
+          animating = false;
+        }, 330);
+      } else {
+        top.style.transition = 'transform .28s cubic-bezier(.2,.8,.2,1)';
+        top.style.transform = 'translateY(0) scale(1) rotate(0deg)';
+        top.style.opacity = 1;
+        top.style.zIndex = 50;
+      }
+    };
+
+    window.addEventListener('pointermove', move);
+    window.addEventListener('pointerup', finish);
+    window.addEventListener('pointercancel', finish);
+  });
+}
+
+/* ================= 状态与渲染 ================= */
+const params = new URLSearchParams(location.search);
+const initialTheme = params.get('theme');
+const state = {
+  theme: THEMES.some(t => t.id === initialTheme) ? initialTheme : 'indigo',
+  open: {
+    light: params.has('light') ? (CATS.some(c => c.id === params.get('light')) ? params.get('light') : null) : null,
+    dark: params.has('dark') ? (CATS.some(c => c.id === params.get('dark')) ? params.get('dark') : null) : 'stock',
+  },
+};
+
+function themeById(id) {
+  return THEMES.find(t => t.id === id) || THEMES[0];
+}
+
+function renderThemeRow() {
+  document.getElementById('themeRow').innerHTML = THEMES.map(t => `
+    <button class="theme-chip ${t.id === state.theme ? 'on' : ''}" data-theme="${t.id}">
+      <span class="dot" style="background:${t.light.ground};border-color:${rgba(t.light.accent, 0.5)}"></span>
+      ${t.name}
+    </button>`).join('');
+}
+
+function render() {
+  const theme = themeById(state.theme);
+  document.getElementById('lightPhone').innerHTML = phoneHTML('light', theme, state.open.light);
+  document.getElementById('darkPhone').innerHTML = phoneHTML('dark', theme, state.open.dark);
+  document.getElementById('lightThemeName').textContent = `${theme.name} · ${theme.world}`;
+  document.getElementById('darkThemeName').textContent = `${theme.name} · ${theme.world}`;
+  document.querySelectorAll('#themeRow button').forEach(btn => {
+    btn.classList.toggle('on', btn.dataset.theme === state.theme);
+  });
+  document.querySelectorAll('.overlay').forEach(setupDeck);
+}
+
+function bindPhone(wrapperId) {
+  const wrap = document.getElementById(wrapperId);
+  wrap.addEventListener('click', (e) => {
+    const back = e.target.closest('.back');
+    if (back) {
+      const mode = wrap.querySelector('.phone').dataset.mode;
+      state.open[mode] = null;
+      render();
+      return;
+    }
+    const pack = e.target.closest('.pack-tile');
+    if (pack) {
+      const mode = wrap.querySelector('.phone').dataset.mode;
+      state.open[mode] = pack.dataset.cat;
+      render();
+    }
+  });
+}
+
+document.getElementById('themeRow').addEventListener('click', (e) => {
+  const btn = e.target.closest('button');
+  if (!btn) return;
+  state.theme = btn.dataset.theme;
+  render();
+});
+
+bindPhone('lightPhone');
+bindPhone('darkPhone');
+renderThemeRow();
+render();
+</script>
+</body>
+</html>

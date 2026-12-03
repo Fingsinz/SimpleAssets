@@ -3,19 +3,23 @@ import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:simple_assets/data/local/database.dart';
 import 'package:simple_assets/data/repositories/asset_repository_impl.dart';
+import 'package:simple_assets/domain/entities/asset_category.dart';
 import 'package:simple_assets/domain/entities/asset_holding.dart';
 import 'package:simple_assets/domain/entities/asset_holding_draft.dart';
 import 'package:simple_assets/domain/entities/asset_transaction.dart';
 import 'package:simple_assets/domain/entities/asset_transaction_draft.dart';
 import 'package:simple_assets/domain/entities/balance_record.dart';
 import 'package:simple_assets/presentation/analysis/analysis_page.dart';
-import 'package:simple_assets/presentation/common/category_mark.dart';
 import 'package:simple_assets/presentation/holding/add_holding_page.dart';
+import 'package:simple_assets/presentation/holding/category_card_deck_page.dart';
 import 'package:simple_assets/presentation/holding/holding_detail_page.dart';
 import 'package:simple_assets/presentation/holding/holding_list_page.dart';
+import 'package:simple_assets/presentation/holding/widgets/bank_asset_card.dart';
+import 'package:simple_assets/presentation/holding/widgets/category_card_pack.dart';
 import 'package:simple_assets/presentation/overview/overview_page.dart';
 import 'package:simple_assets/presentation/overview/widgets/summary_header.dart';
 import 'package:simple_assets/presentation/providers/database_provider.dart';
@@ -79,6 +83,19 @@ Future<void> _disposeTree(WidgetTester tester) async {
   await tester.pumpWidget(const SizedBox.shrink());
   await tester.pump(const Duration(milliseconds: 100));
 }
+
+GoRouter _holdingsRouter() => GoRouter(
+  initialLocation: '/',
+  routes: [
+    GoRoute(path: '/', builder: (context, state) => const HoldingListPage()),
+    GoRoute(
+      path: '/holdings/category/:categoryId',
+      builder: (context, state) => CategoryCardDeckPage(
+        categoryId: state.pathParameters['categoryId'] ?? '',
+      ),
+    ),
+  ],
+);
 
 void main() {
   testWidgets('概览渲染总资产、配置图且无持仓明细', (tester) async {
@@ -331,7 +348,7 @@ void main() {
     await _disposeTree(tester);
   });
 
-  testWidgets('资产页展示品类筛选与两条资产', (tester) async {
+  testWidgets('资产页以八个卡包展示，点卡包进入卡组', (tester) async {
     tester.view.physicalSize = const Size(400, 820);
     tester.view.devicePixelRatio = 1;
     addTearDown(() {
@@ -341,36 +358,48 @@ void main() {
 
     final database = await tester.runAsync(_seedDatabase);
     addTearDown(database!.close);
+    final router = _holdingsRouter();
+    addTearDown(router.dispose);
 
     await tester.pumpWidget(
       ProviderScope(
         overrides: [databaseProvider.overrideWithValue(database)],
-        child: MaterialApp(
-          theme: AppTheme.light,
-          home: const HoldingListPage(),
-        ),
+        child: MaterialApp.router(theme: AppTheme.light, routerConfig: router),
       ),
     );
-    await _pumpUntil(tester, find.text('测试基金'));
+    await _pumpUntil(tester, find.text('基金'));
 
     expect(find.text('资产'), findsOneWidget);
-    expect(find.text('我有哪些资产'), findsNothing);
-    expect(find.text('全部 2'), findsOneWidget);
-    expect(find.text('基金 1'), findsOneWidget);
-    expect(find.text('股票 1'), findsOneWidget);
+    expect(find.byType(CategoryCardPack), findsNWidgets(8));
+    expect(find.text('8 个卡包 · 2 张卡'), findsOneWidget);
+    expect(find.text('基金'), findsOneWidget);
+    expect(find.text('股票'), findsOneWidget);
+    expect(find.text('1 张'), findsNWidgets(2));
+
+    await tester.tap(find.byKey(const ValueKey('category-pack-fund')));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(CategoryCardDeckPage), findsOneWidget);
+    expect(find.text('基金'), findsWidgets);
     expect(find.text('测试基金'), findsOneWidget);
-    expect(find.text('测试股票'), findsOneWidget);
-    expect(find.byType(SliverFillRemaining), findsOneWidget);
-    expect(
-      Theme.of(tester.element(find.byType(Card).first)).cardTheme.color,
-      AppTheme.light.cardTheme.color,
+    expect(find.text('1/1'), findsOneWidget);
+    expect(find.text('方寸有数'), findsNothing);
+
+    final categoryText = tester.widget<Text>(
+      find.byKey(const ValueKey('bank-card-category-1')),
     );
-    expect(find.byType(CategoryMark), findsNWidgets(2));
+    final assetText = tester.widget<Text>(
+      find.byKey(const ValueKey('bank-card-asset-1')),
+    );
+    expect(
+      categoryText.style!.fontSize,
+      greaterThan(assetText.style!.fontSize!),
+    );
 
     await _disposeTree(tester);
   });
 
-  testWidgets('资产列表只构建可见项，滚动后仍能到达末尾', (tester) async {
+  testWidgets('四十张现金只占一个卡包，卡组只挂载前四张', (tester) async {
     tester.view.physicalSize = const Size(400, 900);
     tester.view.devicePixelRatio = 1;
     addTearDown(() {
@@ -396,35 +425,33 @@ void main() {
       return database;
     });
     addTearDown(database!.close);
+    final router = _holdingsRouter();
+    addTearDown(router.dispose);
 
     await tester.pumpWidget(
       ProviderScope(
         overrides: [databaseProvider.overrideWithValue(database)],
-        child: MaterialApp(
-          theme: AppTheme.light,
-          home: const HoldingListPage(),
-        ),
+        child: MaterialApp.router(theme: AppTheme.light, routerConfig: router),
       ),
     );
-    await _pumpUntil(tester, find.text('现金39'));
+    await _pumpUntil(tester, find.text('40 张'));
 
-    // 视口只容得下十几张卡片，不应一次挂载全部 40 项。
-    expect(find.byType(Dismissible).evaluate().length, lessThan(40));
+    expect(find.byType(CategoryCardPack), findsNWidgets(8));
+    expect(find.text('8 个卡包 · 40 张卡'), findsOneWidget);
+    expect(find.text('40 张'), findsOneWidget);
 
-    await tester.scrollUntilVisible(
-      find.text('现金0'),
-      400,
-      scrollable: find.descendant(
-        of: find.byType(CustomScrollView),
-        matching: find.byType(Scrollable),
-      ),
-    );
-    expect(find.text('现金0'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('category-pack-cash')));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(CategoryCardDeckPage), findsOneWidget);
+    expect(find.byType(BankAssetCard), findsNWidgets(4));
+    expect(find.text('现金39'), findsOneWidget);
+    expect(find.text('1/40'), findsOneWidget);
 
     await _disposeTree(tester);
   });
 
-  testWidgets('资产页默认按金额降序并可切换品类排序', (tester) async {
+  testWidgets('卡组按金额降序，上下滑动循环并更新 X/N', (tester) async {
     tester.view.physicalSize = const Size(400, 900);
     tester.view.devicePixelRatio = 1;
     addTearDown(() {
@@ -435,124 +462,88 @@ void main() {
     final database = AppDatabase.forTesting(NativeDatabase.memory());
     addTearDown(database.close);
     final repository = AssetRepositoryImpl(database);
-    await repository.addHolding(
-      AssetHoldingDraft(
-        categoryId: 'cash',
-        name: '银行卡',
-        amount: Decimal.parse('5000'),
-        quantity: Decimal.zero,
-        costPrice: Decimal.zero,
-        purchaseDate: DateTime(2025, 1, 1),
-      ),
-    );
-    await repository.addHolding(
-      AssetHoldingDraft(
-        categoryId: 'fund',
-        name: '测试基金',
-        quantity: Decimal.parse('100'),
-        costPrice: Decimal.parse('10'),
-        currentPrice: Decimal.parse('12'),
-        purchaseDate: DateTime(2025, 1, 1),
-      ),
-    );
-    await repository.addHolding(
-      AssetHoldingDraft(
-        categoryId: 'stock',
-        name: '测试股票',
-        quantity: Decimal.parse('10'),
-        costPrice: Decimal.parse('50'),
-        currentPrice: Decimal.parse('45'),
-        purchaseDate: DateTime(2025, 1, 1),
-      ),
-    );
+    for (final entry in const [('资产甲', 30), ('资产乙', 20), ('资产丙', 10)]) {
+      await repository.addHolding(
+        AssetHoldingDraft(
+          categoryId: 'stock',
+          name: entry.$1,
+          code: '60000${entry.$2}',
+          quantity: Decimal.fromInt(10),
+          costPrice: Decimal.fromInt(10),
+          currentPrice: Decimal.fromInt(entry.$2),
+          purchaseDate: DateTime(2025, 1, 1),
+        ),
+      );
+    }
 
     await tester.pumpWidget(
       ProviderScope(
         overrides: [databaseProvider.overrideWithValue(database)],
         child: MaterialApp(
           theme: AppTheme.light,
-          home: const HoldingListPage(),
+          home: const CategoryCardDeckPage(categoryId: 'stock'),
         ),
       ),
     );
-    await _pumpUntil(tester, find.text('银行卡'));
+    await _pumpUntil(tester, find.text('1/3'));
 
-    // 默认金额降序：5000 > 1200 > 450。
+    final top = find.byKey(const Key('deck-top-card'));
     expect(
-      tester.getTopLeft(find.text('银行卡')).dy,
-      lessThan(tester.getTopLeft(find.text('测试基金')).dy),
+      find.descendant(of: top, matching: find.text('资产甲')),
+      findsOneWidget,
+    );
+    expect(find.text('方寸有数'), findsNothing);
+    expect(find.textContaining('滑动'), findsNothing);
+
+    final categoryText = tester.widget<Text>(
+      find.byKey(const ValueKey('bank-card-category-1')),
+    );
+    final assetText = tester.widget<Text>(
+      find.byKey(const ValueKey('bank-card-asset-1')),
     );
     expect(
-      tester.getTopLeft(find.text('测试基金')).dy,
-      lessThan(tester.getTopLeft(find.text('测试股票')).dy),
+      categoryText.style!.fontSize,
+      greaterThan(assetText.style!.fontSize!),
     );
 
-    await _openActions(tester);
-    await tester.tap(find.byKey(const Key('sort-category')));
+    await tester.drag(top, const Offset(0, -160));
     await tester.pumpAndSettle();
-
-    // 品类顺序：股票 → 基金 → 现金。
+    expect(find.text('2/3'), findsOneWidget);
     expect(
-      tester.getTopLeft(find.text('测试股票')).dy,
-      lessThan(tester.getTopLeft(find.text('测试基金')).dy),
-    );
-    expect(
-      tester.getTopLeft(find.text('测试基金')).dy,
-      lessThan(tester.getTopLeft(find.text('银行卡')).dy),
+      find.descendant(
+        of: find.byKey(const Key('deck-top-card')),
+        matching: find.text('资产乙'),
+      ),
+      findsOneWidget,
     );
 
-    await _openActions(tester);
-    await tester.tap(find.byKey(const Key('sort-amount')));
+    await tester.drag(
+      find.byKey(const Key('deck-top-card')),
+      const Offset(0, -160),
+    );
     await tester.pumpAndSettle();
+    expect(find.text('3/3'), findsOneWidget);
 
-    expect(
-      tester.getTopLeft(find.text('银行卡')).dy,
-      lessThan(tester.getTopLeft(find.text('测试基金')).dy),
+    await tester.drag(
+      find.byKey(const Key('deck-top-card')),
+      const Offset(0, 160),
     );
+    await tester.pumpAndSettle();
+    expect(find.text('1/3'), findsOneWidget);
 
     await _disposeTree(tester);
   });
 
-  testWidgets('持仓页品类筛选条与概览排序使用同一顺序', (tester) async {
-    // 用宽屏让横向筛选条一次铺开，便于比较品类顺序。
-    tester.view.physicalSize = const Size(900, 820);
+  testWidgets('八个卡包按风险从高到低排列', (tester) async {
+    tester.view.physicalSize = const Size(400, 1200);
     tester.view.devicePixelRatio = 1;
     addTearDown(() {
       tester.view.resetPhysicalSize();
       tester.view.resetDevicePixelRatio();
     });
 
-    final database = AppDatabase.forTesting(NativeDatabase.memory());
-    addTearDown(database.close);
-    final repository = AssetRepositoryImpl(database);
-    await repository.addHolding(
-      AssetHoldingDraft(
-        categoryId: 'cash',
-        name: '现金',
-        amount: Decimal.parse('5000'),
-        quantity: Decimal.zero,
-        costPrice: Decimal.zero,
-        purchaseDate: DateTime(2025, 1, 1),
-      ),
-    );
-    await repository.addHolding(
-      AssetHoldingDraft(
-        categoryId: 'fund',
-        name: '测试基金',
-        quantity: Decimal.parse('100'),
-        costPrice: Decimal.parse('10'),
-        purchaseDate: DateTime(2025, 1, 1),
-      ),
-    );
-    await repository.addHolding(
-      AssetHoldingDraft(
-        categoryId: 'stock',
-        name: '测试股票',
-        quantity: Decimal.parse('10'),
-        costPrice: Decimal.parse('50'),
-        purchaseDate: DateTime(2025, 1, 1),
-      ),
-    );
+    final database = await tester.runAsync(_seedDatabase);
+    addTearDown(database!.close);
 
     await tester.pumpWidget(
       ProviderScope(
@@ -563,16 +554,14 @@ void main() {
         ),
       ),
     );
-    await _pumpUntil(tester, find.text('测试基金'));
+    await _pumpUntil(tester, find.text('基金'));
 
-    // 股票 → 基金 → 现金，不再跟随数据库的 cash/bond/fund/stock 顺序。
+    final packs = tester
+        .widgetList<CategoryCardPack>(find.byType(CategoryCardPack))
+        .toList();
     expect(
-      tester.getTopLeft(find.text('股票 1')).dx,
-      lessThan(tester.getTopLeft(find.text('基金 1')).dx),
-    );
-    expect(
-      tester.getTopLeft(find.text('基金 1')).dx,
-      lessThan(tester.getTopLeft(find.text('现金 1')).dx),
+      packs.map((pack) => pack.category.id).toList(),
+      AssetCategoryOrder.ids,
     );
 
     await _disposeTree(tester);
@@ -742,26 +731,34 @@ void main() {
       ),
     );
 
+    final router = _holdingsRouter();
+    addTearDown(router.dispose);
     await tester.pumpWidget(
       ProviderScope(
         overrides: [databaseProvider.overrideWithValue(database)],
-        child: MaterialApp(
-          theme: AppTheme.light,
-          home: const HoldingListPage(),
-        ),
+        child: MaterialApp.router(theme: AppTheme.light, routerConfig: router),
       ),
     );
-    await _pumpUntil(tester, find.text('已清仓资产已隐藏'));
+    await _pumpUntil(tester, find.text('8 个卡包 · 0 张卡'));
 
     expect(find.text('已清仓基金'), findsNothing);
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('category-pack-fund')),
+        matching: find.text('0 张'),
+      ),
+      findsOneWidget,
+    );
 
     await _openActions(tester);
     expect(find.byKey(const Key('holdings-show-closed')), findsOneWidget);
     await tester.tap(find.byKey(const Key('holdings-show-closed')));
-    await _pumpUntil(tester, find.text('已清仓基金'));
+    await _pumpUntil(tester, find.text('8 个卡包 · 1 张卡'));
 
+    await tester.tap(find.byKey(const ValueKey('category-pack-fund')));
+    await tester.pumpAndSettle();
     expect(find.text('已清仓基金'), findsOneWidget);
-    expect(find.textContaining('已清仓'), findsWidgets);
+    expect(find.text('已清仓'), findsOneWidget);
 
     await _disposeTree(tester);
   });
@@ -1681,18 +1678,42 @@ void main() {
         ),
       ),
     );
-    await _pumpUntil(tester, find.text('未清仓产品'));
+    await _pumpUntil(tester, find.text('8 个卡包 · 1 张卡'));
 
     expect(find.text('已清仓基金'), findsNothing);
-    expect(find.text('全部 1'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('category-pack-custom')),
+        matching: find.text('1 张'),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('category-pack-fund')),
+        matching: find.text('0 张'),
+      ),
+      findsOneWidget,
+    );
 
     await _openActions(tester);
     await tester.tap(find.byKey(const Key('holdings-show-closed')));
-    await _pumpUntil(tester, find.text('已清仓基金'));
+    await _pumpUntil(tester, find.text('8 个卡包 · 2 张卡'));
 
-    expect(find.text('未清仓产品'), findsOneWidget);
-    expect(find.text('已清仓基金'), findsOneWidget);
-    expect(find.text('全部 2'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('category-pack-custom')),
+        matching: find.text('1 张'),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('category-pack-fund')),
+        matching: find.text('1 张'),
+      ),
+      findsOneWidget,
+    );
 
     await _disposeTree(tester);
   });
@@ -2205,12 +2226,11 @@ void main() {
     await pumpPage(const HoldingListPage());
     await _openActions(tester);
     expect(find.text('隐藏金额'), findsOneWidget);
-    expect(find.text('排序：金额降序'), findsOneWidget);
-    expect(find.text('排序：品类'), findsOneWidget);
     expect(find.text('刷新价格'), findsOneWidget);
     expect(find.text('显示已清仓资产'), findsOneWidget);
     expect(find.text('全部流水'), findsOneWidget);
     expect(find.text('设置'), findsOneWidget);
+    expect(find.textContaining('排序'), findsNothing);
     await _disposeTree(tester);
 
     await pumpPage(const AnalysisPage());

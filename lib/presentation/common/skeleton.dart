@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-
 /// 纸色占位块：加载时先搭出最终卡片的骨架，避免居中 spinner 造成的跳变。
 class SkeletonBlock extends StatelessWidget {
   final double? width;
@@ -92,7 +91,7 @@ class OverviewSkeleton extends StatelessWidget {
   }
 }
 
-/// 持仓页加载骨架：与最终资产卡片同形。
+/// 资产页加载骨架：两列卡包 × 四行。
 class HoldingsSkeleton extends StatelessWidget {
   const HoldingsSkeleton({super.key});
 
@@ -102,9 +101,23 @@ class HoldingsSkeleton extends StatelessWidget {
       physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.fromLTRB(16, 6, 16, 96),
       children: [
-        for (var i = 0; i < 6; i++) ...[
-          const _AssetCardSkeleton(),
-          const SizedBox(height: 10),
+        const Row(
+          children: [
+            SkeletonBlock(width: 132, height: 12),
+            Spacer(),
+            SkeletonBlock(width: 132, height: 12),
+          ],
+        ),
+        const SizedBox(height: 14),
+        for (var row = 0; row < 4; row++) ...[
+          const Row(
+            children: [
+              Expanded(child: SkeletonBlock(height: 196, radius: 20)),
+              SizedBox(width: 12),
+              Expanded(child: SkeletonBlock(height: 196, radius: 20)),
+            ],
+          ),
+          if (row < 3) const SizedBox(height: 12),
         ],
       ],
     );

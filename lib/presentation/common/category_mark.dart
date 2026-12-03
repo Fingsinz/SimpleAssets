@@ -11,10 +11,18 @@ class CategoryMark extends StatelessWidget {
   final String categoryId;
   final double size;
 
+  /// 允许银行卡等彩色底面覆盖默认圆底色；为空时沿用品类墨 14% 圆底。
+  final Color? backgroundColor;
+
+  /// 允许在深色卡面上使用白色图形；为空时沿用可读的品类图形墨。
+  final Color? foregroundColor;
+
   const CategoryMark({
     super.key,
     required this.categoryId,
     this.size = 40,
+    this.backgroundColor,
+    this.foregroundColor,
   });
 
   @override
@@ -24,13 +32,15 @@ class CategoryMark extends StatelessWidget {
       dimension: size,
       child: DecoratedBox(
         decoration: BoxDecoration(
-          color: ink.withValues(alpha: 0.14),
+          color: backgroundColor ?? ink.withValues(alpha: 0.14),
           shape: BoxShape.circle,
         ),
         child: CustomPaint(
           painter: _CategoryMarkPainter(
             icon: _iconFor(categoryId),
-            color: AppColors.categoryIconInk(context, categoryId),
+            color:
+                foregroundColor ??
+                AppColors.categoryIconInk(context, categoryId),
           ),
         ),
       ),

@@ -494,6 +494,11 @@ void main() {
     );
     expect(find.text('方寸有数'), findsNothing);
     expect(find.textContaining('滑动'), findsNothing);
+    expect(find.text('市值合计'), findsOneWidget);
+    expect(find.text('3 张卡'), findsOneWidget);
+    expect(find.text('占组合 100%'), findsOneWidget);
+    expect(find.text('累计收益'), findsOneWidget);
+    expect(find.byType(BankAssetCard), findsNWidgets(3));
 
     final categoryText = tester.widget<Text>(
       find.byKey(const ValueKey('bank-card-category-1')),
@@ -530,6 +535,72 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text('1/3'), findsOneWidget);
+
+    await _disposeTree(tester);
+  });
+
+  testWidgets('换牌收尾时下一张卡连续升位，不在最后一帧跳格', (tester) async {
+    tester.view.physicalSize = const Size(400, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(() {
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
+    });
+
+    final database = AppDatabase.forTesting(NativeDatabase.memory());
+    addTearDown(database.close);
+    final repository = AssetRepositoryImpl(database);
+    for (final entry in const [('资产甲', 30), ('资产乙', 20), ('资产丙', 10)]) {
+      await repository.addHolding(
+        AssetHoldingDraft(
+          categoryId: 'stock',
+          name: entry.$1,
+          code: '60000${entry.$2}',
+          quantity: Decimal.fromInt(10),
+          costPrice: Decimal.fromInt(10),
+          currentPrice: Decimal.fromInt(entry.$2),
+          purchaseDate: DateTime(2025, 1, 1),
+        ),
+      );
+    }
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [databaseProvider.overrideWithValue(database)],
+        child: MaterialApp(
+          theme: AppTheme.light,
+          home: const CategoryCardDeckPage(categoryId: 'stock'),
+        ),
+      ),
+    );
+    await _pumpUntil(tester, find.text('1/3'));
+
+    Finder secondCard() => find.descendant(
+      of: find.byKey(const ValueKey('deck-slot-1')),
+      matching: find.byType(BankAssetCard),
+    );
+
+    // 用中心点比较：卡片带旋转与缩放，外接矩形左上角会跟着变，中心点只跟位移走。
+    final before = tester.getCenter(secondCard());
+    expect(find.byType(BankAssetCard), findsNWidgets(3));
+
+    await tester.drag(
+      find.byKey(const Key('deck-top-card')),
+      const Offset(0, -160),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 120));
+
+    // 动画进行中：底牌边上升边补位，比静止时多挂一张待顶上的卡。
+    expect(find.byType(BankAssetCard), findsNWidgets(4));
+    final mid = tester.getCenter(secondCard());
+    expect(before.dy - mid.dy, greaterThan(0.5));
+    expect(before.dy - mid.dy, lessThan(14));
+
+    await tester.pumpAndSettle();
+    final after = tester.getCenter(secondCard());
+    expect((after.dy - before.dy).abs(), lessThan(0.01));
+    expect(find.byType(BankAssetCard), findsNWidgets(3));
 
     await _disposeTree(tester);
   });

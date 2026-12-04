@@ -17,15 +17,17 @@ class BankAssetCard extends StatelessWidget {
   final String categoryName;
   final bool lifted;
 
-  /// 叠在下面的卡片不显示金额与 ASSET，避免底部露出一截重复读数。
-  final bool showValue;
+  /// 金额与 ASSET 的显隐：卡组里只有顶牌显示，换牌时随动画淡入。
+  ///
+  /// 用动画而不是布尔量，换牌收尾时金额不会在一帧内跳出来。
+  final Animation<double> valueOpacity;
 
   const BankAssetCard({
     super.key,
     required this.holding,
     required this.categoryName,
     this.lifted = false,
-    this.showValue = true,
+    this.valueOpacity = const AlwaysStoppedAnimation<double>(1),
   });
 
   @override
@@ -36,7 +38,9 @@ class BankAssetCard extends StatelessWidget {
     final edge = Color.lerp(base, Colors.black, 0.36)!;
     final white = Colors.white.withValues(alpha: 0.96);
 
-    return Container(
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 180),
+      curve: Curves.easeOut,
       decoration: BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topLeft,
@@ -133,51 +137,57 @@ class BankAssetCard extends StatelessWidget {
                 ),
               ),
               const Spacer(),
-              if (showValue) ...[
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.center,
+              FadeTransition(
+                opacity: valueOpacity,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Expanded(
-                      child: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        alignment: Alignment.centerLeft,
-                        child: MoneyText(
-                          value: holding.effectiveValue,
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 23,
-                            fontWeight: FontWeight.w700,
-                            letterSpacing: -0.4,
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        Expanded(
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: Alignment.centerLeft,
+                            child: MoneyText(
+                              value: holding.effectiveValue,
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 23,
+                                fontWeight: FontWeight.w700,
+                                letterSpacing: -0.4,
+                              ),
+                              symbolScale: 0.68,
+                              symbolOpacity: 0.72,
+                            ),
                           ),
-                          symbolScale: 0.68,
-                          symbolOpacity: 0.72,
                         ),
-                      ),
+                        const SizedBox(width: 10),
+                        Flexible(
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: Alignment.centerRight,
+                            child: _BankProfit(holding: holding),
+                          ),
+                        ),
+                      ],
                     ),
-                    const SizedBox(width: 10),
-                    Flexible(
-                      child: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        alignment: Alignment.centerRight,
-                        child: _BankProfit(holding: holding),
+                    const SizedBox(height: 2),
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: Text(
+                        'ASSET',
+                        style: TextStyle(
+                          color: Colors.white.withValues(alpha: 0.62),
+                          fontSize: 11,
+                          fontWeight: FontWeight.w500,
+                          letterSpacing: 0.4,
+                        ),
                       ),
                     ),
                   ],
                 ),
-                const SizedBox(height: 2),
-                Align(
-                  alignment: Alignment.centerRight,
-                  child: Text(
-                    'ASSET',
-                    style: TextStyle(
-                      color: Colors.white.withValues(alpha: 0.62),
-                      fontSize: 11,
-                      fontWeight: FontWeight.w500,
-                      letterSpacing: 0.4,
-                    ),
-                  ),
-                ),
-              ],
+              ),
             ],
           ),
         ),

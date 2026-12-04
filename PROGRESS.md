@@ -12,13 +12,13 @@
 
 | 项 | 值 |
 |---|---|
-| 版本号 | `1.8.6+34`（`pubspec.yaml`） |
-| 版本标签 | `v1.0.0`（首个提交）、`v1.1.0`（品牌更名：方寸有数）、`v1.2.0`（现金记录与贵金属字段）、`v1.3.0`（交易流水、手续费、收益分析）、`v1.3.1`（月末价格补录）、`v1.3.2`（收益细节布局重构）、`v1.3.3`（技术说明页与设置精简）、`v1.3.4`（刷新节流与主题切换）、`v1.3.5`（持仓详情信息对齐与设置页图标修正）、`v1.3.6`（统计曲线支持单品切换）、`v1.3.7`（统计曲线裁剪与年历口径修正）、`v1.3.8`（收益明细固定显示）、`v1.3.9`（明文缓存清理与清空后压缩数据库）、`v1.4.0`（三套主题配色）、`v1.4.1`（主题换纸换墨、金额遮罩、曲线三行明细与刻度修复）、`v1.4.2`（成本单价改为净投入摊薄口径）、`v1.4.3`（等宽数字、收益年历网格与分析页层级）、`v1.4.4`（收益率摊薄口径修正、曲线右侧安全区、技术说明口径补全）、`v1.5.0`（统计曲线精修、排序/品类/下拉统一胶囊、纸色骨架屏与动效体系）、`v1.6.0`（资产页、负债与自定义产品、总资产口径、余额记录 v4）、`v1.6.1`（收益重算预索引、行情批量刷新、热点索引、Excel 导入隔离）、`v1.6.2`（资产页排序、总资产/净资产切换、页面副标题）、`v1.6.3`（六套主题、收益口径说明图标、资产/分析页文案与空态打磨）、`v1.6.4`（原生/单行簿页面样式、账簿栏格与方印、外观入口迁移）、`v1.6.5`（主页面动作收进溢出菜单、设置入口、单行簿空态修复、账簿纸墨点缀与估值性能优化）、`v1.7.0`（自由页：方寸罐与自由天数；设置迁移为二级页；概览 / 资产 / 统计 / 自由导航）、`v1.7.1`（分红净额摊薄成本单价）、`v1.8.0`（纸面大数字视觉体系与六套配色）、`v1.8.2`（抬头封面卡与比例尺、悬浮添加圆钮、收益明细四列条） |
-| 文档更新时间 | 2026-12-02 |
+| 版本号 | `1.8.7+35`（`pubspec.yaml`） |
+| 版本标签 | `v1.0.0`（首个提交）、`v1.1.0`（品牌更名：方寸有数）、`v1.2.0`（现金记录与贵金属字段）、`v1.3.0`（交易流水、手续费、收益分析）、`v1.3.1`（月末价格补录）、`v1.3.2`（收益细节布局重构）、`v1.3.3`（技术说明页与设置精简）、`v1.3.4`（刷新节流与主题切换）、`v1.3.5`（持仓详情信息对齐与设置页图标修正）、`v1.3.6`（统计曲线支持单品切换）、`v1.3.7`（统计曲线裁剪与年历口径修正）、`v1.3.8`（收益明细固定显示）、`v1.3.9`（明文缓存清理与清空后压缩数据库）、`v1.4.0`（三套主题配色）、`v1.4.1`（主题换纸换墨、金额遮罩、曲线三行明细与刻度修复）、`v1.4.2`（成本单价改为净投入摊薄口径）、`v1.4.3`（等宽数字、收益年历网格与分析页层级）、`v1.4.4`（收益率摊薄口径修正、曲线右侧安全区、技术说明口径补全）、`v1.5.0`（统计曲线精修、排序/品类/下拉统一胶囊、纸色骨架屏与动效体系）、`v1.6.0`（资产页、负债与自定义产品、总资产口径、余额记录 v4）、`v1.6.1`（收益重算预索引、行情批量刷新、热点索引、Excel 导入隔离）、`v1.6.2`（资产页排序、总资产/净资产切换、页面副标题）、`v1.6.3`（六套主题、收益口径说明图标、资产/分析页文案与空态打磨）、`v1.6.4`（原生/单行簿页面样式、账簿栏格与方印、外观入口迁移）、`v1.6.5`（主页面动作收进溢出菜单、设置入口、单行簿空态修复、账簿纸墨点缀与估值性能优化）、`v1.7.0`（自由页：方寸罐与自由天数；设置迁移为二级页；概览 / 资产 / 统计 / 自由导航）、`v1.7.1`（分红净额摊薄成本单价）、`v1.8.0`（纸面大数字视觉体系与六套配色）、`v1.8.2`（抬头封面卡与比例尺、悬浮添加圆钮、收益明细四列条）、`v1.8.3`（品类图标线面图形）、`v1.8.4`（主题世界：底纹、抬头小景与主题名）、`v1.8.5`（六套配色按 70 / 22 / 8 重排）、`v1.8.6`（资产页卡包与卡组）、`v1.8.7`（卡组换牌连续补位与卡组页抬头） |
+| 文档更新时间 | 2026-12-04 |
 | 平台 | Android（仅生成了 `android/` 平台目录） |
 | Flutter / Dart | 3.47.7 / 3.13.5（stable） |
 | 产物 | `flutter build apk` → `build/app/outputs/flutter-apk/app-release.apk`（约 65.9 MB） |
-| 状态 | MVP 功能完整，可构建、可安装；329 个测试全部通过 |
+| 状态 | MVP 功能完整，可构建、可安装；331 个测试全部通过 |
 
 **请在适当时候进行 Git 提交，保持代码库的整洁与可维护性。同时更新软件版本号。**
 
@@ -35,7 +35,7 @@
 | 功能 | 状态 | 入口 / 关键文件 |
 |---|---|---|
 | 概览：头部「总资产 / 净资产」块内切换（总资产不含负债，净资产 = 总资产 − 负债）、累计收益率行、总投入 / 累计收益比例尺（只算理财）、资产配置饼图；配置图只画正资产，负债在末尾单独一行；副标题「我有多少资产」 | ✅ | `lib/presentation/overview/overview_page.dart`、`widgets/summary_header.dart`、`widgets/allocation_chart.dart` |
-| 资产页：八类固定卡包（两列）、卡包内银行卡上沿与品类合计、点卡包进入卡组、卡组上下滑动循环刷卡与 X/N、已清仓默认隐藏、溢出菜单刷新 / 金额遮罩 / 全部流水 / 设置；银行卡面优先显示品类名，资产名与代码退后 | ✅ | `lib/presentation/holding/holding_list_page.dart`、`lib/presentation/holding/category_card_deck_page.dart`、`lib/presentation/holding/widgets/category_card_pack.dart`、`lib/presentation/holding/widgets/bank_asset_card.dart` |
+| 资产页：八类固定卡包（两列）、卡包内银行卡上沿与品类合计、点卡包进入卡组、卡组上下滑动循环刷卡与 X/N、卡组页抬头（市值合计 / 累计收益 / 张数与占组合）与底部位置比例尺、已清仓默认隐藏、溢出菜单刷新 / 金额遮罩 / 全部流水 / 设置；银行卡面优先显示品类名，资产名与代码退后 | ✅ | `lib/presentation/holding/holding_list_page.dart`、`lib/presentation/holding/category_card_deck_page.dart`、`lib/presentation/holding/widgets/category_card_pack.dart`、`lib/presentation/holding/widgets/bank_asset_card.dart` |
 | 品类图标：八个内置品类各有一枚线面图形（现金 / 债券 / 基金 / 股票 / ETF / 贵金属 / 自定义产品 / 负债），自建品类统一「其他」；圆形 14% 品类墨底，图标墨压深到 4.5:1 | ✅ | `lib/presentation/common/category_mark.dart` |
 | 新增 / 编辑资产：理财档案 + 首笔买入 + 手续费；负债（负数金额）；自定义产品（买入金额 + 手续费 + 买入日期） | ✅ | `lib/presentation/holding/add_holding_page.dart`（同一页处理 `holdingId` 为空/非空） |
 | 资产详情：理财收益 / 交易记录 / 快速改现价；现金与负债的记录历史；自定义产品的持有金额、更新与收益 | ✅ | `lib/presentation/holding/holding_detail_page.dart`、`widgets/transaction_section.dart`、`widgets/balance_record_section.dart` |
@@ -287,6 +287,7 @@ flutter test
 | `test/data/price_datasource_test.dart` | 基金 / 股票数据源的解析与降级（Mock Dio，不联网） |
 | `test/data/database_migration_test.dart` | 关闭重开保留数据、v1→v4 迁移（价格历史、期初流水、单位规范化、余额记录搬迁） |
 | `test/core/export_files_test.dart` | 导出文件名、旧导出清理范围 |
+| `test/core/version_consistency_test.dart` | 设置页显示的版本号与 `pubspec.yaml` 一致 |
 | `test/presentation/price_refresh_test.dart` | 并发刷新互斥、2 小时冷却、更新到价格才记录时间 |
 | `test/presentation/asset_providers_test.dart` | `holdingByIdProvider` 自动释放 |
 | `test/presentation/portfolio_providers_test.dart` | 总资产 / 理财收益两套口径、待更新估值排除金额型资产与已清仓 |
@@ -308,10 +309,10 @@ flutter test
 | `test/presentation/square_jar_layout_test.dart` | 方块不重叠不越界、面积比例、六套主题明暗下白字对比度与色阶单调 |
 | `test/presentation/freedom_page_test.dart` | 方寸罐渲染与进度、口径切换、单位编辑与校验、空罐文案、读屏摘要、自由天数与成本编辑、覆盖率降级、金额遮罩 |
 | `test/presentation/monthly_price_page_test.dart` | 月份列表与「年末」标签、补录写库、详情页入口 |
-| `test/presentation/pages_test.dart`、`test/app_smoke_test.dart` | 页面冒烟、资产页 / 负债 / 自定义产品、总资产与配置图、统计口径、表单与详情、概览短内容不滚动、资产页栏格铺满、四个主页面设置入口、detach 时关闭数据库 |
+| `test/presentation/pages_test.dart`、`test/app_smoke_test.dart` | 页面冒烟、资产页 / 负债 / 自定义产品、卡包与卡组、卡组抬头与换牌连续补位、总资产与配置图、统计口径、表单与详情、概览短内容不滚动、四个主页面设置入口、detach 时关闭数据库 |
 
 > 测试全部离线运行（网络层用 Mock），改数据源解析逻辑时先补/改这里的用例。
-> 基线：2026-12-04 运行 `flutter test`，**329 个用例全部通过**。改动后若数量或结果变化，请同步更新本行。
+> 基线：2026-12-04 运行 `flutter test`，**331 个用例全部通过**。改动后若数量或结果变化，请同步更新本行。
 
 ---
 
@@ -520,7 +521,7 @@ flutter build apk
 
 ### 10.7 其他发现（非安全）
 
-- ~~`AppConstants.appVersion` 与 `pubspec.yaml` 版本不一致~~：1.3.9 已同步为 `1.3.9`；发版时仍需两处一起改。
+- ~~`AppConstants.appVersion` 与 `pubspec.yaml` 版本不一致~~：1.3.9 已同步为 `1.3.9`；发版时仍需两处一起改，`test/core/version_consistency_test.dart` 会校验两者一致。
 - `PROGRESS.md` 第 4 节目录地图此前的 “v1→v2 迁移”“PriceSnapshotDao” 已过时，本次一并修正为 v1→v3 与 `PriceHistoryDao`。
 
 ---

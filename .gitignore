@@ -50,3 +50,15 @@ app.*.map.json
 # Superpowers plans / specs / local implementation notes
 /docs/superpowers/
 /.superpowers/
+
+# Claude Code local state（worktrees 与本机设置，不随仓库共享）
+.claude/worktrees/
+.claude/settings.local.json
+
+# Impeccable 运行时状态（任意预览目录下）；.impeccable/design.json 仍随仓库维护
+**/.impeccable/config.json
+**/.impeccable/config.local.json
+**/.impeccable/hook.cache.json
+**/.impeccable/hook.pending.json
+**/.impeccable/questions/
+**/.impeccable/surfaces/
